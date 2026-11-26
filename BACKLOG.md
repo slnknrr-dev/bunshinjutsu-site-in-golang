@@ -1,0 +1,131 @@
+# BunshinJutsu (Go) backlog and engineering log
+
+Two documents in one. **Part I** is the backlog: what is not done and what is not verified, by priority.
+**Part II** is a reference on how things work: sections §1…§N (code comments refer to these numbers).
+Research and design live in `*_RND.md`. Overview and how to run: [README.md](README.md).
+
+Русская версия: [BACKLOG_RU.md](BACKLOG_RU.md).
+
+State as of 27 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9);
+`go test ./...` — 29 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
+
+---
+
+# Part I. Backlog
+
+Priority: **P1** — security, data loss; **P2** — visible to visitors or members; **P3** — improvements and R&D.
+
+```mermaid
+flowchart LR
+    PPL["PEOPLE<br/>people, studios, search"] --> REF["REFEDIT<br/>editing reference data"]
+    LEAD["LEADS<br/>setting leads"] --> REF
+    REF --> COM["COMMUNITY<br/>reviews, collections, forum"]
+    VID["VIDEO<br/>transcoder, MSE player"] --> COM
+    CLI["CLI<br/>proxy · cache · merge · watch"]
+```
+
+## Epics
+
+| # | priority | epic | what | document |
+|---|---|---|---|---|
+| 1 | P2 | LEADS | "Become a lead", application, appointment and removal by staff, stepping down; undoing edits — only for the lead of that setting. **Done** (§7) | — |
+| 2 | P2 | PEOPLE | people, characters, studios, dubs, setting makers; pages `/p` `/c` `/studio`; `key:"value"` search. **Done** (§8, §9, PEOPLE_RND) | [PEOPLE_RND.md](PEOPLE_RND.md) |
+| 3 | P2 | REFEDIT | editing people, characters, studios, dubs and setting makers: form, history, undo, premoderation — as for settings (§5). **Not started** | — |
+| 4 | P2 | VIDEO | upload (`upload` right, premoderation) → ffmpeg → HLS fMP4 with a quality ladder (`-min/-max/-lazy`), separate `.m4a` for dubs, WebVTT; MSE player with dub, subtitle and quality menus, as in `mockup/public/player.js`. **Not started**: ffmpeg is not installed on the machine | — |
+| 5 | P3 | COMMUNITY | site voting and rating, reviews, collections, forum, achievements; posts and quotes on people pages; studio landing by eras (all present in the mockup) | — |
+| 6 | P3 | CLI | modes `proxy / cache / merge / watch`, `-webm`, `-j -k`, `-min/-max/-lazy` from `../a-lot-of.txt`; they currently answer "not implemented" | — |
+| 7 | P1 | AUTH | before a public launch: the first registered account becomes admin — create the admin with `user add` and remove this rule | — |
+
+## Not verified
+
+| # | what | why it matters |
+|---|---|---|
+| 1 | Leads (§7) in a browser | verified only by the end-to-end test `web/leads_test.go` |
+| 2 | Header at ~1000 px width: the "Sign in / Register" menu sticks out, horizontal scroll | visible on laptops; not known whether it was like this before PEOPLE |
+| 3 | HLS in desktop Chrome and Firefox | without an MSE player only `video.mp4` plays there |
+| 4 | Search and people pages on large data | reference data is assembled per request (§8); ~4.5 ms on 48 titles, not measured on thousands |
+
+---
+
+# Part II. How it works
+
+One process, one data folder. Templates and static files are embedded in the binary.
+
+```mermaid
+flowchart TB
+    CLI["cmd/bunshinjutsu<br/>serve · user add"] --> CFG["config<br/>flags + .kujojotaro"]
+    CLI --> WEB["web<br/>routes, templates, CSRF"]
+    WEB --> PERM["perm<br/>roles × rights, presets"]
+    WEB --> AUTH["auth<br/>PBKDF2, tokens, limiter"]
+    WEB --> MAIL["mail<br/>SMTP or outbox"]
+    WEB --> ST["store<br/>memory + journal + snapshot"]
+    SEED["seed<br/>demo from the mockup"] --> ST
+```
+
+## §1. Store
+
+`internal/store`. All state lives in memory; every change is a JSON line in `var/db/journal.log` with fsync; every 5000 events — a snapshot
+`snapshot.json` and a truncated journal. On start: the snapshot, then the journal tail; a torn last line is dropped, a torn line elsewhere is an error.
+Event `x` writes a whole entity, `x-` deletes by key. A setting edit and its revision are one `edit` event.
+Entities: User, Title, Season, Session, Token, Comment, Revision, Lead (§7), Person, Studio, Character, Dub, Credits (§8).
+
+## §2. Roles and rights
+
+`internal/perm`. Roles guest / user / verified / trusted / moderator / admin; rights with sub-levels (matrix from the mockup). A setting's access level
+closes only the video: the setting is visible in the catalogue with a lock. Edit presets `open` / `community` / `staff` decide who edits and whether premoderation applies.
+
+## §3. Accounts and security
+
+`internal/auth`, `web/account.go`.
+- Passwords: PBKDF2-SHA256, 600,000 iterations, rehash on sign-in; constant-time comparison; equal response time for any login.
+- A session is a random token in an `HttpOnly; SameSite=Lax` cookie (`Secure` behind HTTPS), only its SHA-256 is stored. E-mail tokens are one-time, also hashed.
+- CSRF: double submit on every POST form. CSP without inline scripts, `nosniff`, `X-Frame-Options`, `Referrer-Policy`.
+- Limits: sign-in, registration, reset — per IP; comments — per user. Safe `back` redirect.
+- Blocking, reset and password change end the sessions. The first registered account is admin (epic 7).
+
+## §4. Catalogue and setting
+
+`web/catalog.go`, `web/title.go`. Three catalogue views, filters, sorting, hover preview. Setting → season → episode,
+navigation across a season boundary. Drafts are visible only to their author and to staff.
+
+## §5. Setting edits
+
+`web/edit.go`, `web/fields.go`. A field registry: label, `get` for the diff, `copy` for merging.
+- A revision keeps snapshots before and after. A stale form is merged field by field (three-way merge); a conflict only on the same field.
+- Premoderation accepts an edit with the same merge onto the current state.
+- Undo reverts one edit and refuses if its fields were changed later; an undo is an edit too.
+- A new setting from a non-staff member is a draft until approved.
+
+## §6. Comments and moderation
+
+`web/title.go`, `web/admin.go`. Two-level threads; premoderation without a confirmed e-mail. "Premoderation" in the admin panel: edits, comments, lead applications.
+
+## §7. Setting leads
+
+`store/leads.go`, `web/leads.go`. A Lead record: pending → active | rejected, active → left; one live record per "setting × member" pair.
+A member with the `maintain` right applies (not for a draft). Staff appoints, rejects or removes; appointing is refused if the right is already gone.
+Undoing edits: `edit_all`, or (`maintain` and the active lead of this setting). The right is checked on every request; a demotion takes it away.
+
+## §8. People, characters, studios
+
+`store/people.go`, `web/people.go`, `seed/people.json`. Details — PEOPLE_RND §1–§4.
+- Person, Studio, Character are keyed by slug (it is also the address); Dub — by ID; Credits — by setting ID. References are checked on write.
+- A filmography and a studio's works are not stored; they are derived from Credits, Character.Original and Dub casts on every request.
+- The seed also loads the reference data into an existing database (if it has no people).
+
+## §9. Search
+
+`web/search.go`. Free text and refinements `key:value` / `key:"value"`, case- and `ё`-insensitive. Details — PEOPLE_RND §3.
+
+## §10. Video and `/media`
+
+`web/media.go`. `var/media/<slug>/film/…` and `…/s<N>e<M>/…`: `master.m3u8` or `video.mp4`. The access level is checked for every file,
+Range is supported, escaping the root (including via `\`) is refused. Without files — a placeholder.
+
+## §11. Configuration and mail
+
+`internal/config`, `internal/mail`. `serve` flags and the `.kujojotaro` file; SMTP (starttls / tls / none) or `var/outbox/*.eml`.
+
+## §12. Seed
+
+`internal/seed`. 48 titles (`titles.json`) and reference data (`people.json`) exported from the mockup. Titles go only into an empty database.
