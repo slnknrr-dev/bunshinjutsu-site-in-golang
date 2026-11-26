@@ -20,6 +20,7 @@
 </section>{{end}}
 </div>
 <aside class="side">
+  <section class="box"><h3>Справочник</h3><a class="btn ghost block" href="/c/{{$c.Slug}}/edit" rel="nofollow">✎ Править</a><a class="btn ghost block" href="/c/{{$c.Slug}}/history">⟲ История правок</a></section>
   <section class="box"><h3>Произведение</h3><a class="mini" href="{{titleURL $t}}">{{template "poster" dict "T" $t "Class" "mini-img"}}<span><b>{{$t.Title}}</b><small>{{$t.Year}} · ★ {{rate $t.Ratings.Site}}</small></span></a></section>
   <section class="box"><h3>Искать</h3><a class="ref-q" href="/search?q={{urlq (printf "персонаж:%q" $c.Name)}}">⌕ персонаж:"{{$c.Name}}"</a></section>
 </aside></div>

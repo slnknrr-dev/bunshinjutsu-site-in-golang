@@ -7,6 +7,7 @@
 <div class="refine"><span class="muted">Уточнить:</span>{{range $d.Refine}}<button type="button" class="chip sm" data-refine="{{.Key}}">＋ {{.Label}}</button>{{end}}</div>
 {{with $d.Chips}}<div class="refine active"><span class="muted">Фильтры:</span>{{range .}}<a class="chip sm on" href="{{.Href}}" title="Убрать">{{.Label}}: {{.Value}} ✕</a>{{end}}</div>{{end}}
 <nav class="views stabs">{{range $d.Tabs}}<a href="{{.Href}}" class="{{if .On}}on{{end}}">{{.Label}}{{if ne .ID "all"}} <small>{{.N}}</small>{{end}}</a>{{end}}</nav>
+{{if eq $d.Tab "people"}}<p class="small"><a href="/p/new" rel="nofollow">＋ Добавить личность</a></p>{{else if eq $d.Tab "studios"}}<p class="small"><a href="/studio/new" rel="nofollow">＋ Добавить студию</a></p>{{end}}
 {{with $d.Roles}}<div class="refine"><span class="muted">Роль:</span>{{range .}}<a class="chip sm{{if .On}} on{{end}}" href="{{.Href}}">{{.Label}}</a>{{end}}</div>{{end}}
 
 {{$all := eq $d.Tab "all"}}

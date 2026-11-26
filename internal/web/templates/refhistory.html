@@ -1,0 +1,7 @@
+{{define "content"}}{{$d := .Data}}{{$v := .V}}
+<div class="block-h"><h1>{{$d.Heading}}</h1><a class="btn ghost sm sub-r" href="{{$d.EditURL}}">✎ Править</a></div>
+<p class="muted small">Каждая правка хранит запись до и после. Сотрудники (а у персонажей, озвучек и создателей — и ведущие сеттинга) могут откатить принятую правку; откат — тоже правка.</p>
+{{with $d.Error}}<div class="note warn">{{.}}</div>{{end}}
+<div class="revs">{{range $d.Revs}}{{template "refrev" dict "R" . "V" $v}}{{else}}<p class="muted">Правок ещё не было.</p>{{end}}</div>
+<p><a href="{{$d.Back}}">← назад</a></p>
+{{end}}

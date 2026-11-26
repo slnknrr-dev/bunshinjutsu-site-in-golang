@@ -57,19 +57,24 @@ var refOps = map[string]string{
 
 // CommitRef atomically stores a reference entity (optional) with a revision.
 //
-//   - e == nil: only the revision is stored (a pending suggestion or a rejection);
+//   - entity == nil: only the revision is stored (a pending suggestion or a rejection);
 //     r.Entity, r.Key and r.TitleID must be set by the caller.
 //   - r.Kind == RevCreate: the entity must not exist yet; a Dub with ID 0 gets
 //     the next ID. r.After is set to the stored snapshot.
 //   - otherwise the stored entity must still have Version == expectVersion.
 //
-// The caller sets e's new Version. A revision with ID 0 is new; a non-zero ID
+// entity is a pointer to Person, Studio, Character, Dub or Credits; the caller
+// sets its new Version. A revision with ID 0 is new; a non-zero ID
 // updates an existing one (moderation).
-func (s *Store) CommitRef(e refEntity, expectVersion int, r RefRev) (RefRev, error) {
+func (s *Store) CommitRef(entity any, expectVersion int, r RefRev) (RefRev, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	ev := refEditEvent{}
-	if e != nil {
+	if entity != nil {
+		e, ok := entity.(refEntity)
+		if !ok {
+			return RefRev{}, ErrBadRef
+		}
 		if d, ok := e.(*Dub); ok && d.ID == 0 {
 			d.ID = s.maxID[opDub] + 1
 		}
@@ -150,6 +155,14 @@ func decodeRef(s *Store, op string, data json.RawMessage) error {
 	}
 	s.applyPut(op, v)
 	return nil
+}
+
+// RefExists reports whether an entity of a kind is stored.
+func (s *Store) RefExists(kind, key string) bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	_, ok := s.refVersionOf(kind, key)
+	return ok
 }
 
 // ---------- reads ----------

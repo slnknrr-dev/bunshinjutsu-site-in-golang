@@ -20,6 +20,7 @@
 </section>
 </div>
 <aside class="side">
+  <section class="box"><h3>Справочник</h3><a class="btn ghost block" href="/p/{{$p.Slug}}/edit" rel="nofollow">✎ Править</a><a class="btn ghost block" href="/p/{{$p.Slug}}/history">⟲ История правок</a></section>
   <section class="box"><h3>О личности</h3><p class="small">{{$p.Bio}}</p>
     {{with $d.Studios}}<div class="kv"><span>Студии</span><div>{{range .}}<a href="/studio/{{.Slug}}">{{.Name}}</a> {{end}}</div></div>{{end}}
   </section>

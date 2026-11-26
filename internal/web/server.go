@@ -30,6 +30,9 @@ type Server struct {
 
 	authLimit *auth.Limiter // login / register / forgot / reset, per IP
 	postLimit *auth.Limiter // comments, per user
+
+	rk       refKinds              // reference edit kinds (refkinds.go)
+	refKinds map[string]refHandler // the same, by store.Ref* for moderation
 }
 
 func New(cfg config.Config, st *store.Store, m mail.Mailer) (*Server, error) {
@@ -38,14 +41,16 @@ func New(cfg config.Config, st *store.Store, m mail.Mailer) (*Server, error) {
 		return nil, err
 	}
 	sub, _ := fs.Sub(assets, "static")
-	return &Server{
+	s := &Server{
 		cfg: cfg, st: st, mail: m, tpl: tpl,
 		static:    http.StripPrefix("/static/", http.FileServerFS(sub)),
 		media:     cfg.MediaDir(),
 		secure:    cfg.TLSCert != "" || strings.HasPrefix(cfg.BaseURL, "https://"),
 		authLimit: auth.NewLimiter(20, 10*time.Minute),
 		postLimit: auth.NewLimiter(10, time.Minute),
-	}, nil
+	}
+	s.rk = s.newRefKinds()
+	return s, nil
 }
 
 func (s *Server) Handler() http.Handler {
@@ -62,6 +67,7 @@ func (s *Server) Handler() http.Handler {
 	h("POST /comment", s.postComment)
 	h("POST /{kind}/{rest...}", s.titlePost) // …/edit, …/history/{id}/undo
 	h("GET /p/{slug}", s.personPage)
+	s.refRoutes(h)
 	h("GET /c/{slug}", s.characterPage)
 	h("GET /studio/{slug}", s.studioPage)
 	h("GET /settings/new", s.newSettingForm)

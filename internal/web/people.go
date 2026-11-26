@@ -345,6 +345,7 @@ type dubLine struct {
 }
 
 type dubView struct {
+	ID   int64
 	S    store.Studio
 	Kind string
 	Cast []dubLine
@@ -386,7 +387,7 @@ func (s *Server) creditsView(v *Viewer, t *store.Title) *creditsView {
 	}
 	for _, dub := range x.dubsOf[t.ID] {
 		st := x.studios[dub.Studio]
-		dv := dubView{S: st, Kind: dubKind[dub.Kind]}
+		dv := dubView{ID: dub.ID, S: st, Kind: dubKind[dub.Kind]}
 		for _, vc := range dub.Cast {
 			p := x.people[vc.Person]
 			dv.Cast = append(dv.Cast, dubLine{p, x.chars[vc.Character]})

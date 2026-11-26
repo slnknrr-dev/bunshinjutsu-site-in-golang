@@ -10,7 +10,7 @@
 </div>
 
 <section class="block" style="margin-top:20px"><div class="block-h"><h2>Работы</h2><span class="muted">{{len $d.Works}}</span>
-  <a class="sub-r" href="/search?q={{urlq (printf "студия:%q" $s.Name)}}">Искать →</a></div>
+  <span class="sub-r small"><a href="/studio/{{$s.Slug}}/edit" rel="nofollow">✎ править</a> · <a href="/studio/{{$s.Slug}}/history">⟲ история</a> · <a href="/search?q={{urlq (printf "студия:%q" $s.Name)}}">искать →</a></span></div>
   {{if $d.Works}}<div class="grid small">{{range $d.Works}}{{template "tile" dict "T" . "V" $v}}{{end}}</div>{{else}}<p class="muted">Работ пока нет.</p>{{end}}
 </section>
 {{with $d.Members}}<section class="block"><div class="block-h"><h2>Голоса студии</h2><span class="muted">{{len .}}</span></div>

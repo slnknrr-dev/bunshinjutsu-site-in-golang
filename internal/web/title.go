@@ -46,6 +46,9 @@ func (s *Server) titleRoutes(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, titleURL(t)+strings.Join(parts[1:], "/"), http.StatusMovedPermanently)
 		return
 	}
+	if len(parts) > 2 && s.titleRefRoute(w, r, &t, parts) {
+		return
+	}
 	switch {
 	case len(parts) == 1:
 		http.Redirect(w, r, titleURL(t), http.StatusMovedPermanently)
@@ -381,6 +384,9 @@ func (s *Server) titlePost(w http.ResponseWriter, r *http.Request) {
 	t, ok := s.st.TitleBySlug(parts[0])
 	if !ok || string(t.Kind) != r.PathValue("kind") || !viewerOf(r).Sees(&t) {
 		s.notFound(w, r)
+		return
+	}
+	if len(parts) > 2 && s.titleRefRoute(w, r, &t, parts) {
 		return
 	}
 	switch {

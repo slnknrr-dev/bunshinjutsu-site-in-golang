@@ -1,0 +1,47 @@
+{{define "content"}}{{$f := .Data}}{{$v := .V}}
+<h1>{{$f.Heading}}</h1>
+{{if $f.Premod}}<div class="note warn">⏳ {{if $f.New}}Запись появится после проверки сотрудником.{{else}}Ваши изменения попадут в очередь премодерации и появятся после проверки сотрудником.{{end}}</div>{{end}}
+{{template "errors" $f.Errors}}
+<form method="post" action="{{$f.Action}}" class="form-grid edit-form">
+  <input type="hidden" name="_csrf" value="{{$v.CSRF}}">
+  {{if not $f.New}}<input type="hidden" name="version" value="{{$f.Version}}">{{end}}
+
+  {{if eq $f.Entity "person"}}
+  <label>Имя<input name="name" value="{{index $f.V "name"}}" required maxlength="100"></label>
+  <label>Оригинальное имя<input name="orig" value="{{index $f.V "orig"}}" maxlength="100"></label>
+  <label>Год рождения<input type="number" name="born" value="{{index $f.V "born"}}" min="1850" max="2100"></label>
+  <label>Страна<input name="country" value="{{index $f.V "country"}}" maxlength="60"></label>
+  <fieldset class="span2 checks"><legend>Роли</legend>{{range $f.Roles}}<label class="check"><input type="checkbox" name="roles" value="{{.Value}}" {{if .Sel}}checked{{end}}> {{.Label}}</label>{{end}}</fieldset>
+  <label class="span2">Биография<textarea name="bio" rows="6" maxlength="3000">{{index $f.V "bio"}}</textarea></label>
+
+  {{else if eq $f.Entity "studio"}}
+  <label>Название<input name="name" value="{{index $f.V "name"}}" required maxlength="100"></label>
+  <label>Вид<select name="kind" class="sel">{{range index $f.Choices "kind"}}<option value="{{.Value}}" {{if .Sel}}selected{{end}}>{{.Label}}</option>{{end}}</select></label>
+  <label>Год основания<input type="number" name="founded" value="{{index $f.V "founded"}}" min="1880" max="2100"></label>
+  <label>Страна<input name="country" value="{{index $f.V "country"}}" maxlength="60"></label>
+  <label class="span2">Описание<textarea name="desc" rows="5" maxlength="3000">{{index $f.V "desc"}}</textarea></label>
+
+  {{else if eq $f.Entity "character"}}
+  <label>Имя<input name="name" value="{{index $f.V "name"}}" required maxlength="100"></label>
+  <label>Исполнитель оригинала<input name="original" value="{{index $f.V "original"}}" list="people" autocomplete="off" placeholder="имя из справочника"></label>
+  <label class="span2">Описание<textarea name="desc" rows="4" maxlength="3000">{{index $f.V "desc"}}</textarea></label>
+
+  {{else if eq $f.Entity "dub"}}
+  <label>Студия<select name="studio" class="sel">{{range index $f.Choices "studio"}}<option value="{{.Value}}" {{if .Sel}}selected{{end}}>{{.Label}}</option>{{end}}</select></label>
+  <label>Вид<select name="kind" class="sel">{{range index $f.Choices "kind"}}<option value="{{.Value}}" {{if .Sel}}selected{{end}}>{{.Label}}</option>{{end}}</select></label>
+  <fieldset class="span2"><legend>Кто кого озвучивает</legend>
+    {{range $f.Rows}}<label>{{.Label}}<input name="{{.Name}}" value="{{.Value}}" list="people" autocomplete="off" placeholder="голос — имя из справочника"></label>{{else}}<p class="muted">У сеттинга нет персонажей — сначала добавьте их.</p>{{end}}
+  </fieldset>
+
+  {{else if eq $f.Entity "credits"}}
+  {{range $f.Rows}}<label>{{.Label}}<input name="{{.Name}}" value="{{.Value}}" list="people" autocomplete="off" placeholder="имя из справочника"></label>{{end}}
+  <label>Студия<select name="studio" class="sel">{{range index $f.Choices "studio"}}<option value="{{.Value}}" {{if .Sel}}selected{{end}}>{{.Label}}</option>{{end}}</select></label>
+  {{end}}
+
+  <datalist id="people">{{range $f.People}}<option value="{{.}}">{{end}}</datalist>
+  <label class="span2">Комментарий к правке<input name="summary" value="{{$f.Summary}}" maxlength="200" placeholder="Что и почему изменено"></label>
+  <div class="span2"><button class="btn">{{if $f.Premod}}Отправить на проверку{{else}}Сохранить{{end}}</button>
+    {{with $f.Back}}<a class="btn ghost" href="{{.}}">Отмена</a>{{end}}</div>
+</form>
+{{if not $f.New}}<p class="small muted">Нет нужной личности? <a href="/p/new">Добавьте её</a> — после этого она появится в подсказках.</p>{{end}}
+{{end}}

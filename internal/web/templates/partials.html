@@ -68,3 +68,12 @@
   <table class="diff-t">{{range $r.Diff}}<tr><th>{{.Label}}</th>{{if eq $r.Kind "create"}}<td colspan="2"><ins>{{.After}}</ins></td>{{else}}<td><del>{{.Before}}</del></td><td><ins>{{.After}}</ins></td>{{end}}</tr>{{end}}</table>
   {{if $r.CanUndo}}<form method="post" action="{{titleURL .T}}history/{{$r.ID}}/undo" class="inline"><input type="hidden" name="_csrf" value="{{.V.CSRF}}"><button class="btn sm ghost">↶ Откатить эту правку</button></form>{{end}}
 </article>{{end}}
+
+{{define "refrev"}}{{$r := .R}}<article class="rev box st-{{$r.Status}}" id="rr{{$r.ID}}">
+  <div class="rev-h"><b>#{{$r.ID}}</b>{{with $r.Login}} <a href="/u/{{.}}">{{.}}</a>{{end}} <span class="muted">{{date $r.Created}}</span>
+    <span class="badge {{revClass $r.Status}}">{{revStatus $r.Status}}</span>{{if ne $r.Kind "edit"}} <span class="badge">{{revKind $r.Kind}}</span>{{end}}
+    {{with $r.ModName}}<span class="muted small">проверил(а) {{.}}</span>{{end}}</div>
+  {{with $r.Summary}}<p>{{.}}</p>{{end}}{{with $r.ModNote}}<p class="muted small">Модератор: {{.}}</p>{{end}}
+  <table class="diff-t">{{range $r.Diff}}<tr><th>{{.Label}}</th>{{if eq $r.Kind "create"}}<td colspan="2"><ins>{{.After}}</ins></td>{{else}}<td><del>{{.Before}}</del></td><td><ins>{{.After}}</ins></td>{{end}}</tr>{{end}}</table>
+  {{if $r.CanUndo}}<form method="post" action="{{$r.UndoURL}}" class="inline"><input type="hidden" name="_csrf" value="{{.V.CSRF}}"><button class="btn sm ghost">↶ Откатить эту правку</button></form>{{end}}
+</article>{{end}}
