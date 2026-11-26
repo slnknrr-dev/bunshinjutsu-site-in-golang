@@ -28,7 +28,7 @@
       <a href="/anime/" class="{{if eq .Active "anime"}}on{{end}}">Аниме</a>
       <a href="/cartoon/" class="{{if eq .Active "cartoon"}}on{{end}}">Мультсериалы</a>
     </nav>
-    <form class="search" action="/catalog/" method="get" data-suggest><input name="q" autocomplete="off" placeholder="Поиск: название, оригинал, режиссёр" value="{{qget .Q "q"}}"><div class="sugg" hidden></div><button aria-label="Искать">⌕</button></form>
+    <form class="search" action="/search" method="get" data-suggest><input name="q" autocomplete="off" placeholder="Поиск: название, личность, студия" value="{{qget .Q "q"}}"><div class="sugg" hidden></div><button aria-label="Искать">⌕</button></form>
     <div class="theme-ctl">
       <button class="tbtn" data-set-skin title="Стиль: строгий / ретро"><span class="sk-strict">Строгий</span><span class="sk-retro">Ретро</span></button>
       <button class="tbtn" data-set-theme title="Светлая / тёмная тема"><span class="th-dark">☾</span><span class="th-light">☀</span></button>
@@ -85,7 +85,7 @@
 <div class="sheet-bg" data-sheet-bg hidden></div>
 <section class="sheet" id="sh-search" data-sheet hidden aria-label="Поиск">
   <div class="sheet-handle"></div>
-  <form class="sheet-search" action="/catalog/" method="get"><input name="q" autocomplete="off" placeholder="Название, оригинал, режиссёр" data-msearch><button class="btn">Найти</button></form>
+  <form class="sheet-search" action="/search" method="get"><input name="q" autocomplete="off" placeholder="Название, оригинал, режиссёр" data-msearch><button class="btn">Найти</button></form>
   <div class="msugg" data-msugg></div>
   <div class="sheet-sec" data-recent-wrap hidden><b>Недавнее</b><div class="chips" data-recent></div></div>
 </section>

@@ -1,0 +1,27 @@
+{{define "content"}}{{$d := .Data}}{{$v := .V}}
+<form class="search-big" action="/search" method="get">
+  <input name="q" value="{{$d.Q}}" placeholder='Например: режиссёр:"Ким Хан Соль" жанр:драма  или  озвучка:"GREEN TEA"' data-search-input>
+  <input type="hidden" name="type" value="{{$d.Tab}}">
+  <button class="btn">Найти</button>
+</form>
+<div class="refine"><span class="muted">Уточнить:</span>{{range $d.Refine}}<button type="button" class="chip sm" data-refine="{{.Key}}">＋ {{.Label}}</button>{{end}}</div>
+{{with $d.Chips}}<div class="refine active"><span class="muted">Фильтры:</span>{{range .}}<a class="chip sm on" href="{{.Href}}" title="Убрать">{{.Label}}: {{.Value}} ✕</a>{{end}}</div>{{end}}
+<nav class="views stabs">{{range $d.Tabs}}<a href="{{.Href}}" class="{{if .On}}on{{end}}">{{.Label}}{{if ne .ID "all"}} <small>{{.N}}</small>{{end}}</a>{{end}}</nav>
+{{with $d.Roles}}<div class="refine"><span class="muted">Роль:</span>{{range .}}<a class="chip sm{{if .On}} on{{end}}" href="{{.Href}}">{{.Label}}</a>{{end}}</div>{{end}}
+
+{{$all := eq $d.Tab "all"}}
+{{with $d.Titles}}<section class="block">{{if $all}}<div class="block-h"><h2>Произведения</h2><a class="sub-r" href="{{(index $d.Tabs 1).Href}}">Все {{(index $d.Tabs 1).N}} →</a></div>{{end}}
+  <div class="grid{{if $all}} small{{end}}">{{range .}}{{template "tile" dict "T" . "V" $v}}{{end}}</div></section>{{end}}
+{{with $d.People}}<section class="block">{{if $all}}<div class="block-h"><h2>Личности</h2><a class="sub-r" href="{{(index $d.Tabs 2).Href}}">Все {{(index $d.Tabs 2).N}} →</a></div>{{end}}
+  <div class="people">{{range .}}<a class="person-card" href="/p/{{.Slug}}"><img src="/img/person/{{.Slug}}.svg" alt="" loading="lazy"><b>{{.Name}}</b><small>{{range $i, $r := .Roles}}{{if $i}} · {{end}}{{personRole $r}}{{end}}</small></a>{{end}}</div></section>{{end}}
+{{with $d.Chars}}<section class="block">{{if $all}}<div class="block-h"><h2>Персонажи</h2><a class="sub-r" href="{{(index $d.Tabs 3).Href}}">Все {{(index $d.Tabs 3).N}} →</a></div>{{end}}
+  <div class="people">{{range .}}<a class="person-card" href="/c/{{.C.Slug}}"><img src="/img/char/{{.C.Slug}}.svg" alt="" loading="lazy"><b>{{.C.Name}}</b><small>{{.T.Title}}</small></a>{{end}}</div></section>{{end}}
+{{with $d.Studios}}<section class="block">{{if $all}}<div class="block-h"><h2>Студии</h2><a class="sub-r" href="{{(index $d.Tabs 4).Href}}">Все {{(index $d.Tabs 4).N}} →</a></div>{{end}}
+  <div class="people">{{range .}}<a class="person-card" href="/studio/{{.Slug}}"><img src="/img/studio/{{.Slug}}.svg" alt="" loading="lazy"><b>{{.Name}}</b><small>{{if eq .Kind "dub"}}студия озвучки{{else}}студия{{end}} · с {{.Founded}}</small></a>{{end}}</div></section>{{end}}
+{{if $d.Empty}}<div class="empty"><div class="empty-ico">∅</div><p>Ничего не найдено.</p></div>{{end}}
+
+<details class="box syntax"><summary>Синтаксис поиска</summary>
+  <p><code>режиссёр:"Ким Хан Соль"</code> <code>автор:Сорано</code> <code>сценарист:</code> <code>композитор:</code> <code>продюсер:</code> <code>актёр:</code> <code>сэйю:Асакура</code>
+  <code>озвучка:"GREEN TEA"</code> или <code>озвучка:Корнеев</code> <code>студия:Kumo</code> <code>персонаж:Хару</code> <code>жанр:драма</code> <code>год:2019</code> <code>страна:Япония</code> <code>тип:аниме</code>.
+  Ключи складываются, остальной текст ищется по названию и оригинальному названию. Регистр и «ё» не важны.</p></details>
+{{end}}

@@ -1,5 +1,5 @@
 {{define "content"}}{{$d := .Data}}{{$v := .V}}{{$p := $d.P}}
-<div class="ps-hero" style="background-image:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.8)),url('/img/person/{{$p.Slug}}.svg')">
+<div class="ps-hero" style="background:linear-gradient(135deg,hsl({{$p.Hue}},55%,40%),hsl({{add $p.Hue 70}},50%,12%))">
   <img class="ps-photo" src="/img/person/{{$p.Slug}}.svg" alt="">
   <div class="ps-head">
     <div class="ps-kind">Личность</div>
@@ -8,7 +8,7 @@
     <div class="ps-stats">{{$d.Works}} {{plural $d.Works "работа" "работы" "работ"}} · {{len $d.Roles}} {{plural (len $d.Roles) "роль" "роли" "ролей"}}</div>
   </div>
 </div>
-<div class="ps-bar"><nav class="ps-roles">{{range $d.Roles}}<a href="?role={{.ID}}" class="{{if .On}}on{{end}}">{{.Label}}{{if .N}} <small>{{.N}}</small>{{end}}</a>{{end}}</nav></div>
+<div class="ps-bar"><nav class="ps-roles" style="--rh:{{$p.Hue}}">{{range $d.Roles}}<a href="?role={{.ID}}" class="{{if .On}}on{{end}}">{{.Label}}{{if .N}} <small>{{.N}}</small>{{end}}</a>{{end}}</nav></div>
 
 <div class="cols2"><div class="col-main">
 <section class="block"><div class="block-h"><h2>{{personRole $d.Active}}</h2><span class="muted">{{len $d.Rows}}</span></div>

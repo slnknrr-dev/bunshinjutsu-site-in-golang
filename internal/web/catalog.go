@@ -2,7 +2,6 @@ package web
 
 import (
 	"encoding/json"
-	"fmt"
 	"math/rand/v2"
 	"net/http"
 	"net/url"
@@ -341,10 +340,6 @@ func (s *Server) mangaCatalog(w http.ResponseWriter, r *http.Request) {
 	s.catalogPage(w, r, scope{Source: "Экранизация манги", Heading: "Экранизации манги", Active: "catalog"})
 }
 
-func (s *Server) search(w http.ResponseWriter, r *http.Request) {
-	redirect(w, r, "/catalog/?q="+url.QueryEscape(r.URL.Query().Get("q")))
-}
-
 func (s *Server) random(w http.ResponseWriter, r *http.Request) {
 	all := s.publicTitles()
 	if len(all) == 0 {
@@ -377,31 +372,8 @@ func (s *Server) apiPreview(w http.ResponseWriter, r *http.Request) {
 // apiSuggest powers the search dropdown (static/app.js, static/mobile.js).
 func (s *Server) apiSuggest(w http.ResponseWriter, r *http.Request) {
 	q := strings.TrimSpace(r.URL.Query().Get("q"))
-	type item struct {
-		Href  string `json:"href"`
-		Img   string `json:"img"`
-		Label string `json:"label"`
-		Sub   string `json:"sub"`
-	}
-	type group struct {
-		Label string `json:"label"`
-		Items []item `json:"items"`
-	}
-	groups := []group{}
-	if len([]rune(q)) >= 2 {
-		f := Filter{Q: q, RMax: 10, YMin: yearMin, YMax: yearMax, RSrc: "site", Sort: "rating"}
-		var items []item
-		for _, t := range f.Apply(s.publicTitles()) {
-			items = append(items, item{titleURL(t), "/poster/" + t.Slug + ".svg", t.Title, fmt.Sprintf("%d · %s · %s", t.Year, kindLabel[t.Kind], t.Orig)})
-			if len(items) == 6 {
-				break
-			}
-		}
-		if len(items) > 0 {
-			groups = append(groups, group{"Произведения", items})
-		}
-	}
-	writeJSON(w, map[string]any{"q": q, "groups": groups})
+	groups, hint := s.suggest(viewerOf(r), q)
+	writeJSON(w, map[string]any{"q": q, "groups": groups, "hint": hint})
 }
 
 func writeJSON(w http.ResponseWriter, v any) {

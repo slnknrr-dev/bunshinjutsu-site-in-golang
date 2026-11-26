@@ -140,4 +140,12 @@
 
   // admin: timed achievement moment capture
   $("[data-tach-form]")?.addEventListener("hp:capture", (e) => { $("[data-tach-moment]").value = e.detail.label; });
+
+  // search: "＋ Режиссёр" appends режиссёр:"" and puts the caret between the quotes
+  const si = $("[data-search-input]");
+  $$("[data-refine]").forEach((b) => b.addEventListener("click", () => {
+    if (!si) return;
+    si.value = (si.value.trim() + ` ${b.dataset.refine}:""`).trim();
+    si.focus(); si.setSelectionRange(si.value.length - 1, si.value.length - 1);
+  }));
 })();

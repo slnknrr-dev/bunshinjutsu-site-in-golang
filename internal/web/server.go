@@ -56,7 +56,7 @@ func (s *Server) Handler() http.Handler {
 	h("GET /{$}", s.home)
 	h("GET /catalog/{$}", s.catalog)
 	h("GET /adapted-from-manga/{$}", s.mangaCatalog)
-	h("GET /search", s.search)
+	h("GET /search", s.searchPage)
 	h("GET /random", s.random)
 	h("GET /{kind}/{rest...}", s.titleRoutes) // /{kind}/, /{kind}/{slug}/, …/season-N/, …/episode-M
 	h("POST /comment", s.postComment)
