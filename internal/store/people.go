@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"errors"
 	"slices"
+	"strconv"
 )
 
 // People, studios, characters, dubs and credits. People, studios and characters
@@ -33,6 +34,7 @@ type Person struct {
 	Roles   []string `json:"roles"`
 	Bio     string   `json:"bio"`
 	Hue     int      `json:"hue"`
+	Version int      `json:"version,omitempty"`
 }
 
 const (
@@ -49,6 +51,7 @@ type Studio struct {
 	Country string `json:"country"`
 	Hue     int    `json:"hue"`
 	Desc    string `json:"desc"`
+	Version int    `json:"version,omitempty"`
 }
 
 type Character struct {
@@ -58,6 +61,7 @@ type Character struct {
 	Desc     string `json:"desc"`
 	Hue      int    `json:"hue"`
 	Original string `json:"original"` // person slug: actor or seiyu
+	Version  int    `json:"version,omitempty"`
 }
 
 type DubVoice struct {
@@ -72,6 +76,7 @@ type Dub struct {
 	Studio  string     `json:"studio"`
 	Kind    string     `json:"kind"` // dub | voiceover
 	Cast    []DubVoice `json:"cast"`
+	Version int        `json:"version,omitempty"`
 }
 
 // Credits are the makers of a title; values are person / studio slugs.
@@ -83,6 +88,7 @@ type Credits struct {
 	Composer string `json:"composer,omitempty"`
 	Producer string `json:"producer,omitempty"`
 	Studio   string `json:"studio,omitempty"`
+	Version  int    `json:"version,omitempty"`
 }
 
 // ByRole returns the person slug for a maker role ("" if none).
@@ -117,52 +123,128 @@ const (
 
 // ---------- writes ----------
 
-func (s *Store) PutPerson(p Person) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if p.Slug == "" {
-		return ErrBadRef
-	}
-	return s.commit(opPerson, &p)
+// refEntity is implemented by every reference entity (REFEDIT_RND §4).
+type refEntity interface {
+	refKind() string
+	refKey() string
+	refVersion() int
 }
 
-func (s *Store) PutStudio(x Studio) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if x.Slug == "" {
-		return ErrBadRef
+func (p *Person) refKind() string    { return RefPerson }
+func (p *Person) refKey() string     { return p.Slug }
+func (p *Person) refVersion() int    { return p.Version }
+func (x *Studio) refKind() string    { return RefStudio }
+func (x *Studio) refKey() string     { return x.Slug }
+func (x *Studio) refVersion() int    { return x.Version }
+func (c *Character) refKind() string { return RefCharacter }
+func (c *Character) refKey() string  { return c.Slug }
+func (c *Character) refVersion() int { return c.Version }
+func (d *Dub) refKind() string       { return RefDub }
+func (d *Dub) refKey() string        { return strconv.FormatInt(d.ID, 10) }
+func (d *Dub) refVersion() int       { return d.Version }
+func (c *Credits) refKind() string   { return RefCredits }
+func (c *Credits) refKey() string    { return strconv.FormatInt(c.TitleID, 10) }
+func (c *Credits) refVersion() int   { return c.Version }
+
+// checkRef validates the references of an entity. Caller holds s.mu.
+func (s *Store) checkRef(e refEntity) error {
+	person := func(slug string) bool { _, ok := s.st.People[slug]; return slug == "" || ok }
+	switch x := e.(type) {
+	case *Person:
+		if x.Slug == "" {
+			return ErrBadRef
+		}
+	case *Studio:
+		if x.Slug == "" {
+			return ErrBadRef
+		}
+	case *Character:
+		if _, ok := s.st.Titles[x.TitleID]; !ok || x.Slug == "" || !person(x.Original) {
+			return ErrBadRef
+		}
+	case *Dub:
+		if _, ok := s.st.Titles[x.TitleID]; !ok {
+			return ErrBadRef
+		}
+		if _, ok := s.st.Studios[x.Studio]; !ok {
+			return ErrBadRef
+		}
+		for _, v := range x.Cast {
+			c, okC := s.st.Characters[v.Character]
+			if v.Person == "" || !person(v.Person) || !okC || c.TitleID != x.TitleID {
+				return ErrBadRef
+			}
+		}
+	case *Credits:
+		if _, ok := s.st.Titles[x.TitleID]; !ok {
+			return ErrBadRef
+		}
+		for _, r := range MakerRoles {
+			if !person(x.ByRole(r)) {
+				return ErrBadRef
+			}
+		}
+		if _, ok := s.st.Studios[x.Studio]; x.Studio != "" && !ok {
+			return ErrBadRef
+		}
 	}
-	return s.commit(opStudio, &x)
+	return nil
 }
 
-func (s *Store) PutCharacter(c Character) error {
+// refVersionOf returns the stored version of an entity and whether it exists.
+func (s *Store) refVersionOf(kind, key string) (int, bool) {
+	var e refEntity
+	switch kind {
+	case RefPerson:
+		if x, ok := s.st.People[key]; ok {
+			e = x
+		}
+	case RefStudio:
+		if x, ok := s.st.Studios[key]; ok {
+			e = x
+		}
+	case RefCharacter:
+		if x, ok := s.st.Characters[key]; ok {
+			e = x
+		}
+	case RefDub:
+		id, _ := strconv.ParseInt(key, 10, 64)
+		if x, ok := s.st.Dubs[id]; ok {
+			e = x
+		}
+	case RefCredits:
+		id, _ := strconv.ParseInt(key, 10, 64)
+		if x, ok := s.st.Credits[id]; ok {
+			e = x
+		}
+	}
+	if e == nil {
+		return 0, false
+	}
+	return e.refVersion(), true
+}
+
+// putRef stores an entity without history (seed, tests).
+func (s *Store) putRef(op string, e refEntity) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if _, ok := s.st.Titles[c.TitleID]; !ok || c.Slug == "" {
-		return ErrBadRef
+	if err := s.checkRef(e); err != nil {
+		return err
 	}
-	if _, ok := s.st.People[c.Original]; c.Original != "" && !ok {
-		return ErrBadRef
-	}
-	return s.commit(opCharacter, &c)
+	return s.commit(op, e)
 }
+
+func (s *Store) PutPerson(p Person) error       { return s.putRef(opPerson, &p) }
+func (s *Store) PutStudio(x Studio) error       { return s.putRef(opStudio, &x) }
+func (s *Store) PutCharacter(c Character) error { return s.putRef(opCharacter, &c) }
+func (s *Store) PutCredits(c Credits) error     { return s.putRef(opCredits, &c) }
 
 // PutDub inserts (ID == 0) or replaces a dub track.
 func (s *Store) PutDub(d Dub) (Dub, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if _, ok := s.st.Titles[d.TitleID]; !ok {
-		return Dub{}, ErrBadRef
-	}
-	if _, ok := s.st.Studios[d.Studio]; !ok {
-		return Dub{}, ErrBadRef
-	}
-	for _, v := range d.Cast {
-		_, okP := s.st.People[v.Person]
-		c, okC := s.st.Characters[v.Character]
-		if !okP || !okC || c.TitleID != d.TitleID {
-			return Dub{}, ErrBadRef
-		}
+	if err := s.checkRef(&d); err != nil {
+		return Dub{}, err
 	}
 	if d.ID == 0 {
 		d.ID = s.maxID[opDub] + 1
@@ -170,25 +252,6 @@ func (s *Store) PutDub(d Dub) (Dub, error) {
 		return Dub{}, ErrNotFound
 	}
 	return d, s.commit(opDub, &d)
-}
-
-func (s *Store) PutCredits(c Credits) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if _, ok := s.st.Titles[c.TitleID]; !ok {
-		return ErrBadRef
-	}
-	for _, r := range MakerRoles {
-		if p := c.ByRole(r); p != "" {
-			if _, ok := s.st.People[p]; !ok {
-				return ErrBadRef
-			}
-		}
-	}
-	if _, ok := s.st.Studios[c.Studio]; c.Studio != "" && !ok {
-		return ErrBadRef
-	}
-	return s.commit(opCredits, &c)
 }
 
 // ---------- reads ----------

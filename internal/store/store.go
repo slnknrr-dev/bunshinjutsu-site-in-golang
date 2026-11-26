@@ -48,6 +48,7 @@ type state struct {
 	Characters map[string]*Character `json:"characters"`
 	Dubs       map[int64]*Dub        `json:"dubs"`
 	Credits    map[int64]*Credits    `json:"credits"`
+	RefRevs    map[int64]*RefRev     `json:"ref_revs"`
 }
 
 func newState() *state {
@@ -64,6 +65,7 @@ func newState() *state {
 		Characters: map[string]*Character{},
 		Dubs:       map[int64]*Dub{},
 		Credits:    map[int64]*Credits{},
+		RefRevs:    map[int64]*RefRev{},
 	}
 }
 
@@ -206,6 +208,9 @@ func (s *Store) loadSnapshot() error {
 	for _, x := range st.Credits {
 		s.applyPut(opCredits, x)
 	}
+	for _, x := range st.RefRevs {
+		s.applyPut(opRefRev, x)
+	}
 	for _, l := range st.Leads {
 		s.applyPut(opLead, l)
 	}
@@ -325,6 +330,8 @@ func (s *Store) apply(ev event) error {
 		return decodePut[Dub](s, ev)
 	case opCredits:
 		return decodePut[Credits](s, ev)
+	case opRefEdit:
+		return s.applyRefEdit(ev.Data)
 	case opEdit:
 		var v editEvent
 		if err := json.Unmarshal(ev.Data, &v); err != nil {
@@ -406,6 +413,9 @@ func (s *Store) applyPut(op string, v any) {
 		s.bump(opDub, x.ID)
 	case *Credits:
 		s.st.Credits[x.TitleID] = x
+	case *RefRev:
+		s.st.RefRevs[x.ID] = x
+		s.bump(opRefRev, x.ID)
 	case *Revision:
 		s.st.Revisions[x.ID] = x
 		s.bump(opRevision, x.ID)
