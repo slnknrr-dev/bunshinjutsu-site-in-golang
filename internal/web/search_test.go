@@ -85,9 +85,9 @@ func TestSearchPage(t *testing.T) {
 		t.Error("director not found on the people tab")
 	}
 	// chips: removing a filter keeps the rest of the query
-	_, body = c.get(searchURL(`мороз жанр:драма`, "all"))
+	_, body = c.get(searchURL(`мороз жанр:Драма`, "all"))
 	body = html.UnescapeString(body)
-	if !strings.Contains(body, "Жанр: драма ✕") || !strings.Contains(body, searchURL("мороз", "all")) {
+	if !strings.Contains(body, "Жанр: Драма ✕") || !strings.Contains(body, searchURL("мороз", "all")) {
 		t.Error("filter chip missing")
 	}
 	// studios and characters by name

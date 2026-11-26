@@ -42,10 +42,11 @@ func has(s, sub string) bool { return sub != "" && strings.Contains(fold(s), sub
 type query struct {
 	Text string            // folded free text
 	F    map[string]string // filter id → folded value
+	Show map[string]string // filter id → value as typed (for the chips)
 }
 
 func parseQuery(q string) query {
-	out := query{F: map[string]string{}}
+	out := query{F: map[string]string{}, Show: map[string]string{}}
 	rest := searchTokenRe.ReplaceAllStringFunc(q, func(m string) string {
 		sm := searchTokenRe.FindStringSubmatch(m)
 		id, ok := searchKeys[strings.ToLower(sm[1])]
@@ -56,8 +57,8 @@ func parseQuery(q string) query {
 		if val == "" {
 			val = sm[3]
 		}
-		if val = fold(strings.TrimSpace(val)); val != "" {
-			out.F[id] = val
+		if val = strings.TrimSpace(val); val != "" {
+			out.F[id], out.Show[id] = fold(val), val
 		}
 		return " "
 	})
@@ -230,7 +231,9 @@ func (x *refs) search(q query, role string) searchResult {
 			r.chars = append(r.chars, charHit{c, t})
 		}
 	}
-	slices.SortFunc(r.chars, func(a, b charHit) int { return cmp.Or(cmp.Compare(a.C.Name, b.C.Name), cmp.Compare(a.C.Slug, b.C.Slug)) })
+	slices.SortFunc(r.chars, func(a, b charHit) int {
+		return cmp.Or(cmp.Compare(a.C.Name, b.C.Name), cmp.Compare(a.C.Slug, b.C.Slug))
+	})
 
 	// studios: by name, or the studios of the matched titles
 	studioQ := cmp.Or(f["studio"], f["dub"], q.Text)
@@ -278,8 +281,8 @@ func (s *Server) searchPage(w http.ResponseWriter, r *http.Request) {
 		d.Tabs = append(d.Tabs, searchTab{ID: t.ID, Label: t.Label, Href: link(t.ID), N: counts[t.ID], On: t.ID == d.Tab})
 	}
 	for _, k := range refineKeys {
-		if val, ok := q.F[k.ID]; ok && !slices.ContainsFunc(d.Chips, func(c filterChip) bool { return c.Label == k.Label }) {
-			d.Chips = append(d.Chips, filterChip{k.Label, val, "/search?" + url.Values{"q": {withoutKey(raw, k.ID)}, "type": {d.Tab}}.Encode()})
+		if _, ok := q.F[k.ID]; ok && !slices.ContainsFunc(d.Chips, func(c filterChip) bool { return c.Label == k.Label }) {
+			d.Chips = append(d.Chips, filterChip{k.Label, q.Show[k.ID], "/search?" + url.Values{"q": {withoutKey(raw, k.ID)}, "type": {d.Tab}}.Encode()})
 		}
 	}
 	if d.Tab == "people" {
