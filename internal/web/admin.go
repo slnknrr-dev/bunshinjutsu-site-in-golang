@@ -15,6 +15,7 @@ type adminData struct {
 	Pending  []modItem
 	Revs     []modRev
 	Leads    []modLead
+	RefRevs  []refRevView
 	Active   []modLead
 	Error    string
 	Counts   map[string]int
@@ -50,7 +51,7 @@ func (s *Server) adminPage(w http.ResponseWriter, r *http.Request, v *Viewer, se
 	if d.Counts == nil {
 		d.Counts = map[string]int{}
 	}
-	d.Counts["pending"] = len(s.st.Pending()) + len(s.st.PendingRevisions()) + len(s.st.PendingLeads())
+	d.Counts["pending"] = len(s.st.Pending()) + len(s.st.PendingRevisions()) + len(s.st.PendingLeads()) + len(s.st.PendingRefRevs())
 	s.render(w, r, 200, "admin", Page{Title: title, Active: "admin", Crumbs: []Crumb{{"Админ-панель", "/admin/"}, {Label: title}}, Wide: true, Data: d})
 }
 
@@ -131,7 +132,7 @@ func (s *Server) adminModeration(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) moderationPage(w http.ResponseWriter, r *http.Request, v *Viewer, errText string) {
-	d := &adminData{Revs: s.pendingRevs(), Error: errText, Leads: s.leadViews(s.st.PendingLeads()), Active: s.leadViews(s.st.Leads(0, store.LeadActive))}
+	d := &adminData{Revs: s.pendingRevs(), Error: errText, Leads: s.leadViews(s.st.PendingLeads()), Active: s.leadViews(s.st.Leads(0, store.LeadActive)), RefRevs: s.pendingRefRevs()}
 	for _, c := range s.st.Pending() {
 		u, _ := s.st.UserByID(c.UserID)
 		it := modItem{Comment: c, Login: u.Login}
@@ -167,6 +168,26 @@ func (s *Server) adminRevision(w http.ResponseWriter, r *http.Request) {
 	}
 	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	conflict, err := s.moderateRevision(v, id, r.PostFormValue("action") == "approve", r.PostFormValue("note"))
+	switch {
+	case errors.Is(err, store.ErrNotFound):
+		s.notFound(w, r)
+	case err != nil:
+		http.Error(w, "Не удалось сохранить: попробуйте ещё раз", http.StatusConflict)
+	case conflict != "":
+		s.moderationPage(w, r, v, conflict)
+	default:
+		redirect(w, r, "/admin/moderation?m=saved")
+	}
+}
+
+// adminRefRev handles POST /admin/refrevs/{id}: approve or reject a reference edit.
+func (s *Server) adminRefRev(w http.ResponseWriter, r *http.Request) {
+	v := s.requireStaff(w, r)
+	if v == nil {
+		return
+	}
+	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	conflict, err := s.moderateRef(v, id, r.PostFormValue("action") == "approve", r.PostFormValue("note"))
 	switch {
 	case errors.Is(err, store.ErrNotFound):
 		s.notFound(w, r)
