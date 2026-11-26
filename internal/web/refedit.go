@@ -235,7 +235,7 @@ func refEditSave[T any](s *Server, k *refKind[T], w http.ResponseWriter, r *http
 			return
 		}
 		if keys = k.fields.changed(&cur, &next); len(keys) == 0 {
-			redirect(w, r, k.page(&cur)+"?m=saved")
+			redirect(w, r, withMsg(k.page(&cur), "saved"))
 			return
 		}
 	}
@@ -263,7 +263,7 @@ func refEditSave[T any](s *Server, k *refKind[T], w http.ResponseWriter, r *http
 	case err != nil:
 		http.Error(w, "internal error", 500)
 	default:
-		redirect(w, r, k.page(&next)+"?m=edited")
+		redirect(w, r, withMsg(k.page(&next), "edited"))
 	}
 }
 
@@ -325,7 +325,7 @@ func refCreateSave[T any](s *Server, k *refKind[T], w http.ResponseWriter, r *ht
 			http.Error(w, "internal error", 500)
 			return
 		}
-		redirect(w, r, back+"?m=suggested")
+		redirect(w, r, withMsg(back, "suggested"))
 		return
 	}
 	rev.Status = store.RevApplied
@@ -336,10 +336,10 @@ func refCreateSave[T any](s *Server, k *refKind[T], w http.ResponseWriter, r *ht
 		return
 	}
 	if k.entity == store.RefDub || k.entity == store.RefCredits {
-		redirect(w, r, back+"?m=created#credits")
+		redirect(w, r, withMsg(back+"#credits", "created"))
 		return
 	}
-	redirect(w, r, k.page(&e)+"?m=created")
+	redirect(w, r, withMsg(k.page(&e), "created"))
 }
 
 // ---------- history and undo ----------
@@ -496,4 +496,13 @@ func (s *Server) pendingRefRevs() []refRevView {
 		}
 	}
 	return out
+}
+
+// withMsg adds the flash code before the fragment: /x/?m=edited#credits.
+func withMsg(u, m string) string {
+	base, frag, _ := strings.Cut(u, "#")
+	if frag != "" {
+		frag = "#" + frag
+	}
+	return base + "?m=" + m + frag
 }
