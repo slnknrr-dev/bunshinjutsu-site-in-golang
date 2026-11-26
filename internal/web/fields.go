@@ -10,14 +10,76 @@ import (
 	"bunshinjutsu/internal/store"
 )
 
-// field describes one editable property of a setting: how to show it in a diff
-// (get) and how to carry it from one snapshot to another (copy).
-type field struct {
+// Field registries for edits, merges and diffs (BACKLOG §5, REFEDIT_RND §1).
+// One generic fieldset serves settings and every reference entity.
+
+// field describes one editable property: how to show it in a diff (get) and
+// how to carry it from one snapshot to another (copy).
+type field[T any] struct {
 	Key, Label string
 	Staff      bool // only staff may change it
 	Long       bool // rendered as a block in diffs
-	get        func(*store.Title) string
-	copy       func(dst, src *store.Title)
+	get        func(*T) string
+	copy       func(dst, src *T)
+}
+
+type fieldset[T any] []field[T]
+
+func (fs fieldset[T]) byKey(k string) (field[T], bool) {
+	for _, f := range fs {
+		if f.Key == k {
+			return f, true
+		}
+	}
+	return field[T]{}, false
+}
+
+// changed lists the keys whose values differ between a and b.
+func (fs fieldset[T]) changed(a, b *T) []string {
+	var out []string
+	for _, f := range fs {
+		if f.get(a) != f.get(b) {
+			out = append(out, f.Key)
+		}
+	}
+	return out
+}
+
+// merge applies the change from→to of the given fields onto cur (three-way):
+// a field is taken when cur still equals "from" (or already equals "to");
+// if someone else changed it in the meantime it is a conflict.
+func (fs fieldset[T]) merge(cur, from, to *T, keys []string) (T, []string) {
+	out := *cur
+	var conflicts []string
+	for _, k := range keys {
+		f, ok := fs.byKey(k)
+		if !ok {
+			continue
+		}
+		switch now := f.get(cur); {
+		case now == f.get(to):
+		case now == f.get(from):
+			f.copy(&out, to)
+		default:
+			conflicts = append(conflicts, f.Label)
+		}
+	}
+	return out, conflicts
+}
+
+func (fs fieldset[T]) diff(before, after *T, keys []string) []diffRow {
+	var out []diffRow
+	for _, k := range keys {
+		if f, ok := fs.byKey(k); ok {
+			out = append(out, diffRow{f.Label, f.get(before), f.get(after), f.Long})
+		}
+	}
+	return out
+}
+
+type diffRow struct {
+	Label, Before, After string
+	Long                 bool
 }
 
 func seasonsText(ss []store.Season) string {
@@ -31,7 +93,7 @@ func seasonsText(ss []store.Season) string {
 	return b.String()
 }
 
-var fields = []field{
+var fields = fieldset[store.Title]{
 	{Key: "title", Label: "Название", get: func(t *store.Title) string { return t.Title }, copy: func(d, s *store.Title) { d.Title = s.Title }},
 	{Key: "orig", Label: "Оригинальное название", get: func(t *store.Title) string { return t.Orig }, copy: func(d, s *store.Title) { d.Orig = s.Orig }},
 	{Key: "year", Label: "Год", get: func(t *store.Title) string { return strconv.Itoa(t.Year) }, copy: func(d, s *store.Title) { d.Year = s.Year }},
@@ -58,59 +120,11 @@ func yearText(y int) string {
 	return strconv.Itoa(y)
 }
 
-func fieldByKey(k string) (field, bool) {
-	for _, f := range fields {
-		if f.Key == k {
-			return f, true
-		}
-	}
-	return field{}, false
-}
-
-// changed lists the keys whose values differ between a and b.
-func changed(a, b *store.Title) []string {
-	var out []string
-	for _, f := range fields {
-		if f.get(a) != f.get(b) {
-			out = append(out, f.Key)
-		}
-	}
-	return out
-}
-
-// merge applies the change from→to of the given fields onto cur (three-way):
-// a field is taken when cur still equals "from" (or already equals "to");
-// if someone else changed it in the meantime it is a conflict.
+// Setting wrappers, kept for edit.go.
+func changed(a, b *store.Title) []string { return fields.changed(a, b) }
 func merge(cur, from, to *store.Title, keys []string) (store.Title, []string) {
-	out := *cur
-	var conflicts []string
-	for _, k := range keys {
-		f, ok := fieldByKey(k)
-		if !ok {
-			continue
-		}
-		switch now := f.get(cur); {
-		case now == f.get(to):
-		case now == f.get(from):
-			f.copy(&out, to)
-		default:
-			conflicts = append(conflicts, f.Label)
-		}
-	}
-	return out, conflicts
+	return fields.merge(cur, from, to, keys)
 }
-
-type diffRow struct {
-	Label, Before, After string
-	Long                 bool
-}
-
 func diffRows(before, after *store.Title, keys []string) []diffRow {
-	var out []diffRow
-	for _, k := range keys {
-		if f, ok := fieldByKey(k); ok {
-			out = append(out, diffRow{f.Label, f.get(before), f.get(after), f.Long})
-		}
-	}
-	return out
+	return fields.diff(before, after, keys)
 }
