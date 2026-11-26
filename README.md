@@ -1,0 +1,58 @@
+# BunshinJutsu — the Go site
+
+A library of films, series and doramas. The design and addresses follow the mockup (`../mockup`, Bun).
+Go standard library only: no frameworks, no ORM, no external modules.
+
+Русская версия: [README_RU.md](README_RU.md). Backlog and internals: [BACKLOG.md](BACKLOG.md).
+
+```bash
+go run ./cmd/bunshinjutsu serve            # http://localhost:8080, data in ./var
+go test ./...
+```
+
+The first registered account becomes the administrator. Or:
+
+```bash
+go run ./cmd/bunshinjutsu user add -login admin -email admin@example.org -role admin
+```
+
+While `smtp.host` is not set, e-mails (confirmation, password reset) are saved to `var/outbox/*.eml`; take the link from there.
+
+## What is there
+
+- The catalogue in three views with filters and previews; setting → season → episode.
+- Accounts: registration with e-mail confirmation, sign-in, password reset and change, active sessions.
+- Roles and rights, video access level, edit presets.
+- Setting edits with premoderation, history, merging and undo; setting leads.
+- People, characters, studios, dubs; `key:"value"` search.
+- Comments, admin panel, premoderation.
+- Own store: an event journal with fsync and a snapshot.
+
+Details — Part II of [BACKLOG.md](BACKLOG.md); research — `*_RND.md`.
+
+## Configuration
+
+`serve` flags: `-c file`, `-addr :8080`, `-r ./var`, `-base-url https://…`, `--tls-cert`, `--tls-key`, `-no-seed`.
+The `.kujojotaro` file (looked up in the current folder):
+
+```ini
+addr      = :8080
+root      = ./var
+base_url  = https://example.org
+smtp.host = smtp.example.org
+smtp.port = 587
+smtp.user = robot@example.org
+smtp.from = BunshinJutsu <robot@example.org>
+smtp.tls  = starttls      # starttls | tls | none
+# the password is better passed via BUNSHIN_SMTP_PASS
+```
+
+## Video
+
+```
+var/media/<slug>/film/master.m3u8        film
+var/media/<slug>/s1e2/master.m3u8        season 1 episode 2
+var/media/<slug>/s1e2/video.mp4          fallback MP4
+```
+
+HLS plays natively in Safari, iOS and Android. Desktop Chrome and Firefox need an MSE player (epic VIDEO); MP4 is used for now.
