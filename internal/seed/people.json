@@ -1,0 +1,3684 @@
+{
+ "studios": [
+  {
+   "slug": "studio-kumo",
+   "name": "Studio Kumo",
+   "kind": "anim",
+   "founded": 2004,
+   "country": "Япония",
+   "hue": 205,
+   "desc": "Анимационная студия: мягкий свет, дождь, долгие планы."
+  },
+  {
+   "slug": "hanabi-pictures",
+   "name": "Hanabi Pictures",
+   "kind": "anim",
+   "founded": 2011,
+   "country": "Япония",
+   "hue": 15,
+   "desc": "Динамичный экшен и яркая палитра."
+  },
+  {
+   "slug": "seoul-lantern",
+   "name": "Seoul Lantern",
+   "kind": "live",
+   "founded": 2009,
+   "country": "Южная Корея",
+   "hue": 330,
+   "desc": "Производство дорам: камерные истории, городская ночь."
+  },
+  {
+   "slug": "northern-frame",
+   "name": "Northern Frame",
+   "kind": "live",
+   "founded": 1998,
+   "country": "Великобритания",
+   "hue": 180,
+   "desc": "Независимое кино и сериалы: туман, побережье, тишина."
+  },
+  {
+   "slug": "green-tea",
+   "name": "GREEN TEA",
+   "kind": "dub",
+   "founded": 2014,
+   "country": "Россия",
+   "hue": 110,
+   "desc": "Студия озвучки дорам. Двухголосая и многоголосая озвучка."
+  },
+  {
+   "slug": "dorama-club",
+   "name": "Дорама Клуб",
+   "kind": "dub",
+   "founded": 2016,
+   "country": "Россия",
+   "hue": 340,
+   "desc": "Фан-студия: быстрые релизы, живые голоса."
+  },
+  {
+   "slug": "aniband",
+   "name": "AniBand",
+   "kind": "dub",
+   "founded": 2012,
+   "country": "Россия",
+   "hue": 270,
+   "desc": "Студия озвучки аниме."
+  },
+  {
+   "slug": "studio-echo",
+   "name": "Студия Эхо",
+   "kind": "dub",
+   "founded": 2019,
+   "country": "Россия",
+   "hue": 40,
+   "desc": "Полный дубляж фильмов и мультсериалов."
+  }
+ ],
+ "people": [
+  {
+   "slug": "kim-han-sol",
+   "name": "Ким Хан Соль",
+   "orig": "Kim Han-sol",
+   "born": 1978,
+   "country": "Южная Корея",
+   "roles": [
+    "director",
+    "writer"
+   ],
+   "bio": "Ким Хан Соль (Kim Han-sol, род. 1978) — режиссёр, сценарист. Южная Корея. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 0
+  },
+  {
+   "slug": "lee-eun-bok",
+   "name": "Ли Ын Бок",
+   "orig": "Lee Eun-bok",
+   "born": 1983,
+   "country": "Южная Корея",
+   "roles": [
+    "director",
+    "producer"
+   ],
+   "bio": "Ли Ын Бок (Lee Eun-bok, род. 1983) — режиссёр, продюсер. Южная Корея. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 53
+  },
+  {
+   "slug": "chen-mo",
+   "name": "Чэнь Мо",
+   "orig": "Chen Mo",
+   "born": 1975,
+   "country": "Китай",
+   "roles": [
+    "director",
+    "writer"
+   ],
+   "bio": "Чэнь Мо (Chen Mo, род. 1975) — режиссёр, сценарист. Китай. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 106
+  },
+  {
+   "slug": "watanabe-ken",
+   "name": "Ватанабэ Кэн",
+   "orig": "Watanabe Ken",
+   "born": 1969,
+   "country": "Япония",
+   "roles": [
+    "director",
+    "composer"
+   ],
+   "bio": "Ватанабэ Кэн (Watanabe Ken, род. 1969) — режиссёр, композитор. Япония. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 159
+  },
+  {
+   "slug": "richard-hall",
+   "name": "Ричард Холл",
+   "orig": "Richard Hall",
+   "born": 1972,
+   "country": "Великобритания",
+   "roles": [
+    "director",
+    "producer"
+   ],
+   "bio": "Ричард Холл (Richard Hall, род. 1972) — режиссёр, продюсер. Великобритания. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 212
+  },
+  {
+   "slug": "irina-volkova",
+   "name": "Ирина Волкова",
+   "orig": "Irina Volkova",
+   "born": 1985,
+   "country": "Россия",
+   "roles": [
+    "director",
+    "writer"
+   ],
+   "bio": "Ирина Волкова (Irina Volkova, род. 1985) — режиссёр, сценарист. Россия. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 265
+  },
+  {
+   "slug": "mika-sorano",
+   "name": "Мика Сорано",
+   "orig": "Mika Sorano",
+   "born": 1981,
+   "country": "Япония",
+   "roles": [
+    "author"
+   ],
+   "bio": "Мика Сорано (Mika Sorano, род. 1981) — автор произведения. Япония. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 318
+  },
+  {
+   "slug": "han-da-eun",
+   "name": "Хан Да Ын",
+   "orig": "Han Da-eun",
+   "born": 1987,
+   "country": "Южная Корея",
+   "roles": [
+    "author",
+    "writer"
+   ],
+   "bio": "Хан Да Ын (Han Da-eun, род. 1987) — автор произведения, сценарист. Южная Корея. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 11
+  },
+  {
+   "slug": "luo-wei",
+   "name": "Ло Вэй",
+   "orig": "Luo Wei",
+   "born": 1990,
+   "country": "Китай",
+   "roles": [
+    "author"
+   ],
+   "bio": "Ло Вэй (Luo Wei, род. 1990) — автор произведения. Китай. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 64
+  },
+  {
+   "slug": "helen-mart",
+   "name": "Элен Март",
+   "orig": "Helen Mart",
+   "born": 1964,
+   "country": "Франция",
+   "roles": [
+    "author"
+   ],
+   "bio": "Элен Март (Helen Mart, род. 1964) — автор произведения. Франция. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 117
+  },
+  {
+   "slug": "yuki-nagai",
+   "name": "Юки Нагаи",
+   "orig": "Yuki Nagai",
+   "born": 1979,
+   "country": "Япония",
+   "roles": [
+    "composer"
+   ],
+   "bio": "Юки Нагаи (Yuki Nagai, род. 1979) — композитор. Япония. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 170
+  },
+  {
+   "slug": "lee-min-ho",
+   "name": "Ли Мин Хо",
+   "orig": "Lee Min-ho",
+   "born": 1987,
+   "country": "Южная Корея",
+   "roles": [
+    "actor",
+    "producer"
+   ],
+   "bio": "Ли Мин Хо (Lee Min-ho, род. 1987) — актёр, продюсер. Южная Корея. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 223
+  },
+  {
+   "slug": "park-so-young",
+   "name": "Пак Со Ён",
+   "orig": "Park So-young",
+   "born": 1991,
+   "country": "Южная Корея",
+   "roles": [
+    "actor"
+   ],
+   "bio": "Пак Со Ён (Park So-young, род. 1991) — актёр. Южная Корея. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 276
+  },
+  {
+   "slug": "kim-ji-won",
+   "name": "Ким Джи Вон",
+   "orig": "Kim Ji-won",
+   "born": 1992,
+   "country": "Южная Корея",
+   "roles": [
+    "actor"
+   ],
+   "bio": "Ким Джи Вон (Kim Ji-won, род. 1992) — актёр. Южная Корея. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 329
+  },
+  {
+   "slug": "zhao-lusi",
+   "name": "Чжао Лу Си",
+   "orig": "Zhao Lusi",
+   "born": 1998,
+   "country": "Китай",
+   "roles": [
+    "actor"
+   ],
+   "bio": "Чжао Лу Си (Zhao Lusi, род. 1998) — актёр. Китай. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 22
+  },
+  {
+   "slug": "wang-yibo",
+   "name": "Ван Ибо",
+   "orig": "Wang Yibo",
+   "born": 1997,
+   "country": "Китай",
+   "roles": [
+    "actor"
+   ],
+   "bio": "Ван Ибо (Wang Yibo, род. 1997) — актёр. Китай. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 75
+  },
+  {
+   "slug": "sato-haruki",
+   "name": "Сато Харуки",
+   "orig": "Sato Haruki",
+   "born": 1990,
+   "country": "Япония",
+   "roles": [
+    "actor",
+    "seiyu"
+   ],
+   "bio": "Сато Харуки (Sato Haruki, род. 1990) — актёр, сэйю. Япония. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 128
+  },
+  {
+   "slug": "tanaka-yui",
+   "name": "Танака Юи",
+   "orig": "Tanaka Yui",
+   "born": 1995,
+   "country": "Япония",
+   "roles": [
+    "actor",
+    "seiyu"
+   ],
+   "bio": "Танака Юи (Tanaka Yui, род. 1995) — актёр, сэйю. Япония. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 181
+  },
+  {
+   "slug": "emily-rose",
+   "name": "Эмили Роуз",
+   "orig": "Emily Rose",
+   "born": 1988,
+   "country": "США",
+   "roles": [
+    "actor"
+   ],
+   "bio": "Эмили Роуз (Emily Rose, род. 1988) — актёр. США. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 234
+  },
+  {
+   "slug": "john-carter",
+   "name": "Джон Картер",
+   "orig": "John Carter",
+   "born": 1980,
+   "country": "США",
+   "roles": [
+    "actor",
+    "producer"
+   ],
+   "bio": "Джон Картер (John Carter, род. 1980) — актёр, продюсер. США. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 287
+  },
+  {
+   "slug": "anna-belova",
+   "name": "Анна Белова",
+   "orig": "Anna Belova",
+   "born": 1993,
+   "country": "Россия",
+   "roles": [
+    "actor",
+    "dubber"
+   ],
+   "bio": "Анна Белова (Anna Belova, род. 1993) — актёр, актёр озвучки. Россия. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 340
+  },
+  {
+   "slug": "song-joong-ki",
+   "name": "Сон Джун Ки",
+   "orig": "Song Joong-ki",
+   "born": 1985,
+   "country": "Южная Корея",
+   "roles": [
+    "actor"
+   ],
+   "bio": "Сон Джун Ки (Song Joong-ki, род. 1985) — актёр. Южная Корея. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 33
+  },
+  {
+   "slug": "lee-sung-kyung",
+   "name": "Ли Сон Гён",
+   "orig": "Lee Sung-kyung",
+   "born": 1990,
+   "country": "Южная Корея",
+   "roles": [
+    "actor"
+   ],
+   "bio": "Ли Сон Гён (Lee Sung-kyung, род. 1990) — актёр. Южная Корея. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 86
+  },
+  {
+   "slug": "yang-zi",
+   "name": "Ян Цзы",
+   "orig": "Yang Zi",
+   "born": 1992,
+   "country": "Китай",
+   "roles": [
+    "actor"
+   ],
+   "bio": "Ян Цзы (Yang Zi, род. 1992) — актёр. Китай. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 139
+  },
+  {
+   "slug": "miya-ogawa",
+   "name": "Мия Огава",
+   "orig": "Miya Ogawa",
+   "born": 1996,
+   "country": "Япония",
+   "roles": [
+    "actor",
+    "seiyu"
+   ],
+   "bio": "Мия Огава (Miya Ogawa, род. 1996) — актёр, сэйю. Япония. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 192
+  },
+  {
+   "slug": "kazuma-hino",
+   "name": "Кадзума Хино",
+   "orig": "Kazuma Hino",
+   "born": 1984,
+   "country": "Япония",
+   "roles": [
+    "seiyu"
+   ],
+   "bio": "Кадзума Хино (Kazuma Hino, род. 1984) — сэйю. Япония. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 245
+  },
+  {
+   "slug": "rin-asakura",
+   "name": "Рин Асакура",
+   "orig": "Rin Asakura",
+   "born": 1993,
+   "country": "Япония",
+   "roles": [
+    "seiyu"
+   ],
+   "bio": "Рин Асакура (Rin Asakura, род. 1993) — сэйю. Япония. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 298
+  },
+  {
+   "slug": "sora-kimura",
+   "name": "Сора Кимура",
+   "orig": "Sora Kimura",
+   "born": 1989,
+   "country": "Япония",
+   "roles": [
+    "seiyu",
+    "composer"
+   ],
+   "bio": "Сора Кимура (Sora Kimura, род. 1989) — сэйю, композитор. Япония. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 351
+  },
+  {
+   "slug": "natsumi-oda",
+   "name": "Нацуми Ода",
+   "orig": "Natsumi Oda",
+   "born": 1999,
+   "country": "Япония",
+   "roles": [
+    "seiyu"
+   ],
+   "bio": "Нацуми Ода (Natsumi Oda, род. 1999) — сэйю. Япония. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 44
+  },
+  {
+   "slug": "denis-korneev",
+   "name": "Денис Корнеев",
+   "orig": "Denis Korneev",
+   "born": 1986,
+   "country": "Россия",
+   "roles": [
+    "dubber"
+   ],
+   "bio": "Денис Корнеев (Denis Korneev, род. 1986) — актёр озвучки. Россия. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 97
+  },
+  {
+   "slug": "olga-svetlova",
+   "name": "Ольга Светлова",
+   "orig": "Olga Svetlova",
+   "born": 1991,
+   "country": "Россия",
+   "roles": [
+    "dubber"
+   ],
+   "bio": "Ольга Светлова (Olga Svetlova, род. 1991) — актёр озвучки. Россия. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 150
+  },
+  {
+   "slug": "mark-ilyin",
+   "name": "Марк Ильин",
+   "orig": "Mark Ilyin",
+   "born": 1994,
+   "country": "Россия",
+   "roles": [
+    "dubber",
+    "writer"
+   ],
+   "bio": "Марк Ильин (Mark Ilyin, род. 1994) — актёр озвучки, сценарист. Россия. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 203
+  },
+  {
+   "slug": "vera-lis",
+   "name": "Вера Лис",
+   "orig": "Vera Lis",
+   "born": 1997,
+   "country": "Россия",
+   "roles": [
+    "dubber"
+   ],
+   "bio": "Вера Лис (Vera Lis, род. 1997) — актёр озвучки. Россия. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 256
+  },
+  {
+   "slug": "gleb-vetrov",
+   "name": "Глеб Ветров",
+   "orig": "Gleb Vetrov",
+   "born": 1983,
+   "country": "Россия",
+   "roles": [
+    "dubber",
+    "director"
+   ],
+   "bio": "Глеб Ветров (Gleb Vetrov, род. 1983) — актёр озвучки, режиссёр. Россия. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 309
+  },
+  {
+   "slug": "nika-solntseva",
+   "name": "Ника Солнцева",
+   "orig": "Nika Solntseva",
+   "born": 2000,
+   "country": "Россия",
+   "roles": [
+    "dubber"
+   ],
+   "bio": "Ника Солнцева (Nika Solntseva, род. 2000) — актёр озвучки. Россия. Известность пришла после работы над камерной историей, которую до сих пор пересматривают по ночам.",
+   "hue": 2
+  }
+ ],
+ "characters": [
+  {
+   "slug": "ren-1",
+   "name": "Рэн",
+   "title": "1-first-frost",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 12,
+   "original": "kim-ji-won"
+  },
+  {
+   "slug": "kay-1",
+   "name": "Кай",
+   "title": "1-first-frost",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 82,
+   "original": "emily-rose"
+  },
+  {
+   "slug": "san-yan-1",
+   "name": "Сан Ян",
+   "title": "1-first-frost",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 152,
+   "original": "tanaka-yui"
+  },
+  {
+   "slug": "aoki-2",
+   "name": "Аоки",
+   "title": "2-moon-over-the-old-bridge",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 59,
+   "original": "lee-sung-kyung"
+  },
+  {
+   "slug": "lyu-sin-2",
+   "name": "Лю Синь",
+   "title": "2-moon-over-the-old-bridge",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 129,
+   "original": "wang-yibo"
+  },
+  {
+   "slug": "mira-2",
+   "name": "Мира",
+   "title": "2-moon-over-the-old-bridge",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 199,
+   "original": "john-carter"
+  },
+  {
+   "slug": "dzhivon-3",
+   "name": "Дживон",
+   "title": "3-hundred-days-of-silence",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 106,
+   "original": "kim-ji-won"
+  },
+  {
+   "slug": "teo-3",
+   "name": "Тэо",
+   "title": "3-hundred-days-of-silence",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 176,
+   "original": "emily-rose"
+  },
+  {
+   "slug": "aya-3",
+   "name": "Ая",
+   "title": "3-hundred-days-of-silence",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 246,
+   "original": "sato-haruki"
+  },
+  {
+   "slug": "mira-4",
+   "name": "Мира",
+   "title": "4-the-tea-shop-keeper",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 153,
+   "original": "yang-zi"
+  },
+  {
+   "slug": "haru-4",
+   "name": "Хару",
+   "title": "4-the-tea-shop-keeper",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 223,
+   "original": "song-joong-ki"
+  },
+  {
+   "slug": "teo-4",
+   "name": "Тэо",
+   "title": "4-the-tea-shop-keeper",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 293,
+   "original": "sato-haruki"
+  },
+  {
+   "slug": "lyu-sin-5",
+   "name": "Лю Синь",
+   "title": "5-blue-lantern",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 200,
+   "original": "anna-belova"
+  },
+  {
+   "slug": "yuna-5",
+   "name": "Юна",
+   "title": "5-blue-lantern",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 270,
+   "original": "sato-haruki"
+  },
+  {
+   "slug": "san-yan-5",
+   "name": "Сан Ян",
+   "title": "5-blue-lantern",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 340,
+   "original": "zhao-lusi"
+  },
+  {
+   "slug": "san-yan-6",
+   "name": "Сан Ян",
+   "title": "6-spring-exam",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 247,
+   "original": "zhao-lusi"
+  },
+  {
+   "slug": "kay-6",
+   "name": "Кай",
+   "title": "6-spring-exam",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 317,
+   "original": "yang-zi"
+  },
+  {
+   "slug": "lyu-sin-6",
+   "name": "Лю Синь",
+   "title": "6-spring-exam",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 27,
+   "original": "park-so-young"
+  },
+  {
+   "slug": "yuna-7",
+   "name": "Юна",
+   "title": "7-city-without-signs",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 294,
+   "original": "sato-haruki"
+  },
+  {
+   "slug": "ren-7",
+   "name": "Рэн",
+   "title": "7-city-without-signs",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 4,
+   "original": "yang-zi"
+  },
+  {
+   "slug": "aoki-7",
+   "name": "Аоки",
+   "title": "7-city-without-signs",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 74,
+   "original": "kim-ji-won"
+  },
+  {
+   "slug": "san-yan-8",
+   "name": "Сан Ян",
+   "title": "8-letters-to-nowhere",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 341,
+   "original": "sato-haruki"
+  },
+  {
+   "slug": "ren-8",
+   "name": "Рэн",
+   "title": "8-letters-to-nowhere",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 51,
+   "original": "kim-ji-won"
+  },
+  {
+   "slug": "erik-8",
+   "name": "Эрик",
+   "title": "8-letters-to-nowhere",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 121,
+   "original": "yang-zi"
+  },
+  {
+   "slug": "haru-9",
+   "name": "Хару",
+   "title": "9-wind-of-the-northern-peaks",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 28,
+   "original": "sato-haruki"
+  },
+  {
+   "slug": "liam-9",
+   "name": "Лиам",
+   "title": "9-wind-of-the-northern-peaks",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 98,
+   "original": "kim-ji-won"
+  },
+  {
+   "slug": "erik-9",
+   "name": "Эрик",
+   "title": "9-wind-of-the-northern-peaks",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 168,
+   "original": "miya-ogawa"
+  },
+  {
+   "slug": "liam-10",
+   "name": "Лиам",
+   "title": "10-the-secret-counsel",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 75,
+   "original": "anna-belova"
+  },
+  {
+   "slug": "yuna-10",
+   "name": "Юна",
+   "title": "10-the-secret-counsel",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 145,
+   "original": "song-joong-ki"
+  },
+  {
+   "slug": "lyu-sin-10",
+   "name": "Лю Синь",
+   "title": "10-the-secret-counsel",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 215,
+   "original": "lee-min-ho"
+  },
+  {
+   "slug": "haru-11",
+   "name": "Хару",
+   "title": "11-paper-cranes",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 122,
+   "original": "zhao-lusi"
+  },
+  {
+   "slug": "erik-11",
+   "name": "Эрик",
+   "title": "11-paper-cranes",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 192,
+   "original": "emily-rose"
+  },
+  {
+   "slug": "ren-11",
+   "name": "Рэн",
+   "title": "11-paper-cranes",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 262,
+   "original": "miya-ogawa"
+  },
+  {
+   "slug": "kay-12",
+   "name": "Кай",
+   "title": "12-night-shift-in-seoul",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 169,
+   "original": "lee-sung-kyung"
+  },
+  {
+   "slug": "san-yan-12",
+   "name": "Сан Ян",
+   "title": "12-night-shift-in-seoul",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 239,
+   "original": "lee-min-ho"
+  },
+  {
+   "slug": "teo-12",
+   "name": "Тэо",
+   "title": "12-night-shift-in-seoul",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 309,
+   "original": "park-so-young"
+  },
+  {
+   "slug": "aya-13",
+   "name": "Ая",
+   "title": "13-noon-sun-blade",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 216,
+   "original": "sora-kimura"
+  },
+  {
+   "slug": "yuna-13",
+   "name": "Юна",
+   "title": "13-noon-sun-blade",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 286,
+   "original": "natsumi-oda"
+  },
+  {
+   "slug": "liam-13",
+   "name": "Лиам",
+   "title": "13-noon-sun-blade",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 356,
+   "original": "sato-haruki"
+  },
+  {
+   "slug": "soen-14",
+   "name": "Соён",
+   "title": "14-far-star-academy",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 263,
+   "original": "sato-haruki"
+  },
+  {
+   "slug": "lyu-sin-14",
+   "name": "Лю Синь",
+   "title": "14-far-star-academy",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 333,
+   "original": "tanaka-yui"
+  },
+  {
+   "slug": "san-yan-14",
+   "name": "Сан Ян",
+   "title": "14-far-star-academy",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 43,
+   "original": "miya-ogawa"
+  },
+  {
+   "slug": "liam-15",
+   "name": "Лиам",
+   "title": "15-the-cat-and-the-cartographer",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 310,
+   "original": "miya-ogawa"
+  },
+  {
+   "slug": "san-yan-15",
+   "name": "Сан Ян",
+   "title": "15-the-cat-and-the-cartographer",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 20,
+   "original": "kazuma-hino"
+  },
+  {
+   "slug": "haru-15",
+   "name": "Хару",
+   "title": "15-the-cat-and-the-cartographer",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 90,
+   "original": "rin-asakura"
+  },
+  {
+   "slug": "san-yan-16",
+   "name": "Сан Ян",
+   "title": "16-last-train-to-hokkaido",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 357,
+   "original": "rin-asakura"
+  },
+  {
+   "slug": "haru-16",
+   "name": "Хару",
+   "title": "16-last-train-to-hokkaido",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 67,
+   "original": "sora-kimura"
+  },
+  {
+   "slug": "aoki-16",
+   "name": "Аоки",
+   "title": "16-last-train-to-hokkaido",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 137,
+   "original": "natsumi-oda"
+  },
+  {
+   "slug": "lyu-sin-17",
+   "name": "Лю Синь",
+   "title": "17-drizzle-rhythm",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 44,
+   "original": "natsumi-oda"
+  },
+  {
+   "slug": "soen-17",
+   "name": "Соён",
+   "title": "17-drizzle-rhythm",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 114,
+   "original": "sato-haruki"
+  },
+  {
+   "slug": "ren-17",
+   "name": "Рэн",
+   "title": "17-drizzle-rhythm",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 184,
+   "original": "tanaka-yui"
+  },
+  {
+   "slug": "haru-18",
+   "name": "Хару",
+   "title": "18-dungeon-for-change",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 91,
+   "original": "tanaka-yui"
+  },
+  {
+   "slug": "ren-18",
+   "name": "Рэн",
+   "title": "18-dungeon-for-change",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 161,
+   "original": "miya-ogawa"
+  },
+  {
+   "slug": "aoki-18",
+   "name": "Аоки",
+   "title": "18-dungeon-for-change",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 231,
+   "original": "kazuma-hino"
+  },
+  {
+   "slug": "soen-19",
+   "name": "Соён",
+   "title": "19-the-laundromat-witch",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 138,
+   "original": "kazuma-hino"
+  },
+  {
+   "slug": "ren-19",
+   "name": "Рэн",
+   "title": "19-the-laundromat-witch",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 208,
+   "original": "rin-asakura"
+  },
+  {
+   "slug": "aoki-19",
+   "name": "Аоки",
+   "title": "19-the-laundromat-witch",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 278,
+   "original": "sora-kimura"
+  },
+  {
+   "slug": "aoki-20",
+   "name": "Аоки",
+   "title": "20-black-harbour",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 185,
+   "original": "wang-yibo"
+  },
+  {
+   "slug": "liam-20",
+   "name": "Лиам",
+   "title": "20-black-harbour",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 255,
+   "original": "park-so-young"
+  },
+  {
+   "slug": "mira-20",
+   "name": "Мира",
+   "title": "20-black-harbour",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 325,
+   "original": "yang-zi"
+  },
+  {
+   "slug": "liam-21",
+   "name": "Лиам",
+   "title": "21-lost-found-division",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 232,
+   "original": "park-so-young"
+  },
+  {
+   "slug": "lyu-sin-21",
+   "name": "Лю Синь",
+   "title": "21-lost-found-division",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 302,
+   "original": "lee-min-ho"
+  },
+  {
+   "slug": "kay-21",
+   "name": "Кай",
+   "title": "21-lost-found-division",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 12,
+   "original": "yang-zi"
+  },
+  {
+   "slug": "liam-22",
+   "name": "Лиам",
+   "title": "22-the-twelfth-floor",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 279,
+   "original": "wang-yibo"
+  },
+  {
+   "slug": "kay-22",
+   "name": "Кай",
+   "title": "22-the-twelfth-floor",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 349,
+   "original": "lee-min-ho"
+  },
+  {
+   "slug": "dzhivon-22",
+   "name": "Дживон",
+   "title": "22-the-twelfth-floor",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 59,
+   "original": "sato-haruki"
+  },
+  {
+   "slug": "soen-23",
+   "name": "Соён",
+   "title": "23-salt-and-iron",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 326,
+   "original": "miya-ogawa"
+  },
+  {
+   "slug": "teo-23",
+   "name": "Тэо",
+   "title": "23-salt-and-iron",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 36,
+   "original": "sato-haruki"
+  },
+  {
+   "slug": "aoki-23",
+   "name": "Аоки",
+   "title": "23-salt-and-iron",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 106,
+   "original": "park-so-young"
+  },
+  {
+   "slug": "haru-24",
+   "name": "Хару",
+   "title": "24-countdown",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 13,
+   "original": "wang-yibo"
+  },
+  {
+   "slug": "lyu-sin-24",
+   "name": "Лю Синь",
+   "title": "24-countdown",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 83,
+   "original": "tanaka-yui"
+  },
+  {
+   "slug": "san-yan-24",
+   "name": "Сан Ян",
+   "title": "24-countdown",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 153,
+   "original": "miya-ogawa"
+  },
+  {
+   "slug": "ven-i-25",
+   "name": "Вэнь И",
+   "title": "25-rock-garden",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 60,
+   "original": "lee-min-ho"
+  },
+  {
+   "slug": "kay-25",
+   "name": "Кай",
+   "title": "25-rock-garden",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 130,
+   "original": "tanaka-yui"
+  },
+  {
+   "slug": "erik-25",
+   "name": "Эрик",
+   "title": "25-rock-garden",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 200,
+   "original": "kim-ji-won"
+  },
+  {
+   "slug": "soen-26",
+   "name": "Соён",
+   "title": "26-invisible-roads",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 107,
+   "original": "john-carter"
+  },
+  {
+   "slug": "mira-26",
+   "name": "Мира",
+   "title": "26-invisible-roads",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 177,
+   "original": "tanaka-yui"
+  },
+  {
+   "slug": "dzhivon-26",
+   "name": "Дживон",
+   "title": "26-invisible-roads",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 247,
+   "original": "emily-rose"
+  },
+  {
+   "slug": "san-yan-27",
+   "name": "Сан Ян",
+   "title": "27-lighthouse-at-map-s-edge",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 154,
+   "original": "tanaka-yui"
+  },
+  {
+   "slug": "dzhivon-27",
+   "name": "Дживон",
+   "title": "27-lighthouse-at-map-s-edge",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 224,
+   "original": "yang-zi"
+  },
+  {
+   "slug": "ven-i-27",
+   "name": "Вэнь И",
+   "title": "27-lighthouse-at-map-s-edge",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 294,
+   "original": "song-joong-ki"
+  },
+  {
+   "slug": "ren-28",
+   "name": "Рэн",
+   "title": "28-quiet-shore",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 201,
+   "original": "sato-haruki"
+  },
+  {
+   "slug": "mira-28",
+   "name": "Мира",
+   "title": "28-quiet-shore",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 271,
+   "original": "tanaka-yui"
+  },
+  {
+   "slug": "ven-i-28",
+   "name": "Вэнь И",
+   "title": "28-quiet-shore",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 341,
+   "original": "john-carter"
+  },
+  {
+   "slug": "aya-29",
+   "name": "Ая",
+   "title": "29-the-eighth-passenger",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 248,
+   "original": "miya-ogawa"
+  },
+  {
+   "slug": "san-yan-29",
+   "name": "Сан Ян",
+   "title": "29-the-eighth-passenger",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 318,
+   "original": "park-so-young"
+  },
+  {
+   "slug": "erik-29",
+   "name": "Эрик",
+   "title": "29-the-eighth-passenger",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 28,
+   "original": "wang-yibo"
+  },
+  {
+   "slug": "kay-30",
+   "name": "Кай",
+   "title": "30-glass-city",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 295,
+   "original": "yang-zi"
+  },
+  {
+   "slug": "lyu-sin-30",
+   "name": "Лю Синь",
+   "title": "30-glass-city",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 5,
+   "original": "lee-sung-kyung"
+  },
+  {
+   "slug": "aoki-30",
+   "name": "Аоки",
+   "title": "30-glass-city",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 75,
+   "original": "park-so-young"
+  },
+  {
+   "slug": "aya-31",
+   "name": "Ая",
+   "title": "31-rainless-august",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 342,
+   "original": "miya-ogawa"
+  },
+  {
+   "slug": "erik-31",
+   "name": "Эрик",
+   "title": "31-rainless-august",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 52,
+   "original": "park-so-young"
+  },
+  {
+   "slug": "mira-31",
+   "name": "Мира",
+   "title": "31-rainless-august",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 122,
+   "original": "song-joong-ki"
+  },
+  {
+   "slug": "san-yan-32",
+   "name": "Сан Ян",
+   "title": "32-the-attic-key",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 29,
+   "original": "lee-sung-kyung"
+  },
+  {
+   "slug": "nanami-32",
+   "name": "Нанами",
+   "title": "32-the-attic-key",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 99,
+   "original": "miya-ogawa"
+  },
+  {
+   "slug": "mira-32",
+   "name": "Мира",
+   "title": "32-the-attic-key",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 169,
+   "original": "yang-zi"
+  },
+  {
+   "slug": "haru-33",
+   "name": "Хару",
+   "title": "33-winter-circus",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 76,
+   "original": "wang-yibo"
+  },
+  {
+   "slug": "ren-33",
+   "name": "Рэн",
+   "title": "33-winter-circus",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 146,
+   "original": "song-joong-ki"
+  },
+  {
+   "slug": "dzhivon-33",
+   "name": "Дживон",
+   "title": "33-winter-circus",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 216,
+   "original": "zhao-lusi"
+  },
+  {
+   "slug": "yuna-34",
+   "name": "Юна",
+   "title": "34-promise-at-dawn",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 123,
+   "original": "sato-haruki"
+  },
+  {
+   "slug": "kay-34",
+   "name": "Кай",
+   "title": "34-promise-at-dawn",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 193,
+   "original": "lee-min-ho"
+  },
+  {
+   "slug": "nanami-34",
+   "name": "Нанами",
+   "title": "34-promise-at-dawn",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 263,
+   "original": "tanaka-yui"
+  },
+  {
+   "slug": "haru-35",
+   "name": "Хару",
+   "title": "35-white-crow",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 170,
+   "original": "lee-min-ho"
+  },
+  {
+   "slug": "dzhivon-35",
+   "name": "Дживон",
+   "title": "35-white-crow",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 240,
+   "original": "wang-yibo"
+  },
+  {
+   "slug": "aoki-35",
+   "name": "Аоки",
+   "title": "35-white-crow",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 310,
+   "original": "song-joong-ki"
+  },
+  {
+   "slug": "aya-36",
+   "name": "Ая",
+   "title": "36-echo-in-the-fog",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 217,
+   "original": "miya-ogawa"
+  },
+  {
+   "slug": "mira-36",
+   "name": "Мира",
+   "title": "36-echo-in-the-fog",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 287,
+   "original": "emily-rose"
+  },
+  {
+   "slug": "kay-36",
+   "name": "Кай",
+   "title": "36-echo-in-the-fog",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 357,
+   "original": "wang-yibo"
+  },
+  {
+   "slug": "nanami-37",
+   "name": "Нанами",
+   "title": "37-button-s-adventures",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 264,
+   "original": "rin-asakura"
+  },
+  {
+   "slug": "mira-37",
+   "name": "Мира",
+   "title": "37-button-s-adventures",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 334,
+   "original": "sora-kimura"
+  },
+  {
+   "slug": "erik-37",
+   "name": "Эрик",
+   "title": "37-button-s-adventures",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 44,
+   "original": "natsumi-oda"
+  },
+  {
+   "slug": "erik-38",
+   "name": "Эрик",
+   "title": "38-robot-and-dandelion",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 311,
+   "original": "natsumi-oda"
+  },
+  {
+   "slug": "soen-38",
+   "name": "Соён",
+   "title": "38-robot-and-dandelion",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 21,
+   "original": "sato-haruki"
+  },
+  {
+   "slug": "ven-i-38",
+   "name": "Вэнь И",
+   "title": "38-robot-and-dandelion",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 91,
+   "original": "tanaka-yui"
+  },
+  {
+   "slug": "aya-39",
+   "name": "Ая",
+   "title": "39-cloud-islands",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 358,
+   "original": "tanaka-yui"
+  },
+  {
+   "slug": "haru-39",
+   "name": "Хару",
+   "title": "39-cloud-islands",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 68,
+   "original": "miya-ogawa"
+  },
+  {
+   "slug": "liam-39",
+   "name": "Лиам",
+   "title": "39-cloud-islands",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 138,
+   "original": "kazuma-hino"
+  },
+  {
+   "slug": "haru-40",
+   "name": "Хару",
+   "title": "40-amber-palace",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 45,
+   "original": "anna-belova"
+  },
+  {
+   "slug": "erik-40",
+   "name": "Эрик",
+   "title": "40-amber-palace",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 115,
+   "original": "kim-ji-won"
+  },
+  {
+   "slug": "aya-40",
+   "name": "Ая",
+   "title": "40-amber-palace",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 185,
+   "original": "park-so-young"
+  },
+  {
+   "slug": "haru-41",
+   "name": "Хару",
+   "title": "41-nine-tails",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 92,
+   "original": "anna-belova"
+  },
+  {
+   "slug": "nanami-41",
+   "name": "Нанами",
+   "title": "41-nine-tails",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 162,
+   "original": "park-so-young"
+  },
+  {
+   "slug": "dzhivon-41",
+   "name": "Дживон",
+   "title": "41-nine-tails",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 232,
+   "original": "lee-sung-kyung"
+  },
+  {
+   "slug": "aya-42",
+   "name": "Ая",
+   "title": "42-the-second-unit-director",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 139,
+   "original": "park-so-young"
+  },
+  {
+   "slug": "liam-42",
+   "name": "Лиам",
+   "title": "42-the-second-unit-director",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 209,
+   "original": "emily-rose"
+  },
+  {
+   "slug": "san-yan-42",
+   "name": "Сан Ян",
+   "title": "42-the-second-unit-director",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 279,
+   "original": "yang-zi"
+  },
+  {
+   "slug": "haru-43",
+   "name": "Хару",
+   "title": "43-corner-pharmacy",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 186,
+   "original": "lee-sung-kyung"
+  },
+  {
+   "slug": "erik-43",
+   "name": "Эрик",
+   "title": "43-corner-pharmacy",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 256,
+   "original": "miya-ogawa"
+  },
+  {
+   "slug": "kay-43",
+   "name": "Кай",
+   "title": "43-corner-pharmacy",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 326,
+   "original": "zhao-lusi"
+  },
+  {
+   "slug": "dzhivon-44",
+   "name": "Дживон",
+   "title": "44-green-roof-house",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 233,
+   "original": "emily-rose"
+  },
+  {
+   "slug": "san-yan-44",
+   "name": "Сан Ян",
+   "title": "44-green-roof-house",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 303,
+   "original": "park-so-young"
+  },
+  {
+   "slug": "erik-44",
+   "name": "Эрик",
+   "title": "44-green-roof-house",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 13,
+   "original": "lee-min-ho"
+  },
+  {
+   "slug": "san-yan-45",
+   "name": "Сан Ян",
+   "title": "45-mirror-game",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 280,
+   "original": "john-carter"
+  },
+  {
+   "slug": "teo-45",
+   "name": "Тэо",
+   "title": "45-mirror-game",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 350,
+   "original": "song-joong-ki"
+  },
+  {
+   "slug": "dzhivon-45",
+   "name": "Дживон",
+   "title": "45-mirror-game",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 60,
+   "original": "tanaka-yui"
+  },
+  {
+   "slug": "san-yan-46",
+   "name": "Сан Ян",
+   "title": "46-copper-age-chronicles",
+   "desc": "Тихий наблюдатель с тайной в кармане пальто.",
+   "hue": 327,
+   "original": "tanaka-yui"
+  },
+  {
+   "slug": "teo-46",
+   "name": "Тэо",
+   "title": "46-copper-age-chronicles",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 37,
+   "original": "miya-ogawa"
+  },
+  {
+   "slug": "aoki-46",
+   "name": "Аоки",
+   "title": "46-copper-age-chronicles",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 107,
+   "original": "kazuma-hino"
+  },
+  {
+   "slug": "erik-47",
+   "name": "Эрик",
+   "title": "47-13-steps-to-the-door",
+   "desc": "Главная героиня: упрямая, смешная, настоящая.",
+   "hue": 14,
+   "original": "miya-ogawa"
+  },
+  {
+   "slug": "soen-47",
+   "name": "Соён",
+   "title": "47-13-steps-to-the-door",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 84,
+   "original": "wang-yibo"
+  },
+  {
+   "slug": "ven-i-47",
+   "name": "Вэнь И",
+   "title": "47-13-steps-to-the-door",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 154,
+   "original": "john-carter"
+  },
+  {
+   "slug": "aoki-48",
+   "name": "Аоки",
+   "title": "48-2047-protocol",
+   "desc": "Антагонист, у которого есть своя правда.",
+   "hue": 61,
+   "original": "song-joong-ki"
+  },
+  {
+   "slug": "teo-48",
+   "name": "Тэо",
+   "title": "48-2047-protocol",
+   "desc": "Лучший друг, который всё понимает без слов.",
+   "hue": 131,
+   "original": "miya-ogawa"
+  },
+  {
+   "slug": "san-yan-48",
+   "name": "Сан Ян",
+   "title": "48-2047-protocol",
+   "desc": "Журналистка, которая не умеет отпускать прошлое.",
+   "hue": 201,
+   "original": "wang-yibo"
+  }
+ ],
+ "dubs": [
+  {
+   "studio": "dorama-club",
+   "title": "1-first-frost",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "mark-ilyin",
+     "character": "ren-1"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "kay-1"
+    },
+    {
+     "person": "mark-ilyin",
+     "character": "san-yan-1"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "1-first-frost",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "gleb-vetrov",
+     "character": "ren-1"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "kay-1"
+    },
+    {
+     "person": "vera-lis",
+     "character": "san-yan-1"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "2-moon-over-the-old-bridge",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "denis-korneev",
+     "character": "aoki-2"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "lyu-sin-2"
+    },
+    {
+     "person": "mark-ilyin",
+     "character": "mira-2"
+    }
+   ]
+  },
+  {
+   "studio": "dorama-club",
+   "title": "2-moon-over-the-old-bridge",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "gleb-vetrov",
+     "character": "aoki-2"
+    },
+    {
+     "person": "vera-lis",
+     "character": "lyu-sin-2"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "mira-2"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "3-hundred-days-of-silence",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "anna-belova",
+     "character": "dzhivon-3"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "teo-3"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "aya-3"
+    }
+   ]
+  },
+  {
+   "studio": "dorama-club",
+   "title": "3-hundred-days-of-silence",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "anna-belova",
+     "character": "dzhivon-3"
+    },
+    {
+     "person": "vera-lis",
+     "character": "teo-3"
+    },
+    {
+     "person": "mark-ilyin",
+     "character": "aya-3"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "4-the-tea-shop-keeper",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "vera-lis",
+     "character": "mira-4"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "haru-4"
+    },
+    {
+     "person": "anna-belova",
+     "character": "teo-4"
+    }
+   ]
+  },
+  {
+   "studio": "dorama-club",
+   "title": "4-the-tea-shop-keeper",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "mark-ilyin",
+     "character": "mira-4"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "haru-4"
+    },
+    {
+     "person": "vera-lis",
+     "character": "teo-4"
+    }
+   ]
+  },
+  {
+   "studio": "dorama-club",
+   "title": "5-blue-lantern",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "nika-solntseva",
+     "character": "lyu-sin-5"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "yuna-5"
+    },
+    {
+     "person": "anna-belova",
+     "character": "san-yan-5"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "5-blue-lantern",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "denis-korneev",
+     "character": "lyu-sin-5"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "yuna-5"
+    },
+    {
+     "person": "anna-belova",
+     "character": "san-yan-5"
+    }
+   ]
+  },
+  {
+   "studio": "dorama-club",
+   "title": "6-spring-exam",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "mark-ilyin",
+     "character": "san-yan-6"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "kay-6"
+    },
+    {
+     "person": "mark-ilyin",
+     "character": "lyu-sin-6"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "6-spring-exam",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "mark-ilyin",
+     "character": "san-yan-6"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "kay-6"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "lyu-sin-6"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "7-city-without-signs",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "vera-lis",
+     "character": "yuna-7"
+    },
+    {
+     "person": "anna-belova",
+     "character": "ren-7"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "aoki-7"
+    }
+   ]
+  },
+  {
+   "studio": "dorama-club",
+   "title": "7-city-without-signs",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "nika-solntseva",
+     "character": "yuna-7"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "ren-7"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "aoki-7"
+    }
+   ]
+  },
+  {
+   "studio": "dorama-club",
+   "title": "8-letters-to-nowhere",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "nika-solntseva",
+     "character": "san-yan-8"
+    },
+    {
+     "person": "vera-lis",
+     "character": "ren-8"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "erik-8"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "8-letters-to-nowhere",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "nika-solntseva",
+     "character": "san-yan-8"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "ren-8"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "erik-8"
+    }
+   ]
+  },
+  {
+   "studio": "dorama-club",
+   "title": "9-wind-of-the-northern-peaks",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "vera-lis",
+     "character": "haru-9"
+    },
+    {
+     "person": "anna-belova",
+     "character": "liam-9"
+    },
+    {
+     "person": "mark-ilyin",
+     "character": "erik-9"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "9-wind-of-the-northern-peaks",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "nika-solntseva",
+     "character": "haru-9"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "liam-9"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "erik-9"
+    }
+   ]
+  },
+  {
+   "studio": "dorama-club",
+   "title": "10-the-secret-counsel",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "nika-solntseva",
+     "character": "liam-10"
+    },
+    {
+     "person": "anna-belova",
+     "character": "yuna-10"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "lyu-sin-10"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "10-the-secret-counsel",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "denis-korneev",
+     "character": "liam-10"
+    },
+    {
+     "person": "mark-ilyin",
+     "character": "yuna-10"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "lyu-sin-10"
+    }
+   ]
+  },
+  {
+   "studio": "dorama-club",
+   "title": "11-paper-cranes",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "vera-lis",
+     "character": "haru-11"
+    },
+    {
+     "person": "vera-lis",
+     "character": "erik-11"
+    },
+    {
+     "person": "vera-lis",
+     "character": "ren-11"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "11-paper-cranes",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "denis-korneev",
+     "character": "haru-11"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "erik-11"
+    },
+    {
+     "person": "anna-belova",
+     "character": "ren-11"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "12-night-shift-in-seoul",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "nika-solntseva",
+     "character": "kay-12"
+    },
+    {
+     "person": "vera-lis",
+     "character": "san-yan-12"
+    },
+    {
+     "person": "anna-belova",
+     "character": "teo-12"
+    }
+   ]
+  },
+  {
+   "studio": "dorama-club",
+   "title": "12-night-shift-in-seoul",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "denis-korneev",
+     "character": "kay-12"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "san-yan-12"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "teo-12"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "13-noon-sun-blade",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "anna-belova",
+     "character": "aya-13"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "yuna-13"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "liam-13"
+    }
+   ]
+  },
+  {
+   "studio": "aniband",
+   "title": "13-noon-sun-blade",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "denis-korneev",
+     "character": "aya-13"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "yuna-13"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "liam-13"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "14-far-star-academy",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "nika-solntseva",
+     "character": "soen-14"
+    },
+    {
+     "person": "anna-belova",
+     "character": "lyu-sin-14"
+    },
+    {
+     "person": "vera-lis",
+     "character": "san-yan-14"
+    }
+   ]
+  },
+  {
+   "studio": "aniband",
+   "title": "14-far-star-academy",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "nika-solntseva",
+     "character": "soen-14"
+    },
+    {
+     "person": "mark-ilyin",
+     "character": "lyu-sin-14"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "san-yan-14"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "15-the-cat-and-the-cartographer",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "mark-ilyin",
+     "character": "liam-15"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "san-yan-15"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "haru-15"
+    }
+   ]
+  },
+  {
+   "studio": "aniband",
+   "title": "15-the-cat-and-the-cartographer",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "anna-belova",
+     "character": "liam-15"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "san-yan-15"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "haru-15"
+    }
+   ]
+  },
+  {
+   "studio": "aniband",
+   "title": "16-last-train-to-hokkaido",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "nika-solntseva",
+     "character": "san-yan-16"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "haru-16"
+    },
+    {
+     "person": "vera-lis",
+     "character": "aoki-16"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "16-last-train-to-hokkaido",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "nika-solntseva",
+     "character": "san-yan-16"
+    },
+    {
+     "person": "vera-lis",
+     "character": "haru-16"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "aoki-16"
+    }
+   ]
+  },
+  {
+   "studio": "aniband",
+   "title": "17-drizzle-rhythm",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "mark-ilyin",
+     "character": "lyu-sin-17"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "soen-17"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "ren-17"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "17-drizzle-rhythm",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "mark-ilyin",
+     "character": "lyu-sin-17"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "soen-17"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "ren-17"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "18-dungeon-for-change",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "olga-svetlova",
+     "character": "haru-18"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "ren-18"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "aoki-18"
+    }
+   ]
+  },
+  {
+   "studio": "aniband",
+   "title": "18-dungeon-for-change",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "nika-solntseva",
+     "character": "haru-18"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "ren-18"
+    },
+    {
+     "person": "mark-ilyin",
+     "character": "aoki-18"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "19-the-laundromat-witch",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "mark-ilyin",
+     "character": "soen-19"
+    },
+    {
+     "person": "vera-lis",
+     "character": "ren-19"
+    },
+    {
+     "person": "vera-lis",
+     "character": "aoki-19"
+    }
+   ]
+  },
+  {
+   "studio": "aniband",
+   "title": "19-the-laundromat-witch",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "anna-belova",
+     "character": "soen-19"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "ren-19"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "aoki-19"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "20-black-harbour",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "denis-korneev",
+     "character": "aoki-20"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "liam-20"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "mira-20"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "20-black-harbour",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "vera-lis",
+     "character": "aoki-20"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "liam-20"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "mira-20"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "21-lost-found-division",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "anna-belova",
+     "character": "liam-21"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "lyu-sin-21"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "kay-21"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "21-lost-found-division",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "denis-korneev",
+     "character": "liam-21"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "lyu-sin-21"
+    },
+    {
+     "person": "vera-lis",
+     "character": "kay-21"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "22-the-twelfth-floor",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "mark-ilyin",
+     "character": "liam-22"
+    },
+    {
+     "person": "anna-belova",
+     "character": "kay-22"
+    },
+    {
+     "person": "anna-belova",
+     "character": "dzhivon-22"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "22-the-twelfth-floor",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "olga-svetlova",
+     "character": "liam-22"
+    },
+    {
+     "person": "mark-ilyin",
+     "character": "kay-22"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "dzhivon-22"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "23-salt-and-iron",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "mark-ilyin",
+     "character": "soen-23"
+    },
+    {
+     "person": "anna-belova",
+     "character": "teo-23"
+    },
+    {
+     "person": "anna-belova",
+     "character": "aoki-23"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "23-salt-and-iron",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "gleb-vetrov",
+     "character": "soen-23"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "teo-23"
+    },
+    {
+     "person": "anna-belova",
+     "character": "aoki-23"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "24-countdown",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "denis-korneev",
+     "character": "haru-24"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "lyu-sin-24"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "san-yan-24"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "24-countdown",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "denis-korneev",
+     "character": "haru-24"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "lyu-sin-24"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "san-yan-24"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "25-rock-garden",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "nika-solntseva",
+     "character": "ven-i-25"
+    },
+    {
+     "person": "vera-lis",
+     "character": "kay-25"
+    },
+    {
+     "person": "vera-lis",
+     "character": "erik-25"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "25-rock-garden",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "mark-ilyin",
+     "character": "ven-i-25"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "kay-25"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "erik-25"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "26-invisible-roads",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "olga-svetlova",
+     "character": "soen-26"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "mira-26"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "dzhivon-26"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "26-invisible-roads",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "denis-korneev",
+     "character": "soen-26"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "mira-26"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "dzhivon-26"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "27-lighthouse-at-map-s-edge",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "denis-korneev",
+     "character": "san-yan-27"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "dzhivon-27"
+    },
+    {
+     "person": "anna-belova",
+     "character": "ven-i-27"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "28-quiet-shore",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "vera-lis",
+     "character": "ren-28"
+    },
+    {
+     "person": "mark-ilyin",
+     "character": "mira-28"
+    },
+    {
+     "person": "vera-lis",
+     "character": "ven-i-28"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "29-the-eighth-passenger",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "gleb-vetrov",
+     "character": "aya-29"
+    },
+    {
+     "person": "vera-lis",
+     "character": "san-yan-29"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "erik-29"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "30-glass-city",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "nika-solntseva",
+     "character": "kay-30"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "lyu-sin-30"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "aoki-30"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "31-rainless-august",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "olga-svetlova",
+     "character": "aya-31"
+    },
+    {
+     "person": "mark-ilyin",
+     "character": "erik-31"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "mira-31"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "32-the-attic-key",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "denis-korneev",
+     "character": "san-yan-32"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "nanami-32"
+    },
+    {
+     "person": "anna-belova",
+     "character": "mira-32"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "33-winter-circus",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "nika-solntseva",
+     "character": "haru-33"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "ren-33"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "dzhivon-33"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "34-promise-at-dawn",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "nika-solntseva",
+     "character": "yuna-34"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "kay-34"
+    },
+    {
+     "person": "vera-lis",
+     "character": "nanami-34"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "35-white-crow",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "vera-lis",
+     "character": "haru-35"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "dzhivon-35"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "aoki-35"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "36-echo-in-the-fog",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "mark-ilyin",
+     "character": "aya-36"
+    },
+    {
+     "person": "anna-belova",
+     "character": "mira-36"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "kay-36"
+    }
+   ]
+  },
+  {
+   "studio": "aniband",
+   "title": "37-button-s-adventures",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "gleb-vetrov",
+     "character": "nanami-37"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "mira-37"
+    },
+    {
+     "person": "mark-ilyin",
+     "character": "erik-37"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "37-button-s-adventures",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "denis-korneev",
+     "character": "nanami-37"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "mira-37"
+    },
+    {
+     "person": "mark-ilyin",
+     "character": "erik-37"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "38-robot-and-dandelion",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "olga-svetlova",
+     "character": "erik-38"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "soen-38"
+    },
+    {
+     "person": "anna-belova",
+     "character": "ven-i-38"
+    }
+   ]
+  },
+  {
+   "studio": "aniband",
+   "title": "38-robot-and-dandelion",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "gleb-vetrov",
+     "character": "erik-38"
+    },
+    {
+     "person": "mark-ilyin",
+     "character": "soen-38"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "ven-i-38"
+    }
+   ]
+  },
+  {
+   "studio": "aniband",
+   "title": "39-cloud-islands",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "nika-solntseva",
+     "character": "aya-39"
+    },
+    {
+     "person": "vera-lis",
+     "character": "haru-39"
+    },
+    {
+     "person": "anna-belova",
+     "character": "liam-39"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "39-cloud-islands",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "gleb-vetrov",
+     "character": "aya-39"
+    },
+    {
+     "person": "vera-lis",
+     "character": "haru-39"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "liam-39"
+    }
+   ]
+  },
+  {
+   "studio": "dorama-club",
+   "title": "40-amber-palace",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "anna-belova",
+     "character": "haru-40"
+    },
+    {
+     "person": "anna-belova",
+     "character": "erik-40"
+    },
+    {
+     "person": "anna-belova",
+     "character": "aya-40"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "40-amber-palace",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "anna-belova",
+     "character": "haru-40"
+    },
+    {
+     "person": "mark-ilyin",
+     "character": "erik-40"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "aya-40"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "41-nine-tails",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "gleb-vetrov",
+     "character": "haru-41"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "nanami-41"
+    },
+    {
+     "person": "anna-belova",
+     "character": "dzhivon-41"
+    }
+   ]
+  },
+  {
+   "studio": "dorama-club",
+   "title": "41-nine-tails",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "vera-lis",
+     "character": "haru-41"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "nanami-41"
+    },
+    {
+     "person": "anna-belova",
+     "character": "dzhivon-41"
+    }
+   ]
+  },
+  {
+   "studio": "dorama-club",
+   "title": "42-the-second-unit-director",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "olga-svetlova",
+     "character": "aya-42"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "liam-42"
+    },
+    {
+     "person": "mark-ilyin",
+     "character": "san-yan-42"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "42-the-second-unit-director",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "denis-korneev",
+     "character": "aya-42"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "liam-42"
+    },
+    {
+     "person": "nika-solntseva",
+     "character": "san-yan-42"
+    }
+   ]
+  },
+  {
+   "studio": "dorama-club",
+   "title": "43-corner-pharmacy",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "denis-korneev",
+     "character": "haru-43"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "erik-43"
+    },
+    {
+     "person": "olga-svetlova",
+     "character": "kay-43"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "43-corner-pharmacy",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "mark-ilyin",
+     "character": "haru-43"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "erik-43"
+    },
+    {
+     "person": "anna-belova",
+     "character": "kay-43"
+    }
+   ]
+  },
+  {
+   "studio": "dorama-club",
+   "title": "44-green-roof-house",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "gleb-vetrov",
+     "character": "dzhivon-44"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "san-yan-44"
+    },
+    {
+     "person": "vera-lis",
+     "character": "erik-44"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "44-green-roof-house",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "mark-ilyin",
+     "character": "dzhivon-44"
+    },
+    {
+     "person": "anna-belova",
+     "character": "san-yan-44"
+    },
+    {
+     "person": "mark-ilyin",
+     "character": "erik-44"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "45-mirror-game",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "anna-belova",
+     "character": "san-yan-45"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "teo-45"
+    },
+    {
+     "person": "vera-lis",
+     "character": "dzhivon-45"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "45-mirror-game",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "mark-ilyin",
+     "character": "san-yan-45"
+    },
+    {
+     "person": "anna-belova",
+     "character": "teo-45"
+    },
+    {
+     "person": "anna-belova",
+     "character": "dzhivon-45"
+    }
+   ]
+  },
+  {
+   "studio": "aniband",
+   "title": "46-copper-age-chronicles",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "vera-lis",
+     "character": "san-yan-46"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "teo-46"
+    },
+    {
+     "person": "vera-lis",
+     "character": "aoki-46"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "46-copper-age-chronicles",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "anna-belova",
+     "character": "san-yan-46"
+    },
+    {
+     "person": "vera-lis",
+     "character": "teo-46"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "aoki-46"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "47-13-steps-to-the-door",
+   "kind": "dub",
+   "cast": [
+    {
+     "person": "denis-korneev",
+     "character": "erik-47"
+    },
+    {
+     "person": "anna-belova",
+     "character": "soen-47"
+    },
+    {
+     "person": "vera-lis",
+     "character": "ven-i-47"
+    }
+   ]
+  },
+  {
+   "studio": "green-tea",
+   "title": "48-2047-protocol",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "mark-ilyin",
+     "character": "aoki-48"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "teo-48"
+    },
+    {
+     "person": "denis-korneev",
+     "character": "san-yan-48"
+    }
+   ]
+  },
+  {
+   "studio": "studio-echo",
+   "title": "48-2047-protocol",
+   "kind": "voiceover",
+   "cast": [
+    {
+     "person": "nika-solntseva",
+     "character": "aoki-48"
+    },
+    {
+     "person": "anna-belova",
+     "character": "teo-48"
+    },
+    {
+     "person": "gleb-vetrov",
+     "character": "san-yan-48"
+    }
+   ]
+  }
+ ],
+ "credits": [
+  {
+   "title": "1-first-frost",
+   "author": "han-da-eun",
+   "director": "richard-hall",
+   "writer": "han-da-eun",
+   "composer": "yuki-nagai",
+   "studio": "seoul-lantern",
+   "producer": "richard-hall"
+  },
+  {
+   "title": "2-moon-over-the-old-bridge",
+   "director": "kim-han-sol",
+   "writer": "chen-mo",
+   "composer": "sora-kimura",
+   "studio": "seoul-lantern",
+   "producer": "lee-min-ho"
+  },
+  {
+   "title": "3-hundred-days-of-silence",
+   "director": "chen-mo",
+   "writer": "mark-ilyin",
+   "composer": "watanabe-ken",
+   "studio": "seoul-lantern",
+   "producer": "john-carter"
+  },
+  {
+   "title": "4-the-tea-shop-keeper",
+   "author": "mika-sorano",
+   "director": "lee-eun-bok",
+   "writer": "irina-volkova",
+   "composer": "yuki-nagai",
+   "studio": "seoul-lantern",
+   "producer": "lee-eun-bok"
+  },
+  {
+   "title": "5-blue-lantern",
+   "director": "irina-volkova",
+   "writer": "kim-han-sol",
+   "composer": "sora-kimura",
+   "studio": "seoul-lantern",
+   "producer": "richard-hall"
+  },
+  {
+   "title": "6-spring-exam",
+   "author": "luo-wei",
+   "director": "lee-eun-bok",
+   "writer": "han-da-eun",
+   "composer": "watanabe-ken",
+   "studio": "seoul-lantern",
+   "producer": "lee-min-ho"
+  },
+  {
+   "title": "7-city-without-signs",
+   "director": "lee-eun-bok",
+   "writer": "chen-mo",
+   "composer": "yuki-nagai",
+   "studio": "seoul-lantern",
+   "producer": "john-carter"
+  },
+  {
+   "title": "8-letters-to-nowhere",
+   "director": "irina-volkova",
+   "writer": "mark-ilyin",
+   "composer": "sora-kimura",
+   "studio": "seoul-lantern",
+   "producer": "lee-eun-bok"
+  },
+  {
+   "title": "9-wind-of-the-northern-peaks",
+   "author": "han-da-eun",
+   "director": "watanabe-ken",
+   "writer": "irina-volkova",
+   "composer": "watanabe-ken",
+   "studio": "seoul-lantern",
+   "producer": "richard-hall"
+  },
+  {
+   "title": "10-the-secret-counsel",
+   "director": "richard-hall",
+   "writer": "kim-han-sol",
+   "composer": "yuki-nagai",
+   "studio": "seoul-lantern",
+   "producer": "lee-min-ho"
+  },
+  {
+   "title": "11-paper-cranes",
+   "director": "lee-eun-bok",
+   "writer": "han-da-eun",
+   "composer": "sora-kimura",
+   "studio": "seoul-lantern",
+   "producer": "john-carter"
+  },
+  {
+   "title": "12-night-shift-in-seoul",
+   "director": "watanabe-ken",
+   "writer": "chen-mo",
+   "composer": "watanabe-ken",
+   "studio": "seoul-lantern",
+   "producer": "lee-eun-bok"
+  },
+  {
+   "title": "13-noon-sun-blade",
+   "author": "han-da-eun",
+   "director": "richard-hall",
+   "writer": "mark-ilyin",
+   "composer": "yuki-nagai",
+   "studio": "hanabi-pictures",
+   "producer": "richard-hall"
+  },
+  {
+   "title": "14-far-star-academy",
+   "author": "luo-wei",
+   "director": "irina-volkova",
+   "writer": "irina-volkova",
+   "composer": "sora-kimura",
+   "studio": "studio-kumo",
+   "producer": "lee-min-ho"
+  },
+  {
+   "title": "15-the-cat-and-the-cartographer",
+   "director": "watanabe-ken",
+   "writer": "kim-han-sol",
+   "composer": "watanabe-ken",
+   "studio": "hanabi-pictures",
+   "producer": "john-carter"
+  },
+  {
+   "title": "16-last-train-to-hokkaido",
+   "author": "mika-sorano",
+   "director": "richard-hall",
+   "writer": "han-da-eun",
+   "composer": "yuki-nagai",
+   "studio": "studio-kumo",
+   "producer": "lee-eun-bok"
+  },
+  {
+   "title": "17-drizzle-rhythm",
+   "author": "han-da-eun",
+   "director": "kim-han-sol",
+   "writer": "chen-mo",
+   "composer": "sora-kimura",
+   "studio": "hanabi-pictures",
+   "producer": "richard-hall"
+  },
+  {
+   "title": "18-dungeon-for-change",
+   "author": "luo-wei",
+   "director": "irina-volkova",
+   "writer": "mark-ilyin",
+   "composer": "watanabe-ken",
+   "studio": "studio-kumo",
+   "producer": "lee-min-ho"
+  },
+  {
+   "title": "19-the-laundromat-witch",
+   "author": "helen-mart",
+   "director": "watanabe-ken",
+   "writer": "irina-volkova",
+   "composer": "yuki-nagai",
+   "studio": "hanabi-pictures",
+   "producer": "john-carter"
+  },
+  {
+   "title": "20-black-harbour",
+   "director": "irina-volkova",
+   "writer": "kim-han-sol",
+   "composer": "sora-kimura",
+   "studio": "northern-frame",
+   "producer": "lee-eun-bok"
+  },
+  {
+   "title": "21-lost-found-division",
+   "director": "watanabe-ken",
+   "writer": "han-da-eun",
+   "composer": "watanabe-ken",
+   "studio": "northern-frame",
+   "producer": "richard-hall"
+  },
+  {
+   "title": "22-the-twelfth-floor",
+   "director": "watanabe-ken",
+   "writer": "chen-mo",
+   "composer": "yuki-nagai",
+   "studio": "northern-frame",
+   "producer": "lee-min-ho"
+  },
+  {
+   "title": "23-salt-and-iron",
+   "director": "kim-han-sol",
+   "writer": "mark-ilyin",
+   "composer": "sora-kimura",
+   "studio": "northern-frame",
+   "producer": "john-carter"
+  },
+  {
+   "title": "24-countdown",
+   "director": "irina-volkova",
+   "writer": "irina-volkova",
+   "composer": "watanabe-ken",
+   "studio": "northern-frame",
+   "producer": "lee-eun-bok"
+  },
+  {
+   "title": "25-rock-garden",
+   "director": "watanabe-ken",
+   "writer": "kim-han-sol",
+   "composer": "yuki-nagai",
+   "studio": "northern-frame",
+   "producer": "richard-hall"
+  },
+  {
+   "title": "26-invisible-roads",
+   "director": "irina-volkova",
+   "writer": "han-da-eun",
+   "composer": "sora-kimura",
+   "studio": "northern-frame",
+   "producer": "lee-min-ho"
+  },
+  {
+   "title": "27-lighthouse-at-map-s-edge",
+   "director": "lee-eun-bok",
+   "writer": "chen-mo",
+   "composer": "watanabe-ken",
+   "studio": "northern-frame",
+   "producer": "john-carter"
+  },
+  {
+   "title": "28-quiet-shore",
+   "director": "chen-mo",
+   "writer": "mark-ilyin",
+   "composer": "yuki-nagai",
+   "studio": "northern-frame",
+   "producer": "lee-eun-bok"
+  },
+  {
+   "title": "29-the-eighth-passenger",
+   "director": "kim-han-sol",
+   "writer": "irina-volkova",
+   "composer": "sora-kimura",
+   "studio": "northern-frame",
+   "producer": "richard-hall"
+  },
+  {
+   "title": "30-glass-city",
+   "director": "watanabe-ken",
+   "writer": "kim-han-sol",
+   "composer": "watanabe-ken",
+   "studio": "northern-frame",
+   "producer": "lee-min-ho"
+  },
+  {
+   "title": "31-rainless-august",
+   "director": "richard-hall",
+   "writer": "han-da-eun",
+   "composer": "yuki-nagai",
+   "studio": "northern-frame",
+   "producer": "john-carter"
+  },
+  {
+   "title": "32-the-attic-key",
+   "director": "irina-volkova",
+   "writer": "chen-mo",
+   "composer": "sora-kimura",
+   "studio": "northern-frame",
+   "producer": "lee-eun-bok"
+  },
+  {
+   "title": "33-winter-circus",
+   "director": "chen-mo",
+   "writer": "mark-ilyin",
+   "composer": "watanabe-ken",
+   "studio": "northern-frame",
+   "producer": "richard-hall"
+  },
+  {
+   "title": "34-promise-at-dawn",
+   "author": "luo-wei",
+   "director": "richard-hall",
+   "writer": "irina-volkova",
+   "composer": "yuki-nagai",
+   "studio": "northern-frame",
+   "producer": "lee-min-ho"
+  },
+  {
+   "title": "35-white-crow",
+   "director": "lee-eun-bok",
+   "writer": "kim-han-sol",
+   "composer": "sora-kimura",
+   "studio": "northern-frame",
+   "producer": "john-carter"
+  },
+  {
+   "title": "36-echo-in-the-fog",
+   "director": "irina-volkova",
+   "writer": "han-da-eun",
+   "composer": "watanabe-ken",
+   "studio": "northern-frame",
+   "producer": "lee-eun-bok"
+  },
+  {
+   "title": "37-button-s-adventures",
+   "director": "irina-volkova",
+   "writer": "chen-mo",
+   "composer": "yuki-nagai",
+   "studio": "northern-frame",
+   "producer": "richard-hall"
+  },
+  {
+   "title": "38-robot-and-dandelion",
+   "director": "lee-eun-bok",
+   "writer": "mark-ilyin",
+   "composer": "sora-kimura",
+   "studio": "northern-frame",
+   "producer": "lee-min-ho"
+  },
+  {
+   "title": "39-cloud-islands",
+   "director": "lee-eun-bok",
+   "writer": "irina-volkova",
+   "composer": "watanabe-ken",
+   "studio": "northern-frame",
+   "producer": "john-carter"
+  },
+  {
+   "title": "40-amber-palace",
+   "author": "mika-sorano",
+   "director": "lee-eun-bok",
+   "writer": "kim-han-sol",
+   "composer": "yuki-nagai",
+   "studio": "seoul-lantern",
+   "producer": "lee-eun-bok"
+  },
+  {
+   "title": "41-nine-tails",
+   "director": "lee-eun-bok",
+   "writer": "han-da-eun",
+   "composer": "sora-kimura",
+   "studio": "seoul-lantern",
+   "producer": "richard-hall"
+  },
+  {
+   "title": "42-the-second-unit-director",
+   "director": "kim-han-sol",
+   "writer": "chen-mo",
+   "composer": "watanabe-ken",
+   "studio": "seoul-lantern",
+   "producer": "lee-min-ho"
+  },
+  {
+   "title": "43-corner-pharmacy",
+   "director": "chen-mo",
+   "writer": "mark-ilyin",
+   "composer": "yuki-nagai",
+   "studio": "seoul-lantern",
+   "producer": "john-carter"
+  },
+  {
+   "title": "44-green-roof-house",
+   "director": "watanabe-ken",
+   "writer": "irina-volkova",
+   "composer": "sora-kimura",
+   "studio": "seoul-lantern",
+   "producer": "lee-eun-bok"
+  },
+  {
+   "title": "45-mirror-game",
+   "director": "lee-eun-bok",
+   "writer": "kim-han-sol",
+   "composer": "watanabe-ken",
+   "studio": "northern-frame",
+   "producer": "richard-hall"
+  },
+  {
+   "title": "46-copper-age-chronicles",
+   "author": "luo-wei",
+   "director": "watanabe-ken",
+   "writer": "han-da-eun",
+   "composer": "yuki-nagai",
+   "studio": "studio-kumo",
+   "producer": "lee-min-ho"
+  },
+  {
+   "title": "47-13-steps-to-the-door",
+   "director": "watanabe-ken",
+   "writer": "chen-mo",
+   "composer": "sora-kimura",
+   "studio": "northern-frame",
+   "producer": "john-carter"
+  },
+  {
+   "title": "48-2047-protocol",
+   "director": "watanabe-ken",
+   "writer": "mark-ilyin",
+   "composer": "watanabe-ken",
+   "studio": "northern-frame",
+   "producer": "lee-eun-bok"
+  }
+ ]
+}

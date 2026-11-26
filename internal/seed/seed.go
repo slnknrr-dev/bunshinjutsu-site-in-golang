@@ -1,10 +1,11 @@
-// Package seed loads the demo catalogue (48 fictional titles exported from the
-// mockup) into an empty store.
+// Package seed loads the demo catalogue (48 fictional titles, their people,
+// characters, studios and dubs, all exported from the mockup) into a store.
 package seed
 
 import (
 	_ "embed"
 	"encoding/json"
+	"fmt"
 
 	"bunshinjutsu/internal/store"
 )
@@ -12,26 +13,104 @@ import (
 //go:embed titles.json
 var titlesJSON []byte
 
+//go:embed people.json
+var peopleJSON []byte
+
 func Titles() ([]store.Title, error) {
 	var ts []store.Title
 	err := json.Unmarshal(titlesJSON, &ts)
 	return ts, err
 }
 
-// Load inserts the demo titles if the store has none. Returns how many were added.
+// Load inserts the demo titles if the store has none, then the demo people,
+// studios, characters and dubs if there are no people yet (so an existing
+// database gets them too). Returns how many titles were added.
 func Load(s *store.Store) (int, error) {
-	if s.TitleCount() > 0 {
-		return 0, nil
-	}
-	ts, err := Titles()
-	if err != nil {
-		return 0, err
-	}
-	for _, t := range ts {
-		t.ID = 0
-		if _, err := s.PutTitle(t); err != nil {
+	n := 0
+	if s.TitleCount() == 0 {
+		ts, err := Titles()
+		if err != nil {
 			return 0, err
 		}
+		for _, t := range ts {
+			t.ID = 0
+			if _, err := s.PutTitle(t); err != nil {
+				return 0, err
+			}
+		}
+		n = len(ts)
 	}
-	return len(ts), nil
+	if s.PeopleCount() == 0 {
+		if err := loadPeople(s); err != nil {
+			return n, err
+		}
+	}
+	return n, nil
+}
+
+type peopleFile struct {
+	Studios    []store.Studio `json:"studios"`
+	People     []store.Person `json:"people"`
+	Characters []struct {
+		store.Character
+		Title string `json:"title"`
+	} `json:"characters"`
+	Dubs []struct {
+		Studio string           `json:"studio"`
+		Title  string           `json:"title"`
+		Kind   string           `json:"kind"`
+		Cast   []store.DubVoice `json:"cast"`
+	} `json:"dubs"`
+	Credits []struct {
+		store.Credits
+		Title string `json:"title"`
+	} `json:"credits"`
+}
+
+// loadPeople skips records of titles that are not in the store (renamed or deleted).
+func loadPeople(s *store.Store) error {
+	var f peopleFile
+	if err := json.Unmarshal(peopleJSON, &f); err != nil {
+		return err
+	}
+	id := func(slug string) int64 {
+		t, _ := s.TitleBySlug(slug)
+		return t.ID
+	}
+	for _, x := range f.Studios {
+		if err := s.PutStudio(x); err != nil {
+			return err
+		}
+	}
+	for _, x := range f.People {
+		if err := s.PutPerson(x); err != nil {
+			return err
+		}
+	}
+	for _, x := range f.Characters {
+		if x.TitleID = id(x.Title); x.TitleID == 0 {
+			continue
+		}
+		if err := s.PutCharacter(x.Character); err != nil {
+			return fmt.Errorf("seed: character %s: %w", x.Slug, err)
+		}
+	}
+	for _, x := range f.Dubs {
+		d := store.Dub{TitleID: id(x.Title), Studio: x.Studio, Kind: x.Kind, Cast: x.Cast}
+		if d.TitleID == 0 {
+			continue
+		}
+		if _, err := s.PutDub(d); err != nil {
+			return fmt.Errorf("seed: dub %s/%s: %w", x.Title, x.Studio, err)
+		}
+	}
+	for _, x := range f.Credits {
+		if x.TitleID = id(x.Title); x.TitleID == 0 {
+			continue
+		}
+		if err := s.PutCredits(x.Credits); err != nil {
+			return fmt.Errorf("seed: credits %s: %w", x.Title, err)
+		}
+	}
+	return nil
 }

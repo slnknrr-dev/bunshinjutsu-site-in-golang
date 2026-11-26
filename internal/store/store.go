@@ -42,17 +42,28 @@ type state struct {
 	Comments  map[int64]*Comment  `json:"comments"`
 	Revisions map[int64]*Revision `json:"revisions"`
 	Leads     map[int64]*Lead     `json:"leads"`
+
+	People     map[string]*Person    `json:"people"`
+	Studios    map[string]*Studio    `json:"studios"`
+	Characters map[string]*Character `json:"characters"`
+	Dubs       map[int64]*Dub        `json:"dubs"`
+	Credits    map[int64]*Credits    `json:"credits"`
 }
 
 func newState() *state {
 	return &state{
-		Users:     map[int64]*User{},
-		Titles:    map[int64]*Title{},
-		Sessions:  map[string]*Session{},
-		Tokens:    map[string]*Token{},
-		Comments:  map[int64]*Comment{},
-		Revisions: map[int64]*Revision{},
-		Leads:     map[int64]*Lead{},
+		Users:      map[int64]*User{},
+		Titles:     map[int64]*Title{},
+		Sessions:   map[string]*Session{},
+		Tokens:     map[string]*Token{},
+		Comments:   map[int64]*Comment{},
+		Revisions:  map[int64]*Revision{},
+		Leads:      map[int64]*Lead{},
+		People:     map[string]*Person{},
+		Studios:    map[string]*Studio{},
+		Characters: map[string]*Character{},
+		Dubs:       map[int64]*Dub{},
+		Credits:    map[int64]*Credits{},
 	}
 }
 
@@ -180,6 +191,21 @@ func (s *Store) loadSnapshot() error {
 	for _, c := range st.Comments {
 		s.applyPut(opComment, c)
 	}
+	for _, x := range st.People {
+		s.applyPut(opPerson, x)
+	}
+	for _, x := range st.Studios {
+		s.applyPut(opStudio, x)
+	}
+	for _, x := range st.Characters {
+		s.applyPut(opCharacter, x)
+	}
+	for _, x := range st.Dubs {
+		s.applyPut(opDub, x)
+	}
+	for _, x := range st.Credits {
+		s.applyPut(opCredits, x)
+	}
 	for _, l := range st.Leads {
 		s.applyPut(opLead, l)
 	}
@@ -289,6 +315,16 @@ func (s *Store) apply(ev event) error {
 			return err
 		}
 		s.applyPut(opLead, &v)
+	case opPerson:
+		return decodePut[Person](s, ev)
+	case opStudio:
+		return decodePut[Studio](s, ev)
+	case opCharacter:
+		return decodePut[Character](s, ev)
+	case opDub:
+		return decodePut[Dub](s, ev)
+	case opCredits:
+		return decodePut[Credits](s, ev)
 	case opEdit:
 		var v editEvent
 		if err := json.Unmarshal(ev.Data, &v); err != nil {
@@ -313,6 +349,15 @@ func (s *Store) apply(ev event) error {
 	default:
 		return fmt.Errorf("store: unknown op %q", ev.Op)
 	}
+	return nil
+}
+
+func decodePut[T any](s *Store, ev event) error {
+	v := new(T)
+	if err := json.Unmarshal(ev.Data, v); err != nil {
+		return err
+	}
+	s.applyPut(ev.Op, v)
 	return nil
 }
 
@@ -350,6 +395,17 @@ func (s *Store) applyPut(op string, v any) {
 	case *Lead:
 		s.st.Leads[x.ID] = x
 		s.bump(opLead, x.ID)
+	case *Person:
+		s.st.People[x.Slug] = x
+	case *Studio:
+		s.st.Studios[x.Slug] = x
+	case *Character:
+		s.st.Characters[x.Slug] = x
+	case *Dub:
+		s.st.Dubs[x.ID] = x
+		s.bump(opDub, x.ID)
+	case *Credits:
+		s.st.Credits[x.TitleID] = x
 	case *Revision:
 		s.st.Revisions[x.ID] = x
 		s.bump(opRevision, x.ID)
