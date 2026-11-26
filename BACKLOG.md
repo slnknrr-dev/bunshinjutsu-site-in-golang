@@ -6,8 +6,8 @@ Research and design live in `*_RND.md`. Overview and how to run: [README.md](REA
 
 Русская версия: [BACKLOG_RU.md](BACKLOG_RU.md).
 
-State as of 27 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9);
-`go test ./...` — 29 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
+State as of 27 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9), editing reference data (§13);
+`go test ./...` — 33 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
 
 ---
 
@@ -30,7 +30,7 @@ flowchart LR
 |---|---|---|---|---|
 | 1 | P2 | LEADS | "Become a lead", application, appointment and removal by staff, stepping down; undoing edits — only for the lead of that setting. **Done** (§7) | — |
 | 2 | P2 | PEOPLE | people, characters, studios, dubs, setting makers; pages `/p` `/c` `/studio`; `key:"value"` search. **Done** (§8, §9, PEOPLE_RND) | [PEOPLE_RND.md](PEOPLE_RND.md) |
-| 3 | P2 | REFEDIT | editing people, characters, studios, dubs and setting makers: form, history, undo, premoderation — as for settings (§5). **Not started** | — |
+| 3 | P2 | REFEDIT | editing, creation, history, undo and premoderation of people, studios, characters, dubs and setting makers — as for settings (§5). **Done** (§13, REFEDIT_RND). Deliberately absent: deleting records (breaks references) and changing a slug | [REFEDIT_RND.md](REFEDIT_RND.md) |
 | 4 | P2 | VIDEO | upload (`upload` right, premoderation) → ffmpeg → HLS fMP4 with a quality ladder (`-min/-max/-lazy`), separate `.m4a` for dubs, WebVTT; MSE player with dub, subtitle and quality menus, as in `mockup/public/player.js`. **Not started**: ffmpeg is not installed on the machine | — |
 | 5 | P3 | COMMUNITY | site voting and rating, reviews, collections, forum, achievements; posts and quotes on people pages; studio landing by eras (all present in the mockup) | — |
 | 6 | P3 | CLI | modes `proxy / cache / merge / watch`, `-webm`, `-j -k`, `-min/-max/-lazy` from `../a-lot-of.txt`; they currently answer "not implemented" | — |
@@ -67,7 +67,7 @@ flowchart TB
 `internal/store`. All state lives in memory; every change is a JSON line in `var/db/journal.log` with fsync; every 5000 events — a snapshot
 `snapshot.json` and a truncated journal. On start: the snapshot, then the journal tail; a torn last line is dropped, a torn line elsewhere is an error.
 Event `x` writes a whole entity, `x-` deletes by key. A setting edit and its revision are one `edit` event.
-Entities: User, Title, Season, Session, Token, Comment, Revision, Lead (§7), Person, Studio, Character, Dub, Credits (§8).
+Entities: User, Title, Season, Session, Token, Comment, Revision, Lead (§7), Person, Studio, Character, Dub, Credits (§8), RefRev (§13).
 
 ## §2. Roles and rights
 
@@ -112,6 +112,7 @@ Undoing edits: `edit_all`, or (`maintain` and the active lead of this setting). 
 - Person, Studio, Character are keyed by slug (it is also the address); Dub — by ID; Credits — by setting ID. References are checked on write.
 - A filmography and a studio's works are not stored; they are derived from Credits, Character.Original and Dub casts on every request.
 - The seed also loads the reference data into an existing database (if it has no people).
+- Editing, creation and history — §13.
 
 ## §9. Search
 
@@ -129,3 +130,13 @@ Range is supported, escaping the root (including via `\`) is refused. Without fi
 ## §12. Seed
 
 `internal/seed`. 48 titles (`titles.json`) and reference data (`people.json`) exported from the mockup. Titles go only into an empty database.
+
+## §13. Editing reference data
+
+`web/refedit.go` (engine), `web/refkinds.go` (kinds and routes), `store/refrevs.go`. Details — REFEDIT_RND §1–§6.
+- One generic engine for five kinds: `refKind[T]` defines the fields (`fieldset[T]`, shared with settings §5), loading, addresses, form parsing and rights.
+- `RefRev` stores the kind, the key, snapshots before and after (JSON) and a status; the record and the revision are one `refedit` event (§1). Reference records have a `Version` for merging a stale form.
+- Rights: person and studio — `contribute` (premoderation below level 2, as the "Open" preset); character, dub, makers — the edit right of their setting. Undo — `edit_all`, for setting-bound records also the setting's lead (§7).
+- References are checked on write and on approval of premoderation (`ErrBadRef`); the slug does not change; there is no deletion.
+- Addresses: `/p/{slug}/edit|history`, `/p/new`, `/studio/…` the same, `/c/{slug}/edit|history`, `/dub/{id}/edit|history`, `{setting}/credits/edit|history`, `{setting}/characters/new`, `{setting}/dubs/new`; undo — `…/history/{id}/undo`.
+- "Premoderation" in the admin panel: the "Reference edits" section, `POST /admin/refrevs/{id}`.
