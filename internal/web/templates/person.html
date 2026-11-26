@@ -1,0 +1,29 @@
+{{define "content"}}{{$d := .Data}}{{$v := .V}}{{$p := $d.P}}
+<div class="ps-hero" style="background-image:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.8)),url('/img/person/{{$p.Slug}}.svg')">
+  <img class="ps-photo" src="/img/person/{{$p.Slug}}.svg" alt="">
+  <div class="ps-head">
+    <div class="ps-kind">Личность</div>
+    <h1>{{$p.Name}}</h1>
+    <div class="ps-tagline">{{$p.Orig}}{{with $p.Country}} · {{.}}{{end}}{{if $p.Born}} · {{$p.Born}}{{end}}</div>
+    <div class="ps-stats">{{$d.Works}} {{plural $d.Works "работа" "работы" "работ"}} · {{len $d.Roles}} {{plural (len $d.Roles) "роль" "роли" "ролей"}}</div>
+  </div>
+</div>
+<div class="ps-bar"><nav class="ps-roles">{{range $d.Roles}}<a href="?role={{.ID}}" class="{{if .On}}on{{end}}">{{.Label}}{{if .N}} <small>{{.N}}</small>{{end}}</a>{{end}}</nav></div>
+
+<div class="cols2"><div class="col-main">
+<section class="block"><div class="block-h"><h2>{{personRole $d.Active}}</h2><span class="muted">{{len $d.Rows}}</span></div>
+  {{if $d.Rows}}<div class="trks">{{range $i, $w := $d.Rows}}<a class="trk" href="{{if $w.Character}}/c/{{$w.Character.Slug}}{{else}}{{titleURL $w.T}}{{end}}" data-preview="{{$w.T.Slug}}">
+    <span class="trk-n">{{add $i 1}}</span><span class="trk-play">▶</span>{{template "poster" dict "T" $w.T "Class" "trk-img"}}
+    <span class="trk-t"><b>{{$w.T.Title}}</b><small>{{kindLabel $w.T.Kind}}{{with $w.Character}} · {{.Name}}{{end}}{{with $w.Studio}} · {{.Name}}{{end}}</small></span>
+    <span class="trk-y">{{$w.T.Year}}</span><span class="trk-r">★ {{rate $w.T.Ratings.Site}}</span><span class="trk-d"></span></a>{{end}}</div>
+  {{else}}<p class="muted">Нет работ в этой роли.</p>{{end}}
+</section>
+</div>
+<aside class="side">
+  <section class="box"><h3>О личности</h3><p class="small">{{$p.Bio}}</p>
+    {{with $d.Studios}}<div class="kv"><span>Студии</span><div>{{range .}}<a href="/studio/{{.Slug}}">{{.Name}}</a> {{end}}</div></div>{{end}}
+  </section>
+  {{with $d.Others}}<section class="box"><h3>Работали вместе</h3>{{range .}}<a class="mini" href="/p/{{.Slug}}"><img class="mini-ava" src="/img/person/{{.Slug}}.svg" alt=""><span><b>{{.Name}}</b><small>{{range $i, $r := .Roles}}{{if $i}}, {{end}}{{personRole $r}}{{end}}</small></span></a>{{end}}</section>{{end}}
+  <section class="box"><h3>Искать работы</h3>{{range $d.Searches}}<a class="ref-q" href="/search?q={{urlq .}}">⌕ {{.}}</a> {{end}}</section>
+</aside></div>
+{{end}}

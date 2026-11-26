@@ -61,11 +61,15 @@ func (s *Server) Handler() http.Handler {
 	h("GET /{kind}/{rest...}", s.titleRoutes) // /{kind}/, /{kind}/{slug}/, …/season-N/, …/episode-M
 	h("POST /comment", s.postComment)
 	h("POST /{kind}/{rest...}", s.titlePost) // …/edit, …/history/{id}/undo
+	h("GET /p/{slug}", s.personPage)
+	h("GET /c/{slug}", s.characterPage)
+	h("GET /studio/{slug}", s.studioPage)
 	h("GET /settings/new", s.newSettingForm)
 	h("POST /settings/new", s.newSetting)
 
 	// assets
 	h("GET /poster/{file}", s.poster)
+	h("GET /img/{kind}/{file}", s.image)
 	h("GET /media/{slug}/{path...}", s.serveMedia)
 	h("GET /api/preview/{slug}", s.apiPreview)
 	h("GET /api/suggest", s.apiSuggest)

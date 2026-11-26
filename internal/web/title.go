@@ -103,6 +103,7 @@ type settingData struct {
 	Preset   perm.Preset
 	Edit     perm.EditRight
 	Lead     leadInfo
+	Credits  *creditsView
 	Similar  []store.Title
 	Video    *playerData
 	Comments *commentsData
@@ -115,6 +116,7 @@ func (s *Server) settingPage(w http.ResponseWriter, r *http.Request, t *store.Ti
 	d.Aired, d.Total = t.AiredEpisodes()
 	d.Edit = perm.CanEdit(v.Role, d.Preset)
 	d.Lead = s.leadInfo(v, t)
+	d.Credits = s.creditsView(v, t)
 	for i := 0; i < 10; i++ {
 		d.Stars = append(d.Stars, float64(i) < t.Ratings.Site-0.5)
 	}

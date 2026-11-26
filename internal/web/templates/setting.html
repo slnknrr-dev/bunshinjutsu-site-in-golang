@@ -65,6 +65,23 @@
     {{if lt .Aired .Episodes}}<span class="st ongoing">выходит</span>{{end}}</a>{{end}}</div>
 </section>{{end}}
 
+{{with $d.Credits}}{{if not .Empty}}<section class="block" id="credits"><div class="block-h"><h2>Создатели и голоса</h2></div>
+  <div class="credits">{{range .Makers}}<a class="credit" href="/p/{{.P.Slug}}?role={{.Role}}"><img src="/img/person/{{.P.Slug}}.svg" alt=""><span><b>{{.P.Name}}</b><small>{{personRole .Role}}</small></span></a>{{end}}
+    {{with .Studio}}<a class="credit" href="/studio/{{.Slug}}"><img src="/img/studio/{{.Slug}}.svg" alt=""><span><b>{{.Name}}</b><small>Студия</small></span></a>{{end}}</div>
+  {{with .Chars}}<h3>Персонажи</h3>
+  <div class="chars">{{range .}}<div class="char">
+    <a href="/c/{{.C.Slug}}"><img src="/img/char/{{.C.Slug}}.svg" alt=""></a>
+    <div><a href="/c/{{.C.Slug}}"><b>{{.C.Name}}</b></a><small>{{.C.Desc}}</small>
+      <div class="char-voices">{{with .Orig}}<span>{{if eq .Kind "seiyu"}}🎙{{else}}🎭{{end}} <a class="plink" href="/p/{{.P.Slug}}?role={{.Kind}}">{{.P.Name}}</a></span>{{end}}
+      {{range .Voices}}<span>🇷🇺 <a class="plink" href="/p/{{.P.Slug}}?role=dubber">{{.P.Name}}</a> <a class="muted" href="/studio/{{.Studio.Slug}}">· {{.Studio.Name}}</a></span>{{end}}</div>
+    </div></div>{{end}}</div>{{end}}
+  {{with .Dubs}}<h3>Озвучки</h3>
+  <div class="tbl-wrap"><table class="tbl dubs"><tr><th>Студия</th><th>Тип</th><th>Кто кого озвучивает</th></tr>
+    {{range .}}<tr><td><a href="/studio/{{.S.Slug}}"><b>{{.S.Name}}</b></a></td><td>{{.Kind}}</td>
+      <td>{{range $i, $x := .Cast}}{{if $i}}<br>{{end}}<a class="plink" href="/p/{{$x.P.Slug}}?role=dubber">{{$x.P.Name}}</a> — <a href="/c/{{$x.C.Slug}}">{{$x.C.Name}}</a>{{end}}</td></tr>{{end}}
+  </table></div>{{end}}
+</section>{{end}}{{end}}
+
 {{template "comments" dict "D" $d.Comments "V" $v}}
 </div>
 

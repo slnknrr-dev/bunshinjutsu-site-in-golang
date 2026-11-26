@@ -1,0 +1,26 @@
+{{define "content"}}{{$d := .Data}}{{$c := $d.C}}{{$t := $d.T}}
+<div class="ps-hero" style="background-image:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.8)),url('/poster/{{$t.Slug}}.svg?wide&amp;f=3')">
+  <img class="ps-photo" src="/img/char/{{$c.Slug}}.svg" alt="">
+  <div class="ps-head">
+    <div class="ps-kind">Персонаж · {{kindLabel $t.Kind}}</div>
+    <h1>{{$c.Name}}</h1>
+    <div class="ps-tagline">{{$c.Desc}}</div>
+    <div class="ps-stats"><a href="{{titleURL $t}}">{{$t.Title}}</a> ({{$t.Year}}) · {{add (len $d.Voices) 1}} {{plural (add (len $d.Voices) 1) "голос" "голоса" "голосов"}}</div>
+  </div>
+</div>
+
+<div class="cols2" style="margin-top:20px"><div class="col-main">
+<section class="block"><div class="block-h"><h2>Голоса</h2></div>
+  {{with $d.Orig}}<div class="voice"><img src="/img/person/{{.P.Slug}}.svg" alt=""><span><a class="plink" href="/p/{{.P.Slug}}?role={{.Kind}}">{{.P.Name}}</a><small>{{personRole .Kind}} · оригинал</small></span></div>{{end}}
+  {{range $d.Voices}}<div class="voice"><img src="/img/person/{{.P.Slug}}.svg" alt=""><span><a class="plink" href="/p/{{.P.Slug}}?role=dubber">{{.P.Name}}</a><small><a href="/studio/{{.Studio.Slug}}">{{.Studio.Name}}</a> · {{.Kind}}</small></span></div>{{end}}
+  {{if and (not $d.Orig) (not $d.Voices)}}<p class="muted">Голоса пока не указаны.</p>{{end}}
+</section>
+{{with $d.Others}}<section class="block"><div class="block-h"><h2>Другие персонажи</h2></div>
+  <div class="people">{{range .}}<a class="person-card" href="/c/{{.Slug}}"><img src="/img/char/{{.Slug}}.svg" alt=""><b>{{.Name}}</b><small>{{.Desc}}</small></a>{{end}}</div>
+</section>{{end}}
+</div>
+<aside class="side">
+  <section class="box"><h3>Произведение</h3><a class="mini" href="{{titleURL $t}}">{{template "poster" dict "T" $t "Class" "mini-img"}}<span><b>{{$t.Title}}</b><small>{{$t.Year}} · ★ {{rate $t.Ratings.Site}}</small></span></a></section>
+  <section class="box"><h3>Искать</h3><a class="ref-q" href="/search?q={{urlq (printf "персонаж:%q" $c.Name)}}">⌕ персонаж:"{{$c.Name}}"</a></section>
+</aside></div>
+{{end}}
