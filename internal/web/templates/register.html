@@ -1,0 +1,11 @@
+{{define "content"}}{{$f := .Data}}<div class="auth"><div class="auth-card"><h1>Регистрация</h1>
+{{template "errors" $f.Errors}}
+<form method="post" action="/register" class="stack"><input type="hidden" name="_csrf" value="{{.V.CSRF}}">
+  <label>Логин<input name="login" value="{{$f.Login}}" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_]+" autocomplete="username"><small class="muted">Латиница, цифры и «_»</small></label>
+  <label>Почта<input type="email" name="email" value="{{$f.Email}}" required autocomplete="email"><small class="muted">Пришлём письмо со ссылкой для подтверждения</small></label>
+  <label>Пароль<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+  <label>Пароль ещё раз<input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
+  <label class="check"><input type="checkbox" name="rules" value="1" required> Принимаю правила сайта</label>
+  <button class="btn block">Зарегистрироваться</button>
+</form>
+<div class="auth-links"><span class="muted">Уже есть аккаунт?</span><a href="/login">Войти</a></div></div></div>{{end}}

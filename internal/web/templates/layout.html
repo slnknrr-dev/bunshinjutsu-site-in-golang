@@ -1,0 +1,122 @@
+{{define "layout"}}<!doctype html>
+<html lang="ru" data-skin="strict" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} — BunshinJutsu</title>
+<script src="{{asset "boot.js"}}"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&family=PT+Serif:wght@400;700&family=Courier+Prime:wght@400;700&display=swap">
+<link rel="stylesheet" href="{{asset "style.css"}}">
+<link rel="stylesheet" href="{{asset "v2.css"}}">
+<link rel="stylesheet" href="{{asset "mobile.css"}}">
+<link rel="stylesheet" href="{{asset "v3.css"}}">
+<link rel="stylesheet" href="{{asset "site.css"}}">
+<meta name="theme-color" content="#16181d">
+<link rel="icon" href="{{asset "icon.svg"}}" type="image/svg+xml">
+</head>
+<body>
+{{$v := .V}}
+<header class="hdr">
+  <div class="wrap hdr-top">
+    <a class="logo" href="/"><span class="logo-mark">▶</span><span class="logo-text">Bunshin<b>Jutsu</b></span></a>
+    <nav class="mainnav">
+      <a href="/" class="{{if eq .Active "home"}}on{{end}}">Главная</a>
+      <a href="/movie/" class="{{if eq .Active "movie"}}on{{end}}">Фильмы</a>
+      <a href="/serial/" class="{{if eq .Active "serial"}}on{{end}}">Сериалы</a>
+      <a href="/dorama/" class="{{if eq .Active "dorama"}}on{{end}}">Дорамы</a>
+      <a href="/anime/" class="{{if eq .Active "anime"}}on{{end}}">Аниме</a>
+      <a href="/cartoon/" class="{{if eq .Active "cartoon"}}on{{end}}">Мультсериалы</a>
+    </nav>
+    <form class="search" action="/catalog/" method="get" data-suggest><input name="q" autocomplete="off" placeholder="Поиск: название, оригинал, режиссёр" value="{{qget .Q "q"}}"><div class="sugg" hidden></div><button aria-label="Искать">⌕</button></form>
+    <div class="theme-ctl">
+      <button class="tbtn" data-set-skin title="Стиль: строгий / ретро"><span class="sk-strict">Строгий</span><span class="sk-retro">Ретро</span></button>
+      <button class="tbtn" data-set-theme title="Светлая / тёмная тема"><span class="th-dark">☾</span><span class="th-light">☀</span></button>
+    </div>
+    {{if $v.User}}
+    <div class="umenu"><details class="dd right">
+      <summary>{{template "ava" dict "Name" $v.Name "Size" 28}}<span class="hide-sm">{{$v.Name}}</span></summary>
+      <div class="dd-body">
+        <div class="dd-head">{{$v.Name}}<small>{{$v.RoleLabel}} · допуск {{$v.Level}}</small></div>
+        <a href="/u/{{$v.Name}}">Профиль</a>
+        <a href="/account">Настройки аккаунта</a>
+        {{if $v.Can "create_setting"}}<a href="/settings/new">＋ Создать сеттинг</a>{{end}}
+        {{if $v.Can "admin_panel"}}<a href="/admin/">⚙ Админ-панель</a>{{end}}
+        <form method="post" action="/logout"><input type="hidden" name="_csrf" value="{{$v.CSRF}}"><button class="linkbtn">Выйти</button></form>
+      </div>
+    </details></div>
+    {{else}}
+    <div class="umenu"><a class="btn ghost sm" href="/login">Вход</a><a class="btn sm" href="/register">Регистрация</a></div>
+    {{end}}
+    <button class="burger" data-burger aria-label="Меню">☰</button>
+  </div>
+  <div class="hdr-sub"><div class="wrap subnav">
+    <details class="dd"><summary>По жанрам ▾</summary><div class="dd-body cols">{{range genres}}<a href="/catalog/?genre={{.}}">{{.}}</a>{{end}}</div></details>
+    <details class="dd"><summary>По странам ▾</summary><div class="dd-body">{{range countries}}<a href="/catalog/?country={{.}}">{{.}}</a>{{end}}</div></details>
+    <details class="dd"><summary>По годам ▾</summary><div class="dd-body cols">{{range years}}<a href="/catalog/?ymin={{.}}&amp;ymax={{.}}">{{.}}</a>{{end}}</div></details>
+    <a href="/adapted-from-manga/">Экранизации манги</a>
+    <a href="/catalog/?status=ongoing">Онгоинги</a>
+    <a href="/catalog/?sort=rating">Топ</a>
+    <a href="/random">🎲 Случайный</a>
+    <a href="/catalog/?view=compact" class="sub-r">☷ Компактный каталог</a>
+  </div></div>
+</header>
+<main class="wrap {{if .Wide}}wide{{end}}">
+{{if .Crumbs}}<nav class="crumbs"><a href="/">Главная</a>{{range .Crumbs}}<span>›</span>{{if .Href}}<a href="{{.Href}}">{{.Label}}</a>{{else}}<b>{{.Label}}</b>{{end}}{{end}}</nav>{{end}}
+{{if .Flash}}<div class="note ok flash">{{.Flash}}</div>{{end}}
+{{template "content" .}}
+</main>
+<footer class="ftr"><div class="wrap">
+  <div class="ftr-cols">
+    <div><a class="logo" href="/"><span class="logo-mark">▶</span><span class="logo-text">Bunshin<b>Jutsu</b></span></a><p class="muted">Библиотека фильмов, сериалов и дорам.</p></div>
+    <div><b>Каталог</b><a href="/movie/">Фильмы</a><a href="/serial/">Сериалы</a><a href="/dorama/">Дорамы</a><a href="/anime/">Аниме</a></div>
+    <div><b>Подборки</b><a href="/catalog/?status=ongoing">Онгоинги</a><a href="/catalog/?sort=rating">Топ</a><a href="/adapted-from-manga/">Экранизации манги</a><a href="/catalog/?view=compact">Компактный каталог</a></div>
+    <div><b>Аккаунт</b>{{if $v.User}}<a href="/account">Настройки</a><a href="/u/{{$v.Name}}">Профиль</a>{{else}}<a href="/login">Вход</a><a href="/register">Регистрация</a><a href="/forgot">Восстановить пароль</a>{{end}}</div>
+  </div>
+</div></footer>
+
+<nav class="tabbar" data-tabbar aria-label="Навигация">
+  <a href="/" class="{{if eq .Active "home"}}on{{end}}"><i>⌂</i><span>Главная</span></a>
+  <a href="/catalog/" class="{{if or (eq .Active "catalog") (eq .Active "movie") (eq .Active "serial") (eq .Active "dorama") (eq .Active "anime") (eq .Active "cartoon")}}on{{end}}"><i>▦</i><span>Каталог</span></a>
+  <button data-sheet-open="sh-search"><i>⌕</i><span>Поиск</span></button>
+  <button data-sheet-open="sh-menu"><i>☰</i><span>Меню</span></button>
+  <button data-sheet-open="sh-me" class="{{if eq .Active "me"}}on{{end}}">{{if $v.User}}<i class="tb-ava">{{template "ava" dict "Name" $v.Name "Size" 24}}</i><span>Профиль</span>{{else}}<i>☺</i><span>Войти</span>{{end}}</button>
+</nav>
+<div class="sheet-bg" data-sheet-bg hidden></div>
+<section class="sheet" id="sh-search" data-sheet hidden aria-label="Поиск">
+  <div class="sheet-handle"></div>
+  <form class="sheet-search" action="/catalog/" method="get"><input name="q" autocomplete="off" placeholder="Название, оригинал, режиссёр" data-msearch><button class="btn">Найти</button></form>
+  <div class="msugg" data-msugg></div>
+  <div class="sheet-sec" data-recent-wrap hidden><b>Недавнее</b><div class="chips" data-recent></div></div>
+</section>
+<section class="sheet" id="sh-menu" data-sheet hidden aria-label="Меню">
+  <div class="sheet-handle"></div>
+  <div class="sheet-grid"><a href="/movie/">Фильмы</a><a href="/serial/">Сериалы</a><a href="/dorama/">Дорамы</a><a href="/anime/">Аниме</a><a href="/cartoon/">Мультсериалы</a><a href="/catalog/?status=ongoing">Онгоинги</a><a href="/catalog/?sort=rating">Топ</a><a href="/adapted-from-manga/">Экранизации манги</a><a href="/random">Случайный</a></div>
+  <details class="sheet-sec"><summary><b>Жанры</b></summary><div class="chips">{{range genres}}<a class="chip sm" href="/catalog/?genre={{.}}">{{.}}</a>{{end}}</div></details>
+  <details class="sheet-sec"><summary><b>Страны</b></summary><div class="chips">{{range countries}}<a class="chip sm" href="/catalog/?country={{.}}">{{.}}</a>{{end}}</div></details>
+  <details class="sheet-sec"><summary><b>Годы</b></summary><div class="chips">{{range years}}<a class="chip sm" href="/catalog/?ymin={{.}}&amp;ymax={{.}}">{{.}}</a>{{end}}</div></details>
+</section>
+<section class="sheet" id="sh-me" data-sheet hidden aria-label="Профиль">
+  <div class="sheet-handle"></div>
+  {{if $v.User}}
+  <a class="sheet-user" href="/u/{{$v.Name}}">{{template "ava" dict "Name" $v.Name "Size" 44}}<span><b>{{$v.Name}}</b><small>{{$v.RoleLabel}} · допуск {{$v.Level}}</small></span></a>
+  <div class="sheet-list">
+    <a href="/u/{{$v.Name}}">★ Профиль</a><a href="/account">⚙ Настройки аккаунта</a>
+    {{if $v.Can "create_setting"}}<a href="/settings/new">＋ Создать сеттинг</a>{{end}}
+    {{if $v.Can "admin_panel"}}<a href="/admin/">⚙ Админ-панель</a>{{end}}
+    <form method="post" action="/logout"><input type="hidden" name="_csrf" value="{{$v.CSRF}}"><button class="linkbtn">⎋ Выйти</button></form>
+  </div>
+  {{else}}
+  <div class="sheet-auth"><a class="btn block" href="/login">Войти</a><a class="btn ghost block" href="/register">Регистрация</a></div>
+  {{end}}
+  <div class="sheet-sec"><b>Оформление</b>
+    <div class="seg2" data-seg="skin"><button data-v="strict">Строгий</button><button data-v="retro">Ретро</button></div>
+    <div class="seg2" data-seg="theme"><button data-v="dark">☾ Тёмная</button><button data-v="light">☀ Светлая</button></div>
+  </div>
+</section>
+<section class="sheet" id="sh-preview" data-sheet hidden aria-label="Превью"><div class="sheet-handle"></div><div data-mpv></div></section>
+<div id="pv" class="pv" hidden></div>
+<div id="toast" class="toast" hidden></div>
+<script src="{{asset "app.js"}}"></script>
+<script src="{{asset "mobile.js"}}"></script>
+</body></html>{{end}}

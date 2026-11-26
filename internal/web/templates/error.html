@@ -1,0 +1,3 @@
+{{define "content"}}{{$d := .Data}}<div class="empty big"><div class="empty-ico">{{$d.Icon}}</div><h1>{{$d.Head}}</h1><p>{{$d.Text}}</p>
+{{if $d.Role}}<p class="muted">Ваша роль: <b>{{.V.RoleLabel}}</b>, уровень допуска {{.V.Level}}.</p>{{if not .V.User}}<p><a class="btn" href="/login">Войти</a></p>{{end}}{{end}}
+<p><a href="/">На главную</a></p></div>{{end}}

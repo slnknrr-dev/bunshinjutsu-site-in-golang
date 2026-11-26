@@ -1,0 +1,8 @@
+{{define "content"}}{{$f := .Data}}<div class="auth"><div class="auth-card"><h1>Вход</h1>
+{{template "errors" $f.Errors}}
+<form method="post" action="/login" class="stack"><input type="hidden" name="_csrf" value="{{.V.CSRF}}"><input type="hidden" name="back" value="{{$f.Back}}">
+  <label>Логин или почта<input name="login" value="{{$f.Login}}" autocomplete="username" required autofocus></label>
+  <label>Пароль<input type="password" name="password" autocomplete="current-password" required></label>
+  <button class="btn block">Войти</button>
+</form>
+<div class="auth-links"><a href="/forgot">Забыли пароль?</a><a href="/register">Регистрация</a></div></div></div>{{end}}

@@ -1,0 +1,89 @@
+{{define "content"}}{{$d := .Data}}{{$v := .V}}
+<div class="admin">
+  <nav class="admin-nav">
+    <a href="/admin/" class="{{if eq $d.Section "overview"}}on{{end}}"><i>◧</i>Обзор</a>
+    <a href="/admin/users" class="{{if eq $d.Section "users"}}on{{end}}"><i>☺</i>Пользователи</a>
+    <a href="/admin/moderation" class="{{if eq $d.Section "moderation"}}on{{end}}"><i>⏳</i>Премодерация{{with index $d.Counts "pending"}}<span class="cnt">{{.}}</span>{{end}}</a>
+  </nav>
+  <div class="admin-main"><h1>{{.Title}}</h1>
+
+{{if eq $d.Section "overview"}}
+  <div class="kpis">
+    <div class="kpi"><small>Пользователей</small><b>{{index $d.Counts "users"}}</b><i>подтвердили почту: {{index $d.Counts "verified"}}</i></div>
+    <div class="kpi"><small>Сотрудников</small><b>{{index $d.Counts "staff"}}</b></div>
+    <div class="kpi"><small>Сеттингов</small><b>{{index $d.Counts "titles"}}</b></div>
+    <div class="kpi"><small>На премодерации</small><b>{{index $d.Counts "pending"}}</b></div>
+  </div>
+  <h2>Роли и права</h2>
+  <p class="muted">У права может быть подуровень. «Просмотр контента» — уровень допуска: тайтлы с более высоким уровнем закрыты, и сервер не отдаёт их видео. Матрица задана в коде (<code>internal/perm</code>).</p>
+  <div class="tbl-scroll"><table class="tbl matrix">
+    <tr><th>Право</th>{{range $d.Roles}}<th>{{.Label}}{{if .Staff}}<br><span class="badge staff">сотрудник</span>{{end}}</th>{{end}}</tr>
+    {{range $p := $d.Perms}}<tr><td><b>{{$p.Label}}</b><br><small class="muted">{{$p.Group}}</small></td>{{range $r := $d.Roles}}{{$val := index (index $d.Matrix $r.ID) $p.ID}}<td>{{if $p.Levels}}{{index $p.Levels $val}}{{else if $val}}✓{{else}}<span class="muted">—</span>{{end}}</td>{{end}}</tr>{{end}}
+  </table></div>
+  <h2>Пресеты редактирования</h2>
+  <table class="tbl"><tr><th>Пресет</th><th>Редактируют</th><th>Премодерация</th></tr>
+  {{range $d.Presets}}<tr><td><b>{{.Label}}</b></td><td>{{if eq .Who "any"}}любой уровень с правом «Вклад»{{else if eq .Who "staff"}}только сотрудники{{else}}уровни {{range $i, $l := .Levels}}{{if $i}}, {{end}}{{$l}}{{end}}{{end}}</td><td>{{if .Premod}}вкл{{else}}выкл{{end}}</td></tr>{{end}}
+  </table>
+{{end}}
+
+{{if eq $d.Section "users"}}
+  <div class="tbl-scroll"><table class="tbl">
+    <tr><th>Пользователь</th><th>Почта</th><th>Роль</th><th>Статус</th><th>С нами</th><th></th></tr>
+    {{range $u := $d.Users}}<tr>
+      <td>{{template "ulink" $u}}</td>
+      <td>{{$u.Email}} {{if $u.Verified}}<span class="badge ok">✓</span>{{else}}<span class="badge warn">не подтверждена</span>{{end}}</td>
+      <td>{{if and $d.CanRoles (ne $u.ID $d.SelfID)}}
+        <form method="post" action="/admin/users/{{$u.ID}}" class="inline"><input type="hidden" name="_csrf" value="{{$v.CSRF}}">
+          <select class="sel sm" name="role">{{range $d.Roles}}{{if ne .ID "guest"}}<option value="{{.ID}}" {{if eq (print .ID) $u.Role}}selected{{end}}>{{.Label}}</option>{{end}}{{end}}</select>
+          <button class="btn sm ghost">OK</button></form>
+        {{else}}{{roleLabel $u.Role}}{{end}}</td>
+      <td>{{if $u.Banned}}<span class="badge warn">заблокирован</span>{{else}}<span class="muted">активен</span>{{end}}</td>
+      <td class="muted">{{day $u.Created}}</td>
+      <td>{{if ne $u.ID $d.SelfID}}<form method="post" action="/admin/users/{{$u.ID}}" class="inline"><input type="hidden" name="_csrf" value="{{$v.CSRF}}">
+        {{if $u.Banned}}<input type="hidden" name="ban" value="0"><button class="btn sm ghost">Разблокировать</button>{{else}}<input type="hidden" name="ban" value="1"><button class="btn sm ghost danger">Заблокировать</button>{{end}}</form>{{end}}</td>
+    </tr>{{end}}
+  </table></div>
+  {{if not $d.CanRoles}}<p class="muted small">Назначать роли может только администратор.</p>{{end}}
+{{end}}
+
+{{if eq $d.Section "moderation"}}
+  {{with $d.Error}}<div class="note warn">{{.}}</div>{{end}}
+  <h2>Правки сеттингов <span class="muted">{{len $d.Revs}}</span></h2>
+  <div class="revs">{{range $d.Revs}}<div class="mod-rev">
+    <div class="mod-rev-h"><b><a href="{{.Href}}">{{.Title}}</a></b> <a class="small" href="{{.Href}}history">история</a></div>
+    {{template "rev" dict "R" . "V" $v}}
+    <form method="post" action="/admin/revisions/{{.ID}}" class="mod-act">
+      <input type="hidden" name="_csrf" value="{{$v.CSRF}}">
+      <input name="note" maxlength="200" placeholder="Комментарий автору (необязательно)">
+      <button class="btn sm" name="action" value="approve">✓ Принять</button>
+      <button class="btn sm ghost danger" name="action" value="reject">✗ Отклонить</button>
+    </form>
+  </div>{{else}}<p class="muted">Правок на проверке нет.</p>{{end}}</div>
+  <h2>Заявки на ведение <span class="muted">{{len $d.Leads}}</span></h2>
+  <div class="queue">{{range $d.Leads}}<div class="q-item box">
+    <span class="badge staff">Ведущий</span>
+    <div class="q-body"><b><a href="{{.Href}}">{{.Title}}</a></b>{{with .Note}}<p class="cmt-text">{{.}}</p>{{end}}<small class="muted"><a href="/u/{{.Login}}">{{.Login}}</a> · {{date .Created}}</small></div>
+    <form method="post" action="/admin/leads/{{.ID}}" class="q-act">
+      <input type="hidden" name="_csrf" value="{{$v.CSRF}}">
+      <button class="btn sm" name="action" value="approve">✓ Назначить</button>
+      <button class="btn sm ghost danger" name="action" value="reject">✗ Отклонить</button>
+    </form>
+  </div>{{else}}<p class="muted">Заявок нет.</p>{{end}}</div>
+  {{with $d.Active}}<details class="box"><summary>Действующие ведущие · {{len .}}</summary>
+    <div class="queue">{{range .}}<div class="q-item">
+      <div class="q-body"><a href="/u/{{.Login}}">{{.Login}}</a> → <a href="{{.Href}}">{{.Title}}</a></div>
+      <form method="post" action="/admin/leads/{{.ID}}" class="q-act"><input type="hidden" name="_csrf" value="{{$v.CSRF}}"><button class="btn sm ghost danger" name="action" value="remove">Снять</button></form>
+    </div>{{end}}</div></details>{{end}}
+  <h2>Комментарии</h2>
+  <div class="queue">{{range $d.Pending}}<div class="q-item box">
+    <span class="badge t-comment">Комментарий</span>
+    <div class="q-body"><b>{{if .Href}}<a href="{{.Href}}#c{{.ID}}">{{.Title}}</a>{{else}}{{.Thread}}{{end}}</b><p class="cmt-text">{{.Text}}</p><small class="muted">{{.Login}} · {{date .Created}}</small></div>
+    <div class="q-act">
+      <form method="post" action="/admin/moderation/{{.ID}}"><input type="hidden" name="_csrf" value="{{$v.CSRF}}"><input type="hidden" name="action" value="approve"><button class="btn sm">✓ Одобрить</button></form>
+      <form method="post" action="/admin/moderation/{{.ID}}"><input type="hidden" name="_csrf" value="{{$v.CSRF}}"><input type="hidden" name="action" value="reject"><button class="btn sm ghost danger">✗ Отклонить</button></form>
+    </div>
+  </div>{{else}}<div class="empty"><div class="empty-ico">✓</div><p>Очередь пуста.</p></div>{{end}}</div>
+{{end}}
+  </div>
+</div>
+{{end}}

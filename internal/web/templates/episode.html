@@ -1,0 +1,19 @@
+{{define "content"}}{{$d := .Data}}{{$t := $d.T}}{{$s := $d.S}}{{$v := .V}}
+<h1 class="ep-h1">{{$t.Title}} — {{$s.N}} сезон {{$d.E}} серия <small>«{{$d.Name}}»</small></h1>
+<div class="ep-sub muted">{{$t.Orig}} · {{$t.Year}} · {{join $t.Countries ", "}} · {{$t.Quality}} {{template "lock" dict "T" $t "V" $v}}</div>
+{{template "player" $d.Video}}
+<div class="ep-controls">
+  {{if $d.Prev}}<a class="btn ghost" href="{{$d.Prev}}">‹ Предыдущая</a>{{else}}<span class="btn ghost disabled">‹ Предыдущая</span>{{end}}
+  <a class="btn ghost" href="{{titleURL $t}}season-{{$s.N}}/">☰ Все серии</a>
+  {{if $d.Next}}<a class="btn" href="{{$d.Next}}">Следующая ›</a>{{else}}<span class="btn disabled">Следующая ›</span>{{end}}
+</div>
+<div class="ep-strip">{{range $d.Strip}}{{if not .Aired}}<span class="n soon">{{.N}}</span>{{else}}<a class="n {{if eq .N $d.E}}on{{end}} {{if lt .N $d.E}}seen{{end}}" href="{{titleURL $t}}season-{{$s.N}}/episode-{{.N}}">{{.N}}</a>{{end}}{{end}}</div>
+<section class="block ep-info">
+  {{template "poster" dict "T" $t "Class" "ep-info-img"}}
+  <div><h2><a href="{{titleURL $t}}">{{$t.Title}}</a></h2>
+    <div class="ratings"><span class="rbox site">★ {{rate $t.Ratings.Site}}<small>сайт</small></span><span class="rbox kp">{{rate $t.Ratings.KP}}<small>КиноПоиск</small></span><span class="rbox imdb">{{rate $t.Ratings.IMDB}}<small>IMDb</small></span></div>
+    <p>{{$t.Description}}</p>
+    <p class="muted">Жанр: {{join $t.Genres ", "}} · Режиссёр: {{$t.Director}}</p></div>
+</section>
+{{template "comments" dict "D" $d.Comments "V" $v}}
+{{end}}

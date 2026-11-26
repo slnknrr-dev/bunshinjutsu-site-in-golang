@@ -1,0 +1,6 @@
+{{define "content"}}{{$d := .Data}}{{$t := $d.T}}{{$v := .V}}
+<div class="block-h"><h1>История правок</h1><a class="btn ghost sm sub-r" href="{{titleURL $t}}edit">✎ Править</a></div>
+<p class="muted small">Каждая правка хранит состояние сеттинга до и после. Ведущие сеттингов и сотрудники могут откатить принятую правку. Откат сам становится правкой, его тоже можно откатить.</p>
+{{with $d.Error}}<div class="note warn">{{.}}</div>{{end}}
+<div class="revs">{{range $d.Revs}}{{template "rev" dict "R" . "V" $v "T" $t}}{{else}}<p class="muted">Правок ещё не было.</p>{{end}}</div>
+{{end}}

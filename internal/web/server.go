@@ -1,0 +1,176 @@
+// Package web is the HTTP front-end: routing, sessions, CSRF, templates and handlers.
+package web
+
+import (
+	"embed"
+	"io/fs"
+	"log/slog"
+	"net/http"
+	"runtime/debug"
+	"strings"
+	"time"
+
+	"bunshinjutsu/internal/auth"
+	"bunshinjutsu/internal/config"
+	"bunshinjutsu/internal/mail"
+	"bunshinjutsu/internal/store"
+)
+
+//go:embed templates static
+var assets embed.FS
+
+type Server struct {
+	cfg    config.Config
+	st     *store.Store
+	mail   mail.Mailer
+	tpl    *templates
+	static http.Handler
+	media  string // media root directory
+	secure bool   // set Secure on cookies
+
+	authLimit *auth.Limiter // login / register / forgot / reset, per IP
+	postLimit *auth.Limiter // comments, per user
+}
+
+func New(cfg config.Config, st *store.Store, m mail.Mailer) (*Server, error) {
+	tpl, err := loadTemplates(assets)
+	if err != nil {
+		return nil, err
+	}
+	sub, _ := fs.Sub(assets, "static")
+	return &Server{
+		cfg: cfg, st: st, mail: m, tpl: tpl,
+		static:    http.StripPrefix("/static/", http.FileServerFS(sub)),
+		media:     cfg.MediaDir(),
+		secure:    cfg.TLSCert != "" || strings.HasPrefix(cfg.BaseURL, "https://"),
+		authLimit: auth.NewLimiter(20, 10*time.Minute),
+		postLimit: auth.NewLimiter(10, time.Minute),
+	}, nil
+}
+
+func (s *Server) Handler() http.Handler {
+	mux := http.NewServeMux()
+	h := func(pattern string, fn func(http.ResponseWriter, *http.Request)) { mux.HandleFunc(pattern, fn) }
+
+	// catalogue
+	h("GET /{$}", s.home)
+	h("GET /catalog/{$}", s.catalog)
+	h("GET /adapted-from-manga/{$}", s.mangaCatalog)
+	h("GET /search", s.search)
+	h("GET /random", s.random)
+	h("GET /{kind}/{rest...}", s.titleRoutes) // /{kind}/, /{kind}/{slug}/, …/season-N/, …/episode-M
+	h("POST /comment", s.postComment)
+	h("POST /{kind}/{rest...}", s.titlePost) // …/edit, …/history/{id}/undo
+	h("GET /settings/new", s.newSettingForm)
+	h("POST /settings/new", s.newSetting)
+
+	// assets
+	h("GET /poster/{file}", s.poster)
+	h("GET /media/{slug}/{path...}", s.serveMedia)
+	h("GET /api/preview/{slug}", s.apiPreview)
+	h("GET /api/suggest", s.apiSuggest)
+	mux.Handle("GET /static/", s.staticHandler())
+	h("GET /favicon.ico", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/static/icon.svg", http.StatusMovedPermanently)
+	})
+	h("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok\n")) })
+
+	// accounts
+	h("GET /register", s.registerForm)
+	h("POST /register", s.register)
+	h("GET /register/sent", s.registerSent)
+	h("GET /confirm", s.confirmForm)
+	h("POST /confirm", s.confirm)
+	h("GET /login", s.loginForm)
+	h("POST /login", s.login)
+	h("POST /logout", s.logout)
+	h("GET /forgot", s.forgotForm)
+	h("POST /forgot", s.forgot)
+	h("GET /reset", s.resetForm)
+	h("POST /reset", s.reset)
+	h("GET /account", s.account)
+	h("POST /account/password", s.changePassword)
+	h("POST /account/resend", s.resendConfirm)
+	h("POST /account/sessions", s.endSessions)
+	h("GET /u/{login}", s.profile)
+
+	// administration
+	h("GET /admin/{$}", s.adminOverview)
+	h("GET /admin/users", s.adminUsers)
+	h("POST /admin/users/{id}", s.adminUserUpdate)
+	h("GET /admin/moderation", s.adminModeration)
+	h("POST /admin/moderation/{id}", s.adminModerate)
+	h("POST /admin/revisions/{id}", s.adminRevision)
+	h("POST /admin/leads/{id}", s.adminLead)
+
+	return s.recover(s.logRequests(s.headers(s.withViewer(s.csrf(mux)))))
+}
+
+func (s *Server) staticHandler() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Has("v") { // versioned by content hash
+			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		} else {
+			w.Header().Set("Cache-Control", "public, max-age=300")
+		}
+		s.static.ServeHTTP(w, r)
+	})
+}
+
+// ---------- middleware ----------
+
+func (s *Server) headers(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Referrer-Policy", "same-origin")
+		h.Set("X-Frame-Options", "SAMEORIGIN")
+		h.Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; media-src 'self' blob:; "+
+			"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "+
+			"script-src 'self'; frame-ancestors 'self'; form-action 'self'; base-uri 'none'")
+		next.ServeHTTP(w, r)
+	})
+}
+
+type statusWriter struct {
+	http.ResponseWriter
+	code int
+}
+
+func (w *statusWriter) WriteHeader(c int)           { w.code = c; w.ResponseWriter.WriteHeader(c) }
+func (w *statusWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
+
+func (s *Server) logRequests(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t0 := time.Now()
+		sw := &statusWriter{ResponseWriter: w, code: 200}
+		next.ServeHTTP(sw, r)
+		if strings.HasPrefix(r.URL.Path, "/static/") || strings.HasPrefix(r.URL.Path, "/poster/") {
+			return
+		}
+		slog.Info("http", "method", r.Method, "path", r.URL.Path, "status", sw.code, "dur", time.Since(t0).Round(time.Microsecond))
+	})
+}
+
+func (s *Server) recover(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		defer func() {
+			if v := recover(); v != nil {
+				if v == http.ErrAbortHandler {
+					panic(v)
+				}
+				slog.Error("panic", "err", v, "path", r.URL.Path, "stack", string(debug.Stack()))
+				http.Error(w, "Внутренняя ошибка сервера", http.StatusInternalServerError)
+			}
+		}()
+		next.ServeHTTP(w, r)
+	})
+}
+
+func clientIP(r *http.Request) string {
+	host := r.RemoteAddr
+	if i := strings.LastIndex(host, ":"); i >= 0 {
+		host = host[:i]
+	}
+	return strings.Trim(host, "[]")
+}

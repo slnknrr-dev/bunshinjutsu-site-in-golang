@@ -1,0 +1,102 @@
+{{define "content"}}{{$d := .Data}}{{$v := .V}}{{$q := .Q}}
+{{if eq $d.View "compact"}}{{template "catalog-main" .}}{{else}}
+<div class="cols2"><div class="col-main">{{template "catalog-main" .}}</div>
+<aside class="side">
+  <section class="box"><h3>Топ рейтинга</h3><ol class="top">{{range $i, $t := $d.Top}}<li><a href="{{titleURL $t}}" data-preview="{{$t.Slug}}"><span class="n">{{add $i 1}}</span><span class="tt">{{$t.Title}}</span><b>{{rate $t.Ratings.Site}}</b></a></li>{{end}}</ol></section>
+  <section class="box"><h3>Подборки</h3><a href="/catalog/?status=ongoing">Онгоинги</a><br><a href="/adapted-from-manga/">Экранизации манги</a><br><a href="/catalog/?genre=драма&amp;sort=rating">Лучшие драмы</a></section>
+</aside></div>
+{{end}}{{end}}
+
+{{define "catalog-main"}}{{$d := .Data}}{{$v := .V}}{{$q := .Q}}
+{{if $d.Latest}}<section class="block">
+  <div class="block-h"><h2>Новые серии</h2>
+    <div class="tabs-inline" data-tabs="latest"><button class="on" data-tab="all">Все</button><button data-tab="dorama">Дорамы</button><button data-tab="anime">Аниме</button><button data-tab="serial">Сериалы</button></div>
+  </div>
+  <div class="strip">{{range $d.Latest}}<a class="ep-card" data-kind="{{.T.Kind}}" href="{{titleURL .T}}season-{{.S}}/episode-{{.E}}" data-preview="{{.T.Slug}}">
+    <div class="ep-img">{{template "poster" dict "T" .T "Class" "banner"}}{{template "lock" dict "T" .T "V" $v}}</div>
+    <b>{{.T.Title}}</b><small>{{.S}} сезон {{.E}} серия</small></a>{{end}}</div>
+</section>{{end}}
+<section class="block">
+  <div class="block-h"><h1>{{$d.Scope.Heading}}</h1><span class="muted">{{$d.Count}} {{plural $d.Count "тайтл" "тайтла" "тайтлов"}}</span>
+    <div class="views">
+      <a href="{{qset $q "view" "grid"}}" class="{{if eq $d.View "grid"}}on{{end}}" title="Плитка">▦ <span class="hide-sm">Плитка</span></a>
+      <a href="{{qset $q "view" "cards"}}" class="{{if eq $d.View "cards"}}on{{end}}" title="Карточки">☰ <span class="hide-sm">Карточки</span></a>
+      <a href="{{qset $q "view" "compact"}}" class="{{if eq $d.View "compact"}}on{{end}}" title="Компактный">☷ <span class="hide-sm">Компактный</span></a>
+    </div></div>
+  <div class="m-tools">
+    <button type="button" class="btn ghost" data-filters-open>⚙ Фильтры{{if $d.Active}} <span class="cnt">{{$d.Active}}</span>{{end}}</button>
+    <select class="sel" data-msort aria-label="Сортировка">{{range $o := sortOpts}}<option value="{{index $o 0}}" {{if eq $d.F.Sort (index $o 0)}}selected{{end}}>{{index $o 2}}</option>{{end}}</select>
+  </div>
+  {{template "filters" .}}
+  {{if eq $d.Count 0}}<div class="empty"><div class="empty-ico">∅</div><p>Ничего не найдено. Попробуйте ослабить фильтры.</p></div>
+  {{else if eq $d.View "cards"}}<div class="cards">{{range $t := $d.Items}}<article class="card" data-preview="{{$t.Slug}}">
+      <a class="card-img" href="{{titleURL $t}}">{{template "poster" dict "T" $t}}<span class="badge yr">{{$t.Year}}</span>{{template "lock" dict "T" $t "V" $v}}<span class="card-rate">{{rate $t.Ratings.Site}}</span></a>
+      <div class="card-body">
+        <a class="card-title" href="{{titleURL $t}}">{{$t.Title}} ({{$t.Year}}) смотреть онлайн</a>
+        <div class="card-orig">{{$t.Orig}}</div>
+        <p class="card-desc">{{$t.Description}}</p>
+        <div class="card-meta"><span><b>Тип:</b> {{kindLabel $t.Kind}}</span><span><b>Страна:</b> {{join $t.Countries ", "}}</span><span><b>Жанр:</b> {{join $t.Genres ", "}}</span><span><b>Качество:</b> {{$t.Quality}}</span></div>
+        <div class="card-foot"><span class="rbox kp">КП {{rate $t.Ratings.KP}}</span><span class="rbox imdb">IMDb {{rate $t.Ratings.IMDB}}</span>
+          <span class="likes"><i class="up">👍 {{$t.Votes.Up}}</i><i class="down">👎 {{$t.Votes.Down}}</i></span><a class="btn sm" href="{{titleURL $t}}">Смотреть</a></div>
+      </div></article>{{end}}</div>
+  {{else if eq $d.View "compact"}}<div class="alpha">
+    <div class="letters">{{range $d.Letters}}{{if .Has}}<a href="#L-{{.L}}">{{.L}}</a>{{else}}<span>{{.L}}</span>{{end}}{{end}}<a class="rand" href="/random">🎲 Случайный</a></div>
+    <div class="alpha-cols">{{range $d.Groups}}<section class="alpha-g" id="L-{{.Letter}}"><h3>{{.Letter}}</h3>
+      <ul>{{range .Head}}{{template "alpha-item" dict "T" . "V" $v}}{{end}}</ul>
+      {{if .More}}<details><summary>Показать все ({{add (len .Head) (len .More)}}) ▾</summary><ul>{{range .More}}{{template "alpha-item" dict "T" . "V" $v}}{{end}}</ul></details>{{end}}
+    </section>{{end}}</div></div>
+  {{else}}<div class="grid">{{range $d.Items}}{{template "tile" dict "T" . "V" $v}}{{end}}</div>{{end}}
+  {{if $d.Pages}}<nav class="pager">{{range $d.Pages}}{{if eq . $d.Page}}<b>{{.}}</b>{{else}}<a href="{{qset $q "page" (print .)}}">{{.}}</a>{{end}}{{end}}{{if lt $d.Page (len $d.Pages)}}<a class="next" href="{{qset $q "page" (print (add $d.Page 1))}}">Далее ›</a>{{end}}</nav>{{end}}
+</section>{{end}}
+
+{{define "alpha-item"}}<li><a href="{{titleURL .T}}" data-preview="{{.T.Slug}}" class="{{if gt .T.Access .V.Level}}locked{{end}}">{{.T.Title}}</a>{{if eq .T.Status "ongoing"}}<i class="dot" title="Выходит"></i>{{end}}</li>{{end}}
+
+{{define "msel"}}<details class="msel" data-msel>
+  <summary><span class="msel-label" data-empty="{{.Label}}">{{if .Sel}}{{join .Sel ", "}}{{else}}{{.Label}}{{end}}</span><i>▾</i></summary>
+  <div class="msel-body">{{range .Opts}}<label><input type="checkbox" name="{{$.Name}}" value="{{index . 0}}" data-label="{{index . 1}}" {{if has $.Sel (index . 0)}}checked{{end}}> {{index . 1}}</label>{{end}}</div>
+</details>{{end}}
+
+{{define "range"}}<div class="range" data-range>
+  <div class="range-track"><div class="range-fill"></div>
+    <input type="range" name="{{.Name}}min" min="{{.Min}}" max="{{.Max}}" step="{{.Step}}" value="{{.Lo}}">
+    <input type="range" name="{{.Name}}max" min="{{.Min}}" max="{{.Max}}" step="{{.Step}}" value="{{.Hi}}">
+  </div>
+  <div class="range-marks">{{range .Marks}}<span>{{.}}</span>{{end}}</div>
+  <div class="range-val"><b data-lo>{{.Lo}}</b> — <b data-hi>{{.Hi}}</b></div>
+</div>{{end}}
+
+{{define "filters"}}{{$d := .Data}}{{$q := .Q}}<form class="filters" method="get" action="" data-filters>
+  <div class="f-mhead"><b>Фильтры</b><a class="btn ghost sm" href="?view={{$d.View}}">Сбросить</a><button type="button" class="btn ghost sm" data-filters-close aria-label="Закрыть">✕</button></div>
+  <input type="hidden" name="view" value="{{$d.View}}">
+  <div class="f-row">
+    <div class="f-block">
+      <div class="f-label">Рейтинг:
+        <label class="seg"><input type="radio" name="rsrc" value="site" {{if eq $d.F.RSrc "site"}}checked{{end}}><span>Сайт</span></label>
+        <label class="seg"><input type="radio" name="rsrc" value="kp" {{if eq $d.F.RSrc "kp"}}checked{{end}}><span>КиноПоиск</span></label>
+        <label class="seg"><input type="radio" name="rsrc" value="imdb" {{if eq $d.F.RSrc "imdb"}}checked{{end}}><span>IMDb</span></label>
+      </div>
+      {{template "range" dict "Name" "r" "Min" 0 "Max" 10 "Step" 0.5 "Lo" $d.F.RMin "Hi" $d.F.RMax "Marks" (list 0 2 4 6 8 10)}}
+    </div>
+    <div class="f-block grow">
+      <div class="f-label">Год выхода</div>
+      {{template "range" dict "Name" "y" "Min" 1980 "Max" 2026 "Step" 1 "Lo" $d.F.YMin "Hi" $d.F.YMax "Marks" (list "ранее" "90-е" 2000 2005 2010 2015 2020 2026)}}
+    </div>
+  </div>
+  <div class="f-row">
+    {{template "msel" dict "Name" "genre" "Label" "Жанр" "Opts" (pairs $d.Genres) "Sel" $d.F.Genres}}
+    {{template "msel" dict "Name" "country" "Label" "Страна" "Opts" (pairs $d.Countries) "Sel" $d.F.Countries}}
+    {{if not $d.Scope.Kind}}{{template "msel" dict "Name" "kind" "Label" "Тип" "Opts" $d.KindOpts "Sel" $d.F.Kinds}}{{end}}
+    <select name="status" class="sel"><option value="">Статус: все</option>
+      <option value="ongoing" {{if eq $d.F.Status "ongoing"}}selected{{end}}>Выходит</option>
+      <option value="finished" {{if eq $d.F.Status "finished"}}selected{{end}}>Завершён</option>
+      <option value="announced" {{if eq $d.F.Status "announced"}}selected{{end}}>Анонс</option></select>
+    {{if not $d.Scope.Source}}<select name="source" class="sel"><option value="">Первоисточник: любой</option>{{range $d.Sources}}<option {{if eq $d.F.Source .}}selected{{end}}>{{.}}</option>{{end}}</select>{{end}}
+    <select name="sort" class="sel">{{range $o := sortOpts}}<option value="{{index $o 0}}" {{if eq $d.F.Sort (index $o 0)}}selected{{end}}>{{index $o 1}}</option>{{end}}</select>
+    {{with $d.F.Q}}<input type="hidden" name="q" value="{{.}}">{{end}}
+  </div>
+  <div class="f-row f-act">
+    {{with $d.F.Q}}<span class="muted">Поиск: «{{.}}»</span>{{end}}
+    <a class="btn ghost" href="?view={{$d.View}}">Сбросить</a>
+    <button class="btn">Найти</button>
+  </div>
+</form>{{end}}

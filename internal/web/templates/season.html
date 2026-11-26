@@ -1,0 +1,14 @@
+{{define "content"}}{{$d := .Data}}{{$t := $d.T}}{{$s := $d.S}}
+<div class="season-head">
+  {{template "poster" dict "T" $t "Class" "season-poster"}}
+  <div><h1>{{$t.Title}}: {{$s.N}} сезон</h1>
+    <p class="muted">{{$t.Orig}} · {{$s.Year}} · {{$s.Aired}} из {{$s.Episodes}} {{plural $s.Episodes "серии" "серий" "серий"}} · {{$t.Duration}} мин.</p>
+    <p>{{$t.Description}}</p>
+    <div class="season-nav">{{range $t.Seasons}}<a class="chip {{if eq .N $s.N}}on{{end}}" href="{{titleURL $t}}season-{{.N}}/">{{.N}} сезон</a>{{end}}</div>
+  </div>
+</div>
+<section class="block"><div class="block-h"><h2>Серии</h2><span class="muted">Вышло {{$s.Aired}} из {{$s.Episodes}}</span></div>
+  <div class="eps">{{range $d.Eps}}{{if .Aired}}<a class="ep" href="{{titleURL $t}}season-{{$s.N}}/episode-{{.N}}"><b>{{.N}} серия</b><small>{{.Name}}</small></a>{{else}}<span class="ep soon"><b>{{.N}} серия</b><small>скоро</small></span>{{end}}{{end}}</div>
+</section>
+{{template "comments" dict "D" $d.Comments "V" .V}}
+{{end}}

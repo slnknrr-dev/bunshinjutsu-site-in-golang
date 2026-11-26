@@ -1,0 +1,70 @@
+{{define "errors"}}{{if .}}<div class="note warn"><ul class="errs">{{range .}}<li>{{.}}</li>{{end}}</ul></div>{{end}}{{end}}
+
+{{define "ava"}}<span class="ava" style="--h:{{hue .Name}};--s:{{.Size}}px">{{initial .Name}}</span>{{end}}
+
+{{define "ulink"}}<a class="ulink{{if isStaffRole .Role}} staff{{end}}" href="/u/{{.Login}}">{{template "ava" dict "Name" .Login "Size" 22}}<span>{{.Login}}</span>{{if .Verified}}<i class="vmark" title="Почта подтверждена">✓</i>{{end}}{{if isStaffRole .Role}}<i class="role-tag">{{roleLabel .Role}}</i>{{end}}</a>{{end}}
+
+{{define "poster"}}<img class="{{or .Class "poster"}}" src="/poster/{{.T.Slug}}.svg" alt="{{.T.Title}}" loading="lazy">{{end}}
+
+{{define "lock"}}{{if gt .T.Access 0}}<span class="badge lock{{if gt .T.Access .V.Level}} denied{{end}}" title="Уровень допуска {{.T.Access}}">🔒 {{.T.Access}}</span>{{end}}{{end}}
+
+{{define "tile"}}{{$t := .T}}<a class="tile" href="{{titleURL $t}}" data-preview="{{$t.Slug}}">
+  <div class="tile-img">{{template "poster" dict "T" $t}}
+    <span class="badge q">{{$t.Quality}}</span>
+    {{template "lock" .}}
+    {{with $t.Seasons}}{{$last := index . (add (len .) -1)}}<span class="badge ep">{{$last.Aired}} серия{{if gt (len .) 1}} · {{$last.N}} сезон{{end}}</span>{{else}}<span class="badge ep">{{$t.Duration}} мин</span>{{end}}
+    <span class="tile-rate">{{rate $t.Ratings.Site}}</span>
+    <span class="tile-play">▶</span>
+  </div>
+  <div class="tile-title">{{$t.Title}}</div>
+  <div class="tile-meta">{{$t.Year}} · {{kindLabel $t.Kind}}{{range $i, $c := $t.Countries}}{{if not $i}} · {{$c}}{{end}}{{end}}</div>
+</a>{{end}}
+
+{{define "player"}}{{$p := .}}{{if $p.Locked}}
+<div class="player locked"><div class="player-msg"><div class="big-ico">🔒</div><b>Требуется уровень допуска {{$p.T.Access}}</b>
+  <p>Ваш уровень: {{$p.V.Level}}. {{if $p.V.User}}Подтвердите почту или получите статус доверенного участника.{{else}}Войдите в аккаунт.{{end}}</p>
+  {{if not $p.V.User}}<a class="btn" href="/login">Войти</a>{{end}}</div></div>
+{{else if $p.Has}}
+<div class="vplayer" style="--h:{{$p.T.Hue}}">
+  <video controls preload="metadata" playsinline poster="{{$p.Video.Poster}}" data-hls="{{$p.Video.HLS}}">
+    {{if $p.Video.HLS}}<source src="{{$p.Video.HLS}}" type="application/vnd.apple.mpegurl">{{end}}
+    {{if $p.Video.MP4}}<source src="{{$p.Video.MP4}}" type="video/mp4">{{end}}
+  </video>
+  <div class="vplayer-cap">{{$p.Label}}</div>
+</div>
+{{else}}
+<div class="player empty" style="--h:{{$p.T.Hue}}">
+  <img src="{{$p.Video.Poster}}" alt="">
+  <div class="player-msg"><div class="big-ico">⏳</div><b>Видео ещё не загружено</b><p>{{$p.Label}}</p></div>
+</div>
+{{end}}{{end}}
+
+{{define "comment"}}{{$c := .C}}<div class="cmt{{if .Child}} child{{end}}{{if eq $c.Status "pending"}} pending{{end}}" id="c{{$c.ID}}">
+  {{template "ava" dict "Name" $c.Login "Size" 36}}
+  <div class="cmt-body"><div class="cmt-h">{{template "ulink" $c}}<span class="muted">{{date $c.Created}}</span>{{if eq $c.Status "pending"}}<span class="badge warn">на премодерации</span>{{end}}</div>
+    <p class="cmt-text">{{$c.Text}}</p>
+    {{if and (not .Child) (gt .D.Perm 0) (eq $c.Status "published")}}<details class="cmt-reply"><summary>Ответить</summary>{{template "cmtform" dict "D" .D "V" .V "Parent" $c.ID}}</details>{{end}}
+    {{range $c.Replies}}{{template "comment" dict "C" . "Child" true "D" $.D "V" $.V}}{{end}}
+  </div></div>{{end}}
+
+{{define "cmtform"}}<form class="cmt-form" method="post" action="/comment">
+  <input type="hidden" name="_csrf" value="{{.V.CSRF}}"><input type="hidden" name="thread" value="{{.D.Thread}}"><input type="hidden" name="back" value="{{.D.Back}}">
+  {{if .Parent}}<input type="hidden" name="parent" value="{{.Parent}}">{{end}}
+  {{template "ava" dict "Name" .V.Name "Size" 36}}<textarea name="text" required maxlength="4000" placeholder="{{if .Parent}}Ваш ответ…{{else}}Ваш комментарий…{{end}}"></textarea>
+  <div class="cmt-form-f">{{if eq .D.Perm 1}}<span class="muted">⏳ Почта не подтверждена — комментарий уйдёт на премодерацию</span>{{end}}<button class="btn">Отправить</button></div>
+</form>{{end}}
+
+{{define "comments"}}{{$d := .D}}<section class="block" id="comments"><div class="block-h"><h2>Комментарии</h2><span class="muted">{{$d.Count}}</span></div>
+  {{if eq $d.Perm 0}}<div class="note">Чтобы комментировать, <a href="/login">войдите</a> или <a href="/register">зарегистрируйтесь</a>.</div>
+  {{else}}{{template "cmtform" dict "D" $d "V" .V "Parent" 0}}{{end}}
+  {{range $d.Items}}{{template "comment" dict "C" . "Child" false "D" $d "V" $.V}}{{else}}<p class="muted">Комментариев пока нет — будьте первым.</p>{{end}}
+</section>{{end}}
+
+{{define "rev"}}{{$r := .R}}<article class="rev box st-{{$r.Status}}" id="r{{$r.ID}}">
+  <div class="rev-h"><b>#{{$r.ID}}</b>{{with $r.Login}} <a href="/u/{{.}}">{{.}}</a>{{end}} <span class="muted">{{date $r.Created}}</span>
+    <span class="badge {{revClass $r.Status}}">{{revStatus $r.Status}}</span>{{if ne $r.Kind "edit"}} <span class="badge">{{revKind $r.Kind}}</span>{{end}}
+    {{with $r.ModName}}<span class="muted small">проверил(а) {{.}}</span>{{end}}</div>
+  {{with $r.Summary}}<p>{{.}}</p>{{end}}{{with $r.ModNote}}<p class="muted small">Модератор: {{.}}</p>{{end}}
+  <table class="diff-t">{{range $r.Diff}}<tr><th>{{.Label}}</th>{{if eq $r.Kind "create"}}<td colspan="2"><ins>{{.After}}</ins></td>{{else}}<td><del>{{.Before}}</del></td><td><ins>{{.After}}</ins></td>{{end}}</tr>{{end}}</table>
+  {{if $r.CanUndo}}<form method="post" action="{{titleURL .T}}history/{{$r.ID}}/undo" class="inline"><input type="hidden" name="_csrf" value="{{.V.CSRF}}"><button class="btn sm ghost">↶ Откатить эту правку</button></form>{{end}}
+</article>{{end}}

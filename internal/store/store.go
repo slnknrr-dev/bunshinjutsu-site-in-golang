@@ -1,0 +1,439 @@
+// Package store is a small self-written persistence layer: the whole state lives
+// in memory, every mutation is appended to a JSON-lines journal (fsync'ed) and
+// periodically folded into a snapshot. On start-up the snapshot is loaded and
+// the journal tail is replayed. A torn last line (crash mid-write) is dropped.
+//
+// Layout of the data directory:
+//
+//	snapshot.json   full state as of snapshot.seq
+//	journal.log     events with seq > snapshot.seq, one JSON object per line
+package store
+
+import (
+	"bufio"
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+)
+
+const (
+	snapshotFile = "snapshot.json"
+	journalFile  = "journal.log"
+	// compact the journal into a snapshot once it holds this many events
+	compactAfter = 5000
+)
+
+var ErrNotFound = errors.New("store: not found")
+var ErrConflict = errors.New("store: already exists")
+
+type state struct {
+	Seq       int64               `json:"seq"`
+	Users     map[int64]*User     `json:"users"`
+	Titles    map[int64]*Title    `json:"titles"`
+	Sessions  map[string]*Session `json:"sessions"`
+	Tokens    map[string]*Token   `json:"tokens"`
+	Comments  map[int64]*Comment  `json:"comments"`
+	Revisions map[int64]*Revision `json:"revisions"`
+	Leads     map[int64]*Lead     `json:"leads"`
+}
+
+func newState() *state {
+	return &state{
+		Users:     map[int64]*User{},
+		Titles:    map[int64]*Title{},
+		Sessions:  map[string]*Session{},
+		Tokens:    map[string]*Token{},
+		Comments:  map[int64]*Comment{},
+		Revisions: map[int64]*Revision{},
+		Leads:     map[int64]*Lead{},
+	}
+}
+
+type event struct {
+	Seq  int64           `json:"seq"`
+	At   time.Time       `json:"at"`
+	Op   string          `json:"op"`
+	Data json.RawMessage `json:"data"`
+}
+
+// Event ops. "x" upserts an entity, "x-" deletes by key.
+const (
+	opUser     = "user"
+	opTitle    = "title"
+	opSession  = "session"
+	opSessDel  = "session-"
+	opToken    = "token"
+	opTokenDel = "token-"
+	opComment  = "comment"
+	opRevision = "revision"
+	opLead     = "lead"
+	// opEdit carries a title and its revision together: one journal line, so a
+	// crash can never leave a changed title without its history entry.
+	opEdit = "edit"
+)
+
+type editEvent struct {
+	Title    *Title    `json:"title,omitempty"`
+	Revision *Revision `json:"revision"`
+}
+
+type Store struct {
+	dir  string
+	sync bool // fsync every append (off in tests)
+
+	mu      sync.RWMutex
+	st      *state
+	journal *os.File
+	pending int // events in journal since last snapshot
+
+	// indexes, rebuilt incrementally in apply
+	byLogin map[string]int64
+	byEmail map[string]int64
+	bySlug  map[string]int64
+	maxID   map[string]int64
+
+	now func() time.Time
+}
+
+type Options struct {
+	NoSync bool             // skip fsync (tests)
+	Now    func() time.Time // clock override (tests)
+}
+
+// Open loads (or creates) a store in dir.
+func Open(dir string, o Options) (*Store, error) {
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return nil, err
+	}
+	s := &Store{
+		dir: dir, sync: !o.NoSync, st: newState(),
+		byLogin: map[string]int64{}, byEmail: map[string]int64{}, bySlug: map[string]int64{}, maxID: map[string]int64{},
+		now: o.Now,
+	}
+	if s.now == nil {
+		s.now = time.Now
+	}
+	if err := s.loadSnapshot(); err != nil {
+		return nil, err
+	}
+	if err := s.replay(); err != nil {
+		return nil, err
+	}
+	f, err := os.OpenFile(filepath.Join(dir, journalFile), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+	if err != nil {
+		return nil, err
+	}
+	s.journal = f
+	if s.pending >= compactAfter {
+		if err := s.Compact(); err != nil {
+			return nil, err
+		}
+	}
+	return s, nil
+}
+
+func (s *Store) Close() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.journal == nil {
+		return nil
+	}
+	err := s.journal.Close()
+	s.journal = nil
+	return err
+}
+
+func (s *Store) loadSnapshot() error {
+	b, err := os.ReadFile(filepath.Join(s.dir, snapshotFile))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	st := newState()
+	if err := json.Unmarshal(b, st); err != nil {
+		return fmt.Errorf("store: bad snapshot: %w", err)
+	}
+	s.st = newState()
+	s.st.Seq = st.Seq
+	// re-apply through the same code path so indexes are built
+	for _, u := range st.Users {
+		s.applyPut(opUser, u)
+	}
+	for _, t := range st.Titles {
+		s.applyPut(opTitle, t)
+	}
+	for _, x := range st.Sessions {
+		s.applyPut(opSession, x)
+	}
+	for _, x := range st.Tokens {
+		s.applyPut(opToken, x)
+	}
+	for _, c := range st.Comments {
+		s.applyPut(opComment, c)
+	}
+	for _, l := range st.Leads {
+		s.applyPut(opLead, l)
+	}
+	for _, r := range st.Revisions {
+		s.applyPut(opRevision, r)
+	}
+	return nil
+}
+
+func (s *Store) replay() error {
+	path := filepath.Join(s.dir, journalFile)
+	f, err := os.Open(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	r := bufio.NewReaderSize(f, 1<<16)
+	var off int64
+	for {
+		line, err := r.ReadBytes('\n')
+		if len(line) > 0 {
+			complete := line[len(line)-1] == '\n'
+			ev, perr := decodeEvent(line)
+			if perr != nil || !complete {
+				// A broken line is only acceptable as the very last one (torn write).
+				if _, peek := r.Peek(1); peek == io.EOF {
+					f.Close()
+					if terr := os.Truncate(path, off); terr != nil {
+						return terr
+					}
+					return nil
+				}
+				return fmt.Errorf("store: journal corrupted at byte %d: %v", off, perr)
+			}
+			if ev.Seq > s.st.Seq {
+				if err := s.apply(ev); err != nil {
+					return err
+				}
+				s.pending++
+			}
+			off += int64(len(line))
+		}
+		if err == io.EOF {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+	}
+}
+
+func decodeEvent(line []byte) (event, error) {
+	var ev event
+	line = bytes.TrimSpace(line)
+	if len(line) == 0 {
+		return ev, errors.New("empty line")
+	}
+	err := json.Unmarshal(line, &ev)
+	return ev, err
+}
+
+func (s *Store) apply(ev event) error {
+	s.st.Seq = ev.Seq
+	switch ev.Op {
+	case opUser:
+		var v User
+		if err := json.Unmarshal(ev.Data, &v); err != nil {
+			return err
+		}
+		s.applyPut(opUser, &v)
+	case opTitle:
+		var v Title
+		if err := json.Unmarshal(ev.Data, &v); err != nil {
+			return err
+		}
+		s.applyPut(opTitle, &v)
+	case opSession:
+		var v Session
+		if err := json.Unmarshal(ev.Data, &v); err != nil {
+			return err
+		}
+		s.applyPut(opSession, &v)
+	case opToken:
+		var v Token
+		if err := json.Unmarshal(ev.Data, &v); err != nil {
+			return err
+		}
+		s.applyPut(opToken, &v)
+	case opComment:
+		var v Comment
+		if err := json.Unmarshal(ev.Data, &v); err != nil {
+			return err
+		}
+		s.applyPut(opComment, &v)
+	case opRevision:
+		var v Revision
+		if err := json.Unmarshal(ev.Data, &v); err != nil {
+			return err
+		}
+		s.applyPut(opRevision, &v)
+	case opLead:
+		var v Lead
+		if err := json.Unmarshal(ev.Data, &v); err != nil {
+			return err
+		}
+		s.applyPut(opLead, &v)
+	case opEdit:
+		var v editEvent
+		if err := json.Unmarshal(ev.Data, &v); err != nil {
+			return err
+		}
+		if v.Title != nil {
+			s.applyPut(opTitle, v.Title)
+		}
+		if v.Revision != nil {
+			s.applyPut(opRevision, v.Revision)
+		}
+	case opSessDel, opTokenDel:
+		var key string
+		if err := json.Unmarshal(ev.Data, &key); err != nil {
+			return err
+		}
+		if ev.Op == opSessDel {
+			delete(s.st.Sessions, key)
+		} else {
+			delete(s.st.Tokens, key)
+		}
+	default:
+		return fmt.Errorf("store: unknown op %q", ev.Op)
+	}
+	return nil
+}
+
+func (s *Store) bump(kind string, id int64) {
+	if id > s.maxID[kind] {
+		s.maxID[kind] = id
+	}
+}
+
+func (s *Store) applyPut(op string, v any) {
+	switch x := v.(type) {
+	case *User:
+		if old, ok := s.st.Users[x.ID]; ok {
+			delete(s.byLogin, fold(old.Login))
+			delete(s.byEmail, fold(old.Email))
+		}
+		s.st.Users[x.ID] = x
+		s.byLogin[fold(x.Login)] = x.ID
+		s.byEmail[fold(x.Email)] = x.ID
+		s.bump(opUser, x.ID)
+	case *Title:
+		if old, ok := s.st.Titles[x.ID]; ok {
+			delete(s.bySlug, old.Slug)
+		}
+		s.st.Titles[x.ID] = x
+		s.bySlug[x.Slug] = x.ID
+		s.bump(opTitle, x.ID)
+	case *Session:
+		s.st.Sessions[x.Hash] = x
+	case *Token:
+		s.st.Tokens[x.Hash] = x
+	case *Comment:
+		s.st.Comments[x.ID] = x
+		s.bump(opComment, x.ID)
+	case *Lead:
+		s.st.Leads[x.ID] = x
+		s.bump(opLead, x.ID)
+	case *Revision:
+		s.st.Revisions[x.ID] = x
+		s.bump(opRevision, x.ID)
+	}
+}
+
+// commit appends one event and applies it. Caller holds s.mu (write).
+func (s *Store) commit(op string, v any) error {
+	if s.journal == nil {
+		return errors.New("store: closed")
+	}
+	data, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	ev := event{Seq: s.st.Seq + 1, At: s.now().UTC(), Op: op, Data: data}
+	line, err := json.Marshal(ev)
+	if err != nil {
+		return err
+	}
+	line = append(line, '\n')
+	if _, err := s.journal.Write(line); err != nil {
+		return err
+	}
+	if s.sync {
+		if err := s.journal.Sync(); err != nil {
+			return err
+		}
+	}
+	s.pending++
+	return s.apply(ev)
+}
+
+// Compact writes a snapshot of the current state and truncates the journal.
+// Expired sessions and tokens are dropped on the way.
+func (s *Store) Compact() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	now := s.now()
+	for k, x := range s.st.Sessions {
+		if now.After(x.Expires) {
+			delete(s.st.Sessions, k)
+		}
+	}
+	for k, x := range s.st.Tokens {
+		if now.After(x.Expires) {
+			delete(s.st.Tokens, k)
+		}
+	}
+	b, err := json.Marshal(s.st)
+	if err != nil {
+		return err
+	}
+	tmp := filepath.Join(s.dir, snapshotFile+".tmp")
+	f, err := os.Create(tmp)
+	if err != nil {
+		return err
+	}
+	if _, err := f.Write(b); err != nil {
+		f.Close()
+		return err
+	}
+	if err := f.Sync(); err != nil {
+		f.Close()
+		return err
+	}
+	if err := f.Close(); err != nil {
+		return err
+	}
+	if err := os.Rename(tmp, filepath.Join(s.dir, snapshotFile)); err != nil {
+		return err
+	}
+	// The snapshot covers everything up to st.Seq; replay skips older events,
+	// so a crash before the truncate below is harmless.
+	if s.journal != nil {
+		s.journal.Close()
+	}
+	j, err := os.OpenFile(filepath.Join(s.dir, journalFile), os.O_CREATE|os.O_WRONLY|os.O_TRUNC|os.O_APPEND, 0o644)
+	if err != nil {
+		return err
+	}
+	s.journal = j
+	s.pending = 0
+	return nil
+}
+
+func fold(s string) string { return strings.ToLower(strings.TrimSpace(s)) }

@@ -1,0 +1,4 @@
+{{define "content"}}{{$f := .Data}}<div class="auth"><div class="auth-card"><h1>Восстановление пароля</h1>
+<form method="post" action="/forgot" class="stack"><input type="hidden" name="_csrf" value="{{.V.CSRF}}">
+  <label>Почта<input type="email" name="email" required autocomplete="email"></label><button class="btn block">Отправить ссылку</button></form>
+<div class="auth-links"><a href="/login">Вспомнил пароль</a></div></div></div>{{end}}

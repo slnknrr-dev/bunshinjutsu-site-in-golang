@@ -1,0 +1,39 @@
+{{define "content"}}{{$d := .Data}}{{$u := $d.U}}{{$v := .V}}
+<h1>Настройки аккаунта</h1>
+{{template "errors" $d.Errors}}
+<div class="form-grid">
+  <label>Логин<input value="{{$u.Login}}" disabled></label>
+  <label>Почта<input value="{{$u.Email}}" disabled><small class="{{if $u.Verified}}ok{{else}}warn{{end}}">{{if $u.Verified}}✓ подтверждена{{else}}✗ не подтверждена{{end}}</small></label>
+  {{if not $u.Verified}}<div class="span2 note warn">Почта не подтверждена: комментарии проходят премодерацию, допуск — уровень 0.
+    <form method="post" action="/account/resend" class="inline"><input type="hidden" name="_csrf" value="{{$v.CSRF}}"><button class="btn sm">Отправить письмо ещё раз</button></form></div>{{end}}
+  <div class="span2 kpis">
+    <div class="kpi"><small>Роль</small><b>{{$v.RoleLabel}}</b><i>допуск {{$v.Level}}</i></div>
+    <div class="kpi"><small>Комментарии</small><b>{{index $d.Comments "published"}}</b><i>на модерации: {{index $d.Comments "pending"}}</i></div>
+    <div class="kpi"><small>С нами с</small><b>{{day $u.Created}}</b></div>
+  </div>
+</div>
+
+<h2>Пароль</h2>
+<form method="post" action="/account/password" class="form-grid">
+  <input type="hidden" name="_csrf" value="{{$v.CSRF}}">
+  <label>Текущий пароль<input type="password" name="current" required autocomplete="current-password"></label>
+  <span></span>
+  <label>Новый пароль<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+  <label>Ещё раз<input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>
+  <div class="span2"><button class="btn">Сменить пароль</button> <span class="muted small">Остальные сеансы будут завершены.</span></div>
+</form>
+
+<h2>Активные сеансы</h2>
+<table class="tbl sess">{{range $d.Sessions}}<tr>
+  <td>{{.Agent}}{{if .Current}} <span class="badge ok">этот</span>{{end}}<small>{{.IP}}</small></td>
+  <td class="muted">вход {{date .Created}}<br>до {{day .Expires}}</td>
+  <td>{{if not .Current}}<form method="post" action="/account/sessions"><input type="hidden" name="_csrf" value="{{$v.CSRF}}"><input type="hidden" name="s" value="{{.Hash}}"><button class="btn ghost sm">Завершить</button></form>{{end}}</td>
+</tr>{{end}}</table>
+{{if gt (len $d.Sessions) 1}}<form method="post" action="/account/sessions"><input type="hidden" name="_csrf" value="{{$v.CSRF}}"><input type="hidden" name="s" value="all"><button class="btn ghost sm">Выйти на всех других устройствах</button></form>{{end}}
+
+<h2>Оформление</h2>
+<div class="form-grid">
+  <label>Стиль<select data-pref-skin><option value="strict">Строгий</option><option value="retro">Ретро</option></select></label>
+  <label>Тема<select data-pref-theme><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
+</div>
+{{end}}

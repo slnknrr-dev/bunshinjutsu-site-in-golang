@@ -1,0 +1,3 @@
+{{define "content"}}{{$f := .Data}}<div class="auth"><div class="auth-card"><div class="center"><div class="big-ico">⌛</div>
+<h1>Ссылка устарела</h1><p>Ссылка уже использована или срок её действия истёк.</p>
+<p>{{if eq $f "confirm"}}<a class="btn" href="/account">Отправить письмо ещё раз</a>{{else}}<a class="btn" href="/forgot">Запросить новую ссылку</a>{{end}}</p></div></div></div>{{end}}

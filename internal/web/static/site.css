@@ -1,0 +1,37 @@
+/* Additions for the Go version (real player, forms, flash). Uses the mockup's tokens. */
+.vplayer { position: relative; background: #000; border-radius: 6px; overflow: hidden; }
+.vplayer video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+.vplayer-cap { position: absolute; left: 12px; top: 10px; color: #fff; font-size: 14px; text-shadow: 0 1px 3px #000; pointer-events: none; opacity: .85; }
+.player.empty { position: relative; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; background: #000; }
+.player.empty > img { width: 100%; height: 100%; object-fit: cover; opacity: .35; display: block; }
+.player.empty .player-msg { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: #fff; gap: 6px; }
+
+.flash { margin: 12px 0; }
+.errs { margin: 0; padding-left: 18px; }
+.inline { display: inline-flex; gap: 6px; align-items: center; margin: 0; }
+.linkbtn { background: none; border: 0; padding: 8px 14px; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.linkbtn:hover { background: var(--hover, rgba(127,127,127,.12)); }
+.cmt-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmt.pending { opacity: .75; }
+.cmt-reply > summary { cursor: pointer; font-size: 13px; color: var(--muted, #888); margin: 4px 0; }
+.cmt-reply .cmt-form { margin-top: 8px; }
+.profile-head { display: flex; gap: 20px; align-items: center; margin: 16px 0 8px; }
+.profile-head h1 { margin: 0; }
+/* read-only rating stars (voting comes later) */
+.stars span { padding: 0 1px; color: #666; font-size: 18px; }
+.stars span.on { color: var(--gold); }
+@media (max-width: 760px) { .stars span { font-size: 13px; padding: 0; } }
+.q-act { display: flex; gap: 6px; flex-wrap: wrap; }
+.q-act form { margin: 0; }
+
+/* edits & history */
+.edit-form fieldset { border: 1px solid var(--line, rgba(127,127,127,.3)); border-radius: 6px; padding: 10px 12px; margin: 0; }
+.edit-form legend { padding: 0 6px; }
+.checks { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.seasons-edit input { width: 100%; min-width: 60px; }
+.diff-t td { white-space: pre-wrap; overflow-wrap: anywhere; vertical-align: top; }
+.mod-rev { margin-bottom: 18px; }
+.mod-rev-h { margin-bottom: 6px; }
+.mod-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mod-act input { flex: 1 1 220px; }
+.badge.danger { background: #8b2b2b; color: #fff; }

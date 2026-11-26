@@ -1,0 +1,47 @@
+{{define "content"}}{{$f := .Data}}{{$t := $f.T}}{{$v := .V}}
+<h1>{{if $f.New}}Новый сеттинг{{else}}Правка: {{$t.Title}}{{end}}</h1>
+{{if $f.Right.Premod}}<div class="note warn">⏳ {{if $f.New}}Сеттинг появится в каталоге после проверки сотрудником. До этого его видите только вы.{{else}}Ваши изменения попадут в очередь премодерации и появятся после проверки сотрудником.{{end}}</div>{{end}}
+{{template "errors" $f.Errors}}
+<form method="post" action="{{if $f.New}}/settings/new{{else}}{{titleURL $t}}edit{{end}}" class="form-grid edit-form">
+  <input type="hidden" name="_csrf" value="{{$v.CSRF}}">
+  {{if not $f.New}}<input type="hidden" name="version" value="{{$f.Version}}">{{end}}
+  <label>Название<input name="title" value="{{$t.Title}}" required maxlength="200"></label>
+  <label>Оригинальное название<input name="orig" value="{{$t.Orig}}" maxlength="200"></label>
+  {{if $f.New}}<label>Тип<select name="kind" class="sel">{{range $f.Kinds}}<option value="{{index . 0}}" {{if eq (index . 0) (print $t.Kind)}}selected{{end}}>{{index . 1}}</option>{{end}}</select></label>
+  {{else}}<label>Тип<input value="{{kindLabel $t.Kind}}" disabled></label>{{end}}
+  <label>Первоисточник<select name="source" class="sel">{{range $f.Sources}}<option {{if eq . $t.Source}}selected{{end}}>{{.}}</option>{{end}}</select></label>
+  <label>Год выхода<input type="number" name="year" value="{{$t.Year}}" min="1888" max="2100" required></label>
+  <label>Год окончания<input type="number" name="year_end" value="{{if $t.YearEnd}}{{$t.YearEnd}}{{end}}" min="1888" max="2100" placeholder="если выходил несколько лет"></label>
+  <label>Статус<select name="status" class="sel">{{range $f.Statuses}}<option value="{{index . 0}}" {{if eq (index . 0) $t.Status}}selected{{end}}>{{index . 1}}</option>{{end}}</select></label>
+  <label>Возраст<select name="age" class="sel">{{range $f.Ages}}<option {{if eq . $t.Age}}selected{{end}}>{{.}}</option>{{end}}</select></label>
+  <label>Длительность, мин{{if $t.Seasons}} (серия){{end}}<input type="number" name="duration" value="{{$t.Duration}}" min="1" max="1000" required></label>
+  <label>Качество<select name="quality" class="sel">{{range $f.Quality}}<option value="{{.}}" {{if eq . $t.Quality}}selected{{end}}>{{or . "не указано"}}</option>{{end}}</select></label>
+  <label>Режиссёр<input name="director" value="{{$t.Director}}" maxlength="120"></label>
+  <label>В ролях<input name="cast" value="{{join $t.Cast ", "}}" placeholder="через запятую"></label>
+  <fieldset class="span2 checks"><legend>Жанры</legend>{{range $f.Genres}}<label class="check"><input type="checkbox" name="genres" value="{{.}}" {{if has $t.Genres .}}checked{{end}}> {{.}}</label>{{end}}</fieldset>
+  <fieldset class="span2 checks"><legend>Страны</legend>{{range $f.Countries}}<label class="check"><input type="checkbox" name="countries" value="{{.}}" {{if has $t.Countries .}}checked{{end}}> {{.}}</label>{{end}}</fieldset>
+  <label class="span2">Описание<textarea name="description" rows="6" minlength="20" maxlength="5000" required>{{$t.Description}}</textarea></label>
+
+  {{if or $f.New (ne (print $t.Kind) "movie")}}
+  <fieldset class="span2 seasons-edit"{{if $f.New}} data-seasons{{end}}><legend>Сезоны {{if $f.New}}<small class="muted">(для фильма оставьте пустым)</small>{{end}}</legend>
+    <table class="tbl"><tr><th>Сезон</th><th>Серий всего</th><th>Вышло</th><th>Год</th></tr>
+    {{range $i, $s := $f.Rows}}<tr>
+      <td>{{if $s.N}}{{$s.N}}{{else}}<span class="muted">новый</span>{{end}}</td>
+      <td><input type="number" name="s_episodes" value="{{if $s.Episodes}}{{$s.Episodes}}{{end}}" min="1" max="2000"></td>
+      <td><input type="number" name="s_aired" value="{{if $s.N}}{{$s.Aired}}{{end}}" min="0" max="2000"></td>
+      <td><input type="number" name="s_year" value="{{if $s.Year}}{{$s.Year}}{{end}}" min="1888" max="2100"></td>
+    </tr>{{end}}</table>
+    <small class="muted">Чтобы убрать сезон, очистите поле «Серий всего». Сезоны нумеруются по порядку.</small>
+  </fieldset>
+  {{end}}
+
+  {{if $f.Staff}}
+  <label>Уровень допуска для просмотра<select name="access" class="sel">{{range seq 0 3}}<option value="{{.}}" {{if eq . $t.Access}}selected{{end}}>{{.}}</option>{{end}}</select></label>
+  <label>Пресет правки<select name="edit_preset" class="sel">{{range $f.Presets}}<option value="{{.ID}}" {{if eq .ID $t.EditPreset}}selected{{end}}>{{.Label}}</option>{{end}}</select></label>
+  {{end}}
+  <label class="span2">Комментарий к правке<input name="summary" value="{{$f.Summary}}" maxlength="200" placeholder="Что и почему изменено"></label>
+  <div class="span2"><button class="btn">{{if $f.Right.Premod}}Отправить на проверку{{else}}Сохранить{{end}}</button>
+    <a class="btn ghost" href="{{if $f.New}}/{{else}}{{titleURL $t}}{{end}}">Отмена</a>
+    {{if not $f.New}}<a class="btn ghost" href="{{titleURL $t}}history">⟲ История правок</a>{{end}}</div>
+</form>
+{{end}}

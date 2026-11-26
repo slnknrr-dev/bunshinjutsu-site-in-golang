@@ -1,0 +1,5 @@
+{{define "content"}}{{$f := .Data}}<div class="auth"><div class="auth-card"><h1>Новый пароль</h1>
+{{template "errors" $f.Errors}}
+<form method="post" action="/reset" class="stack"><input type="hidden" name="_csrf" value="{{.V.CSRF}}"><input type="hidden" name="token" value="{{$f.Token}}">
+  <label>Новый пароль<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+  <label>Ещё раз<input type="password" name="password2" required minlength="8" autocomplete="new-password"></label><button class="btn block">Сохранить</button></form></div></div>{{end}}

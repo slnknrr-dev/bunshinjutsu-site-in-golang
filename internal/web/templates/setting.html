@@ -1,0 +1,91 @@
+{{define "content"}}{{$d := .Data}}{{$t := $d.T}}{{$v := .V}}
+<div class="cols2"><div class="col-main">
+{{if $t.Draft}}<div class="note warn">Черновик: сеттинг ещё не проверен и не виден в каталоге.</div>{{end}}
+<div class="title-tools"><div class="views small-views"><a href="?" class="{{if not $d.Alt}}on{{end}}">Полная</a><a href="?layout=alt" class="{{if $d.Alt}}on{{end}}">Карточка</a></div></div>
+
+{{if $d.Alt}}
+<div class="lf">
+  <div class="lf-poster">{{template "poster" dict "T" $t}}<span class="badge yr">{{$t.Year}}</span><span class="lf-score">{{rate $t.Ratings.Site}}</span>
+    <div class="likes"><span class="up">👍 {{$t.Votes.Up}}</span><span class="down">👎 {{$t.Votes.Down}}</span></div></div>
+  <div class="lf-body">
+    <h1>{{$t.Title}} ({{$t.Year}}) смотреть онлайн</h1>
+    <div class="clamp" data-clamp><p>{{$t.Description}}</p></div><button class="btn ghost block sm" data-unclamp>Развернуть описание</button>
+    <div class="lf-grid">
+      <div><b>Название:</b> {{$t.Title}}</div><div><b>Качество:</b> {{$t.Quality}}</div>
+      <div><b>Год выхода:</b> {{$t.Year}}</div><div class="lf-r"><span class="rbox kp">КП {{rate $t.Ratings.KP}}</span><span class="rbox imdb">IMDb {{rate $t.Ratings.IMDB}}</span></div>
+      <div><b>Страна:</b> {{join $t.Countries ", "}}</div><div><b>Оригинальное название:</b> {{$t.Orig}}</div>
+    </div>
+    <p><b>Категории:</b> {{kindLabel $t.Kind}} / {{join $t.Genres " / "}} / {{$t.Source}}</p>
+    <p><b>Режиссёр:</b> <a href="/catalog/?q={{$t.Director}}">{{$t.Director}}</a></p><p><b>Актёры:</b> {{join $t.Cast ", "}}</p>
+  </div>
+</div>
+{{else}}
+<h1 class="full-h1">{{kindLabel $t.Kind}} {{$t.Title}} ({{$t.Year}}) смотреть онлайн</h1>
+<div class="full">
+  <div class="full-poster"><div class="muted small">Обновлено: {{$t.Added}}</div>
+    <div class="full-img">{{template "poster" dict "T" $t}}<span class="badge st-b {{$t.Status}}">{{if eq $t.Status "finished"}}Все серии{{else}}{{status $t.Status}}{{end}}</span><span class="badge age">{{$t.Age}}</span>{{template "lock" dict "T" $t "V" $v}}</div>
+    <div class="stars" title="Рейтинг сайта">{{range $d.Stars}}<span class="{{if .}}on{{end}}">★</span>{{end}}</div>
+  </div>
+  <div class="full-body">
+    <div class="age-line">Возрастное ограничение {{$t.Age}}</div>
+    <div class="alt-names">{{upper $t.Orig}} / {{upper $t.Title}}</div>
+    <div class="full-cols">
+      <div>
+        <p><b>Год выпуска:</b> <a href="/catalog/?ymin={{$t.Year}}&amp;ymax={{$t.Year}}">{{$t.Year}}</a>{{if $t.YearEnd}} — {{$t.YearEnd}}{{end}}</p>
+        <p><b>Страна:</b> {{range $i, $c := $t.Countries}}{{if $i}}, {{end}}<a href="/catalog/?country={{$c}}">{{$c}}</a>{{end}}</p>
+        <p><b>Режиссёр:</b> <a href="/catalog/?q={{$t.Director}}">{{$t.Director}}</a></p>
+        <p><b>Рейтинг:</b> <span class="rate-g">★ {{rate $t.Ratings.Site}} /10 ({{add $t.Votes.Up $t.Votes.Down}} голосов)</span> <span class="rbox kp">КП {{rate $t.Ratings.KP}}</span> <span class="rbox imdb">IMDb {{rate $t.Ratings.IMDB}}</span></p>
+        {{if $d.Total}}<p><b>Серий выпущено:</b> <span class="progress"><i style="width:{{pct $d.Aired $d.Total}}%"></i><span>{{$d.Aired}} из {{$d.Total}}</span></span></p>{{end}}
+      </div>
+      <div>
+        <p><b>Продолж.:</b> {{$t.Duration}} мин{{if $t.Seasons}} / серия{{end}}</p>
+        {{if $t.Seasons}}<p><b>Сезоны:</b> {{range $i, $s := $t.Seasons}}{{if $i}}, {{end}}<a href="{{titleURL $t}}season-{{$s.N}}/">{{$s.N}} сезон</a>{{end}}</p>{{end}}
+        <p><b>Первоисточник:</b> {{$t.Source}}</p>
+        <p><b>В ролях:</b> {{join $t.Cast ", "}}</p>
+        <p><b>Статус:</b> <span class="st {{$t.Status}}">{{status $t.Status}}</span></p>
+        {{if $t.Access}}<p><b>Допуск:</b> уровень {{$t.Access}}</p>{{end}}
+      </div>
+    </div>
+    <div class="tags">{{range $t.Genres}}<a href="/catalog/?genre={{.}}">{{.}}</a>{{end}}</div>
+  </div>
+</div>
+<div class="actions">
+  {{if $t.Seasons}}{{with index $t.Seasons 0}}{{if .Aired}}<a class="btn" href="{{titleURL $t}}season-1/episode-1">▷ Смотреть с 1 серии</a>{{end}}{{end}}{{else}}<a class="btn" href="#watch">▷ Смотреть</a>{{end}}
+</div>
+<section class="block desc"><h2 class="center">О чём {{lower (kindLabel $t.Kind)}} «{{$t.Title}}»</h2><p>{{$t.Description}}</p>
+  <div class="frames">{{range seq 0 3}}<img src="/poster/{{$t.Slug}}.svg?wide=1&amp;f={{.}}" alt="Кадр {{add . 1}}" loading="lazy">{{end}}</div>
+</section>
+{{end}}
+
+{{if $d.Video}}<section class="block" id="watch"><h2 class="center">Смотреть «{{$t.Title}}» онлайн</h2>{{template "player" $d.Video}}</section>
+{{else}}<section class="block" id="seasons"><div class="block-h"><h2>Сезоны</h2></div>
+  <div class="seasons">{{range $t.Seasons}}<a class="season" href="{{titleURL $t}}season-{{.N}}/">
+    <div class="season-img">{{template "poster" dict "T" $t "Class" "banner"}}<span class="season-n">{{.N}}</span></div>
+    <b>{{.N}} сезон</b><small>{{.Year}} · {{.Aired}}{{if lt .Aired .Episodes}} из {{.Episodes}}{{end}} {{plural .Episodes "серия" "серии" "серий"}}</small>
+    {{if lt .Aired .Episodes}}<span class="st ongoing">выходит</span>{{end}}</a>{{end}}</div>
+</section>{{end}}
+
+{{template "comments" dict "D" $d.Comments "V" $v}}
+</div>
+
+<aside class="side">
+  <section class="box"><h3>Сеттинг</h3>
+    <p class="small">Редактируют: <b>{{if eq $d.Preset.Who "any"}}любой уровень{{else if eq $d.Preset.Who "staff"}}только сотрудники{{else}}уровни {{range $i, $l := $d.Preset.Levels}}{{if $i}}, {{end}}{{$l}}{{end}}{{end}}</b> · премодерация <b>{{if $d.Preset.Premod}}вкл{{else}}выкл{{end}}</b></p>
+    {{if $d.Edit.OK}}<a class="btn block" href="{{titleURL $t}}edit" rel="nofollow">✎ {{if $d.Edit.Premod}}Предложить правку{{else}}Редактировать{{end}}</a>{{if $d.Edit.Premod}}<p class="small muted">Правки проходят премодерацию.</p>{{end}}
+    {{else if $v.User}}<p class="small muted">У вас нет прав на правку этого сеттинга.</p>
+    {{else}}<p class="small muted"><a href="/login">Войдите</a>, чтобы предлагать правки.</p>{{end}}
+    <a class="btn ghost block" href="{{titleURL $t}}history">⟲ История правок</a>
+  </section>
+  <section class="box" id="leads"><h3>Ведущие</h3>
+    {{with $d.Lead.Names}}<p class="small">{{range $i, $n := .}}{{if $i}}, {{end}}<a href="/u/{{$n}}">{{$n}}</a>{{end}}</p>{{else}}<p class="small muted">У сеттинга пока нет ведущих.</p>{{end}}
+    {{if eq $d.Lead.State "active"}}<p class="small"><span class="badge staff">вы ведущий</span> Можете откатывать правки этого сеттинга.</p>
+      <form method="post" action="{{titleURL $t}}lead/leave"><input type="hidden" name="_csrf" value="{{$v.CSRF}}"><button class="btn ghost block sm">Перестать вести</button></form>
+    {{else if eq $d.Lead.State "pending"}}<p class="small muted">Ваша заявка на ведение ждёт проверки.</p>
+      <form method="post" action="{{titleURL $t}}lead/leave"><input type="hidden" name="_csrf" value="{{$v.CSRF}}"><button class="btn ghost block sm">Отозвать заявку</button></form>
+    {{else if $d.Lead.CanApply}}<form method="post" action="{{titleURL $t}}lead"><input type="hidden" name="_csrf" value="{{$v.CSRF}}">
+      <textarea name="note" maxlength="500" rows="2" placeholder="Почему вы хотите вести сеттинг (необязательно)"></textarea>
+      <button class="btn ghost block">⚑ Стать ведущим</button></form>{{end}}
+  </section>
+  <section class="box"><h3>Похожее</h3>{{range $d.Similar}}<a class="mini" href="{{titleURL .}}" data-preview="{{.Slug}}">{{template "poster" dict "T" . "Class" "mini-img"}}<span><b>{{.Title}}</b><small>{{.Year}} · ★ {{rate .Ratings.Site}}</small></span></a>{{end}}</section>
+</aside></div>
+{{end}}
