@@ -301,6 +301,9 @@ func (s *Server) newRefKinds() refKinds {
 				f.Rows = append(f.Rows, formRow{"v_" + c.Slug, c.Name, s.personNameOrEmpty(voice[c.Slug])})
 			}
 			f.Back = titleURL(s.titleOf(d.TitleID)) + "#credits"
+			if f.New {
+				f.Heading += " · " + s.titleOf(d.TitleID).Title
+			}
 		},
 	}
 
