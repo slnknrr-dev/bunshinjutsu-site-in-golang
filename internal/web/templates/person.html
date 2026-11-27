@@ -27,6 +27,6 @@
     {{with $d.Studios}}<div class="kv"><span>Студии</span><div>{{range .}}<a href="/studio/{{.Slug}}">{{.Name}}</a> {{end}}</div></div>{{end}}
   </section>
   {{with $d.Others}}<section class="box"><h3>Работали вместе</h3>{{range .}}<a class="mini" href="/p/{{.Slug}}"><img class="mini-ava" src="/img/person/{{.Slug}}.svg" alt=""><span><b>{{.Name}}</b><small>{{range $i, $r := .Roles}}{{if $i}}, {{end}}{{personRole $r}}{{end}}</small></span></a>{{end}}</section>{{end}}
-  <section class="box"><h3>Искать работы</h3>{{range $d.Searches}}<a class="ref-q" href="/search?q={{urlq .}}">⌕ {{.}}</a> {{end}}</section>
+  <section class="box"><h3>Искать работы</h3>{{range $d.Searches}}<a class="ref-q" href="/search?q={{.}}">⌕ {{.}}</a> {{end}}</section>
 </aside></div>
 {{end}}

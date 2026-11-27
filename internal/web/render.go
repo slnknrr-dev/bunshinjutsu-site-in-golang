@@ -128,7 +128,6 @@ var funcs = template.FuncMap{
 	},
 	"qget":       func(q url.Values, k string) string { return q.Get(k) },
 	"personRole": roleText,
-	"urlq":       url.QueryEscape,
 	"qall":       func(q url.Values, k string) []string { return q[k] },
 	"genres":     func() []string { return Genres },
 	"countries":  func() []string { return Countries },
