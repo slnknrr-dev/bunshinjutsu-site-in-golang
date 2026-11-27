@@ -33,6 +33,7 @@ While `smtp.host` is not set, e-mails (confirmation, password reset) are saved t
 - Posts and quotes on people and studio pages, the studio landing by eras.
 - Comments, admin panel, premoderation.
 - Own store: an event journal with fsync and a snapshot.
+- Video: uploads with premoderation, ffmpeg → HLS with 144–1080p qualities, dubs and subtitles, a player with the mockup's menus.
 - Command-line modes: the `proxy` relay, the lazy file mirror `cache`, moving files with `merge`, the `watch` watcher.
 
 Details — Part II of [BACKLOG.md](BACKLOG.md); research — `*_RND.md`.
@@ -67,10 +68,20 @@ A site behind `proxy -s` needs the same secret: `proxy_secret` in `.kujojotaro` 
 
 ## Video
 
-```
-var/media/<slug>/film/master.m3u8        film
-var/media/<slug>/s1e2/master.m3u8        season 1 episode 2
-var/media/<slug>/s1e2/video.mp4          fallback MP4
+Uploading is the "▲ Upload video" button on a setting's page (the `upload` right). Processing is done by ffmpeg — give its path, ffprobe is looked up next to it:
+
+```bash
+go run ./cmd/bunshinjutsu serve -ffmpeg /usr/bin/ffmpeg                 # HLS 144…1080p
+go run ./cmd/bunshinjutsu serve -ffmpeg ffmpeg -min 360 -max 720 -lazy  # 360p first, the rest on the first view
+go run ./cmd/bunshinjutsu serve -ffmpeg ffmpeg -j -k                    # plus one file video.mp4
 ```
 
-HLS plays natively in Safari, iOS and Android. Desktop Chrome and Firefox need an MSE player (epic VIDEO); MP4 is used for now.
+```
+var/media/<slug>/s1e2/master.m3u8              season 1 episode 2 (film/ — a film)
+var/media/<slug>/s1e2/video/720p/…             H.264, fMP4 segments of 6 s
+var/media/<slug>/s1e2/audio/orig|dub-<id>/…    sound and dubs
+var/media/<slug>/s1e2/subs/ru/subs.vtt         subtitles
+var/media/<slug>/s1e2/video.mp4                with -j
+```
+
+The player plays HLS through Media Source Extensions (Chrome, Firefox, Edge), natively in Safari, otherwise `video.mp4`. The queue's state is "Admin → Uploads".
