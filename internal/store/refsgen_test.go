@@ -5,9 +5,6 @@ import (
 	"time"
 )
 
-	}
-}
-
 // TestRefsGen: the reference generation moves with titles, references and votes only.
 func TestRefsGen(t *testing.T) {
 	s := open(t, t.TempDir())
