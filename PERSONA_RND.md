@@ -107,3 +107,43 @@ Found: §5 of the design said "fewer than three works — one era"; it is done a
 Posts sent with `curl` from Git Bash arrive as "?" characters (the arguments go out in the ANSI code page) — that is the environment, not the site: text sent from the browser is stored correctly.
 
 Not checked: with screenshots at 375 px (the application window was minimized; checked through frames and `scrollWidth`); `scroll-snap` scrolling on a touch screen.
+
+## 9. Capturing a moment and real frames (an addition, 27.11.2026)
+
+In §1 "📸 Capture the moment" and real frames were outside the epic: there was no player. Now there is one (VIDEO_RND §5) — the frame is taken in the browser, without ffmpeg.
+
+```mermaid
+sequenceDiagram
+    participant P as player (episode)
+    participant S as site
+    participant F as post / quote form
+    P->>P: 📸 → canvas ← the current video frame → JPEG
+    P->>S: POST /frames {title, season, episode, second, file}
+    S-->>S: decode JPEG/PNG, ≤ 4096 px, re-encode JPEG → var/frames/<id>.jpg
+    S-->>P: 200 → "Moment captured"
+    F->>S: a post or quote with frame=<id> (the last 6 captured to pick from)
+    S-->>S: moment = the frame's moment; picture = /frames/<id>.jpg
+```
+
+| decision | why |
+|---|---|
+| the browser draws the frame (`canvas.drawImage(video)` → `toBlob("image/jpeg")`), the site only checks and keeps it | the browser already has an H.264 decoder; ffmpeg is not needed |
+| the server decodes the picture with the standard `image/jpeg` / `image/png` and re-encodes it as JPEG, up to 2 MB and 4096 px | nothing but pixels gets into the file; metadata is dropped |
+| `Frame{ID, TitleID, S, E, T, UserID, Created}`; those who write posts (`contribute` ≥ 1) and see the title's video may capture; at most 500 frames per member | a frame is a blank for an illustration |
+| `/frames/<id>.jpg` is seen by the author and staff, by others only once the frame is in a published post or quote, and with the title's access check | any picture can be slipped in from the browser: while the post awaits moderation it is not public |
+| post and quote forms have "Captured moments": the member's last 6 frames; the chosen one sets the moment instead of the "title, episode, mm:ss" fields | manual input stays |
+| a moment gains `Frame`; where there is no frame — the old SVG placeholder | old posts do not change |
+
+## 10. Checks and measurements of capturing (27.11.2026)
+
+Commits `fb77814`, `909a31b`; along the way `ad057a8` — a race in the video queue: "done" was set before the source was removed, the upload test failed now and then (1 of 5), after the fix — 15 of 15.
+
+| what | how | result |
+|---|---|---|
+| frames | `go test ./internal/web -run Frames` | without the `contribute` right — 403; not a picture (`<svg onload…>`) — 400; a missing episode — 400; JPEG → `/frames/1.jpg` with the caption "season 1 episode 2 · 1:23"; the author sees it, a guest gets 404 while the post is in premoderation, 200 after publishing; post and quote forms offer the frame; a post and a quote take the moment from the frame (title, episode, second); someone else's frame — 422 |
+| mutations | a frame public before a post; someone else's frame in a post; no size check | the first two are caught; the third is harmless — garbage is still cut off by `image.Decode` |
+| whole project | `go test ./...`, `go vet ./...` | 83 tests, all pass; vet without findings |
+| live server | an episode with video (ffmpeg from Krita), `?t=5`, the "📸 Capture the moment" button in the player | the browser took the frame in the player's current quality (256×144 — auto was still at 144p), `POST /frames` 7–9 ms, a 5.6 KB JPEG, a toast with a thumbnail; on the person's page the frame is in "Captured moments", a post with it shows `/frames/2.jpg`; without cookies: an unused frame — 404, a published one — 200, `public` |
+| width | the person's page with the frame picker, 1024 and 375 px | no horizontal scrolling |
+
+Accepted limitations: the frame is taken in the quality the player shows at the moment of the click; the member could swap the picture — so it is not public until the post is moderated; ffmpeg is not needed for frames.
