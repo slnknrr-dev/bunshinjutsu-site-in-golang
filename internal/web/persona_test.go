@@ -170,3 +170,42 @@ func TestQuotesFlow(t *testing.T) {
 		t.Fatalf("unknown person: %d", code)
 	}
 }
+
+// TestStudioLanding: eras by year and the best-rated works, screens with frames,
+// a version switch, an unknown version falls back, an empty studio has the intro only (PERSONA_RND §5).
+func TestStudioLanding(t *testing.T) {
+	e := newEnv(t)
+	var st store.Studio
+	works := 0
+	for _, x := range e.st.Studios() {
+		_, body := e.client().get("/studio/" + x.Slug)
+		if n := strings.Count(body, `class="ld-screen`); n > works {
+			st, works = x, n
+		}
+	}
+	_, body := e.client().get("/studio/" + st.Slug)
+	if works < 3 || !strings.Contains(body, "?v=era-1#scr-0") || !strings.Contains(body, `class="on"`) || !strings.Contains(body, "Ранние годы") || !strings.Contains(body, "Эпоха «") {
+		t.Fatalf("versions: %d screens", works)
+	}
+	if !strings.Contains(body, "url(&#39;/poster/") && !strings.Contains(body, "url('/poster/") {
+		t.Fatal("no frame behind the screens")
+	}
+	if !strings.Contains(body, `id="works"`) || !strings.Contains(body, `id="posts"`) {
+		t.Fatal("works or posts below the landing")
+	}
+	i := strings.Index(body, "?v=work-")
+	slug := body[i+len("?v=work-") : i+strings.Index(body[i:], "#")]
+	_, wb := e.client().get("/studio/" + st.Slug + "?v=work-" + slug)
+	if !strings.Contains(wb, "Как это снято") || !strings.Contains(wb, "Что осталось после") || strings.Count(wb, `class="ld-screen`) != 4 {
+		t.Fatal("a key work version")
+	}
+	if _, xb := e.client().get("/studio/" + st.Slug + "?v=nonsense"); !strings.Contains(xb, "Ранние годы</a>") || strings.Count(xb, `class="ld-screen`) != works {
+		t.Fatal("an unknown version must fall back to the first era")
+	}
+	if err := e.st.PutStudio(store.Studio{Slug: "empty-studio", Name: "Пустая студия", Kind: st.Kind}); err != nil {
+		t.Fatal(err)
+	}
+	if code, eb := e.client().get("/studio/empty-studio"); code != 200 || strings.Count(eb, `class="ld-screen`) != 1 || strings.Contains(eb, "ld-versions") {
+		t.Fatalf("empty studio: %d", code)
+	}
+}
