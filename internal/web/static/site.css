@@ -35,3 +35,19 @@
 .mod-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .mod-act input { flex: 1 1 220px; }
 .badge.danger { background: #8b2b2b; color: #fff; }
+
+/* header between the mobile layout (900px) and full width: the mockup header needs ~1120px (strict) / ~1290px (retro) */
+.umenu summary .hide-sm { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 901px) and (max-width: 1320px) {
+  .hdr-top { gap: 10px; }
+  .logo-text { display: none; }
+  .mainnav a, :root[data-skin="retro"] .mainnav a { padding: 0 8px; font-size: 15px; }
+  .search { min-width: 140px; }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .mainnav { display: none; position: absolute; top: 52px; left: 0; right: 0; flex-direction: column; background: var(--hdr); height: auto; padding: 6px 0; }
+  .mainnav.open { display: flex; }
+  .mainnav a, :root[data-skin="retro"] .mainnav a { padding: 10px 16px; }
+  .burger { display: block; }
+  .search { max-width: none; }
+}
