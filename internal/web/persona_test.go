@@ -4,6 +4,8 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+
+	"bunshinjutsu/internal/store"
 )
 
 // TestPagePostsFlow: rights and premoderation, references, queries and moments,
@@ -107,5 +109,64 @@ func TestSearchLinksEncodedOnce(t *testing.T) {
 	c := e.st.Characters()[0]
 	if _, body := e.client().get("/c/" + c.Slug); strings.Contains(body, "/search?q=%25") || !strings.Contains(body, "/search?q=%d0%bf%d0%b5%d1%80%d1%81%d0%be%d0%bd%d0%b0%d0%b6") {
 		t.Fatal("the character search link")
+	}
+}
+
+// TestQuotesFlow: a quote needs a title, the moment is checked, the text survives a
+// refusal, premoderation, the frame and the caption, hiding and the feed (PERSONA_RND §4).
+func TestQuotesFlow(t *testing.T) {
+	e := newEnv(t)
+	boss := e.admin("boss")
+	p := e.st.People()[0]
+	page := "/p/" + p.Slug
+	c := e.verified("quoter")
+	fan := e.verified("fan")
+	fan.post("/follow", url.Values{"target": {"p:" + p.Slug}})
+	if _, body := c.get(page); !strings.Contains(body, `id="quotes"`) || !strings.Contains(body, `action="/quotes"`) {
+		t.Fatal("no quotes block or form")
+	}
+	code, body := c.post("/quotes", url.Values{"person": {p.Slug}, "text": {"Не всё, что ушло, потеряно"}})
+	if code != 422 || !strings.Contains(body, "Выберите сеттинг") || !strings.Contains(body, "Не всё, что ушло, потеряно") {
+		t.Fatalf("no title: %d", code)
+	}
+	var ti store.Title
+	for _, x := range e.st.Titles() {
+		if !x.Draft && x.Access == 0 && len(x.Seasons) > 0 && x.Seasons[0].Aired >= 2 {
+			ti = x
+			break
+		}
+	}
+	if code, _ := c.post("/quotes", url.Values{"person": {p.Slug}, "text": {"x"}, "q_title": {itoa(ti.ID)}, "q_s": {"1"}, "q_e": {"2"}, "q_t": {"7:99"}}); code != 422 {
+		t.Fatalf("bad time: %d", code)
+	}
+	if code, body := c.post("/quotes", url.Values{"person": {p.Slug}, "text": {"Не всё, что ушло, потеряно"}, "q_title": {itoa(ti.ID)}, "q_s": {"1"}, "q_e": {"2"}, "q_t": {"7:05"}}); code != 200 || !strings.Contains(body, "на модерацию") {
+		t.Fatalf("quote: %d", code)
+	}
+	q := e.st.PendingQuotes()[0]
+	if q.At.T != 425 || q.At.S != 1 || q.At.E != 2 {
+		t.Fatalf("stored moment: %+v", q.At)
+	}
+	if _, body := e.client().get(page); strings.Contains(body, "ушло, потеряно") {
+		t.Fatal("a pending quote is public")
+	}
+	boss.post("/admin/quotes/"+itoa(q.ID), url.Values{"action": {"approve"}})
+	_, body = e.client().get(page)
+	for _, want := range []string{"Не всё, что ушло, потеряно", ti.Title + ", 1 сезон 2 серия · 7:05", "season-1/episode-2?t=425", "/poster/" + ti.Slug + ".svg?wide=1&amp;f="} {
+		if !strings.Contains(body, want) {
+			t.Fatalf("published quote lacks %q", want)
+		}
+	}
+	if _, body := fan.get("/feed"); !strings.Contains(body, "цитата: «Не всё, что ушло, потеряно»") {
+		t.Fatal("the quote is not in the feed")
+	}
+	if code, _ := c.post("/admin/quotes/"+itoa(q.ID), url.Values{"action": {"hide"}}); code != 403 {
+		t.Fatalf("member hid a quote: %d", code)
+	}
+	boss.post("/admin/quotes/"+itoa(q.ID), url.Values{"action": {"hide"}, "back": {"1"}})
+	if _, body := e.client().get(page); strings.Contains(body, "ушло, потеряно") {
+		t.Fatal("a hidden quote is public")
+	}
+	if code, _ := c.post("/quotes", url.Values{"person": {"no-such"}, "text": {"x"}}); code != 400 {
+		t.Fatalf("unknown person: %d", code)
 	}
 }
