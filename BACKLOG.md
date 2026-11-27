@@ -7,7 +7,7 @@ Research and design live in `*_RND.md`. Overview and how to run: [README.md](REA
 Русская версия: [BACKLOG_RU.md](BACKLOG_RU.md).
 
 State as of 27 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9), editing reference data (§13), the administrator only from the command line (§3), scores, reviews, collections and the forum (§14), follows, the feed and notifications (§15), posts, quotes and the studio landing (§16), the command-line modes proxy / cache / merge / watch (§17), video uploads, the transcoder and the player (§18), achievements, name icons and timed achievements (§19);
-`go test ./...` — 83 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
+`go test ./...` — 85 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
 
 ---
 
@@ -198,9 +198,10 @@ Range is supported, escaping the root (including via `\`) is refused. Without fi
 `internal/media` (ffprobe / ffmpeg, the ladder, playlists, srt → vtt), `web/video.go` (uploads, the queue, the admin panel), `static/player.js`; `store/uploads.go`. In detail — VIDEO_RND.
 - `{setting}/upload`: a video, a dub track (for one of the title's Dub records) or subtitles (.vtt / .srt, a language) for a film or an episode. The `upload` right and access to the title's video; 1 — premoderation ("Premoderation" → "Uploads"), 2 and staff — straight to the queue.
 - The file is streamed to `var/uploads/.incoming-*`, then `var/uploads/<id>/`; the limit is `upload_max_mb`. The CSRF field comes first in the form: the middleware leaves multipart unparsed only at `/{kind}/{slug}/upload`.
-- `Upload`: pending → queued → working → done | failed, pending → rejected, `lazy` — waiting for the first view. One worker (`serve` starts it if ffmpeg is found), jobs by ID, `working` after a restart → `queued`. The source is removed after success and on rejection. The author gets notifications about the decision and the result (§15).
+- `Upload`: pending → queued → working → done | failed, pending → rejected, `lazy` — waiting for the first view. One worker (`serve` starts it unless `-ffmpeg bypass`), jobs by ID, `working` after a restart → `queued`. The source is removed after success and on rejection. The author gets notifications about the decision and the result (§15).
 - A part's layout: `video/<h>p/` (H.264 without sound), `audio/orig`, `audio/dub-<id>` (AAC), `subs/<lang>/` (WebVTT), all fMP4 in 6 s with matching boundaries; `master.m3u8` is written by Go: `CODECS` and the size from `avcC` in `init.mp4`, `BANDWIDTH` — the segments' peak; `meta.json` — a track's name and language.
-- `serve` flags: `-ffmpeg` (ffprobe next to it), `-min/-max`, `-lazy` (the lowest quality first, the rest after the first `master.m3u8`), `-j` (`video.mp4`), `-k` (with `-j` — HLS too), `-webm` (with `-j` — `video.webm`, needs VP9 / VP8). File keys: `ffmpeg`, `video.min`…, `upload_max_mb`.
+- ffmpeg is required: `serve` looks for it before opening the database — `-ffmpeg`, `.kujojotaro`, `PATH`, the places of winget, Chocolatey, Scoop, packages, snap, Homebrew, MacPorts (`media/find.go`); not found or a build without H.264 / AAC — exit with an error: where it looked, the install command for the manager found, `-ffmpeg PATH`, copies inside other programs, `-ffmpeg bypass` (a site without video uploads).
+- `serve` flags: `-ffmpeg PATH|bypass` (ffprobe next to it), `-min/-max`, `-lazy` (the lowest quality first, the rest after the first `master.m3u8`), `-j` (`video.mp4`), `-k` (with `-j` — HLS too), `-webm` (with `-j` — `video.webm`, needs VP9 / VP8). File keys: `ffmpeg`, `video.min`…, `upload_max_mb`.
 - `/media` serves `video.webm` too; the player is the mockup's markup on `<video>`: MSE (video and sound in separate SourceBuffers, 30 s ahead, up to 60 s behind), auto quality by measured throughput × 0.8, manual — from the next segment, dubs, subtitles in the mockup's box, speed, `?t=`; without MSE — native HLS or the single file. Events `hp:time` / `hp:play`.
 
 ## §19. Achievements, icons, watching
