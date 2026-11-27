@@ -37,6 +37,7 @@ func (s *Store) CommitEdit(t *Title, expectVersion int, r Revision, slugBase str
 			if cur.Version != expectVersion {
 				return Title{}, Revision{}, ErrStale
 			}
+			s.keepRating(&out)
 		}
 		if id, ok := s.bySlug[out.Slug]; ok && id != out.ID {
 			return Title{}, Revision{}, ErrConflict

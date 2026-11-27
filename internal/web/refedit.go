@@ -504,5 +504,9 @@ func withMsg(u, m string) string {
 	if frag != "" {
 		frag = "#" + frag
 	}
-	return base + "?m=" + m + frag
+	sep := "?"
+	if strings.Contains(base, "?") {
+		sep = "&"
+	}
+	return base + sep + "m=" + m + frag
 }

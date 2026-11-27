@@ -1,3 +1,14 @@
+{{define "stars"}}{{$vi := .D.Vote}}<div id="rate">{{if $vi.Can}}<form method="post" action="{{titleURL .T}}vote" class="stars{{if $vi.Mine.Score}} mine{{end}}" title="{{if $vi.Mine.Score}}Ваша оценка: {{$vi.Mine.Score}} — нажмите её ещё раз, чтобы снять{{else}}Оценить{{end}}">
+  <input type="hidden" name="_csrf" value="{{.V.CSRF}}"><input type="hidden" name="back" value="{{$vi.Back}}">
+  {{range $i, $on := $vi.Stars}}<button name="score" value="{{add $i 1}}" class="{{if $on}}on{{end}}" aria-label="Оценка {{add $i 1}}">★</button>{{end}}</form>
+  {{if $vi.Mine.Score}}<small class="muted">ваша оценка: {{$vi.Mine.Score}}</small>{{end}}
+{{else}}<div class="stars" title="Рейтинг сайта">{{range $vi.Stars}}<span class="{{if .}}on{{end}}">★</span>{{end}}</div>{{end}}</div>{{end}}
+
+{{define "likes"}}{{$vi := .D.Vote}}{{if $vi.Can}}<form method="post" action="{{titleURL .T}}vote" class="likes">
+  <input type="hidden" name="_csrf" value="{{.V.CSRF}}"><input type="hidden" name="back" value="{{$vi.Back}}">
+  <button class="up{{if eq $vi.Mine.Like 1}} mine{{end}}" name="like" value="1" aria-label="Нравится">👍 {{.T.Votes.Up}}</button><button class="down{{if eq $vi.Mine.Like -1}} mine{{end}}" name="like" value="-1" aria-label="Не нравится">👎 {{.T.Votes.Down}}</button></form>
+{{else}}<div class="likes"><span class="up">👍 {{.T.Votes.Up}}</span><span class="down">👎 {{.T.Votes.Down}}</span></div>{{end}}{{end}}
+
 {{define "content"}}{{$d := .Data}}{{$t := $d.T}}{{$v := .V}}
 <div class="cols2"><div class="col-main">
 {{if $t.Draft}}<div class="note warn">Черновик: сеттинг ещё не проверен и не виден в каталоге.</div>{{end}}
@@ -6,7 +17,7 @@
 {{if $d.Alt}}
 <div class="lf">
   <div class="lf-poster">{{template "poster" dict "T" $t}}<span class="badge yr">{{$t.Year}}</span><span class="lf-score">{{rate $t.Ratings.Site}}</span>
-    <div class="likes"><span class="up">👍 {{$t.Votes.Up}}</span><span class="down">👎 {{$t.Votes.Down}}</span></div></div>
+    {{template "likes" dict "T" $t "D" $d "V" $v}}</div>
   <div class="lf-body">
     <h1>{{$t.Title}} ({{$t.Year}}) смотреть онлайн</h1>
     <div class="clamp" data-clamp><p>{{$t.Description}}</p></div><button class="btn ghost block sm" data-unclamp>Развернуть описание</button>
@@ -24,7 +35,7 @@
 <div class="full">
   <div class="full-poster"><div class="muted small">Обновлено: {{$t.Added}}</div>
     <div class="full-img">{{template "poster" dict "T" $t}}<span class="badge st-b {{$t.Status}}">{{if eq $t.Status "finished"}}Все серии{{else}}{{status $t.Status}}{{end}}</span><span class="badge age">{{$t.Age}}</span>{{template "lock" dict "T" $t "V" $v}}</div>
-    <div class="stars" title="Рейтинг сайта">{{range $d.Stars}}<span class="{{if .}}on{{end}}">★</span>{{end}}</div>
+    {{template "stars" dict "T" $t "D" $d "V" $v}}
   </div>
   <div class="full-body">
     <div class="age-line">Возрастное ограничение {{$t.Age}}</div>

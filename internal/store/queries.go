@@ -129,7 +129,8 @@ func (s *Store) PutTitle(t Title) (Title, error) {
 	} else if _, ok := s.st.Titles[t.ID]; !ok {
 		return Title{}, ErrNotFound
 	}
-	return t, s.commit(opTitle, &t)
+	s.keepRating(&t)
+	return s.rated(&t), s.commit(opTitle, &t)
 }
 
 func (s *Store) TitleBySlug(slug string) (Title, bool) {
@@ -139,7 +140,7 @@ func (s *Store) TitleBySlug(slug string) (Title, bool) {
 	if !ok {
 		return Title{}, false
 	}
-	return *s.st.Titles[id], true
+	return s.rated(s.st.Titles[id]), true
 }
 
 func (s *Store) TitleByID(id int64) (Title, bool) {
@@ -149,7 +150,7 @@ func (s *Store) TitleByID(id int64) (Title, bool) {
 	if !ok {
 		return Title{}, false
 	}
-	return *t, true
+	return s.rated(t), true
 }
 
 // TokenValid checks a token without consuming it (to show a form first).
@@ -165,7 +166,7 @@ func (s *Store) Titles() []Title {
 	defer s.mu.RUnlock()
 	out := make([]Title, 0, len(s.st.Titles))
 	for _, t := range s.st.Titles {
-		out = append(out, *t)
+		out = append(out, s.rated(t))
 	}
 	slices.SortFunc(out, func(a, b Title) int { return int(a.ID - b.ID) })
 	return out

@@ -17,10 +17,13 @@
 .cmt-reply .cmt-form { margin-top: 8px; }
 .profile-head { display: flex; gap: 20px; align-items: center; margin: 16px 0 8px; }
 .profile-head h1 { margin: 0; }
-/* read-only rating stars (voting comes later) */
+/* rating stars: spans for guests, buttons for voters (COMMUNITY_RND §2) */
 .stars span { padding: 0 1px; color: #666; font-size: 18px; }
 .stars span.on { color: var(--gold); }
-@media (max-width: 760px) { .stars span { font-size: 13px; padding: 0; } }
+.stars.mine button.on { color: var(--accent); }
+.stars + small { display: block; margin-top: 2px; }
+.likes button.mine { border-color: currentColor; font-weight: 700; }
+@media (max-width: 760px) { .stars span, .stars button { font-size: 13px; padding: 0; } }
 .q-act { display: flex; gap: 6px; flex-wrap: wrap; }
 .q-act form { margin: 0; }
 

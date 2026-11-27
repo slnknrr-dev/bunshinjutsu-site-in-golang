@@ -110,7 +110,7 @@ type settingData struct {
 	Similar  []store.Title
 	Video    *playerData
 	Comments *commentsData
-	Stars    []bool
+	Vote     voteInfo
 }
 
 func (s *Server) settingPage(w http.ResponseWriter, r *http.Request, t *store.Title) {
@@ -120,8 +120,9 @@ func (s *Server) settingPage(w http.ResponseWriter, r *http.Request, t *store.Ti
 	d.Edit = perm.CanEdit(v.Role, d.Preset)
 	d.Lead = s.leadInfo(v, t)
 	d.Credits = s.creditsView(v, t)
-	for i := 0; i < 10; i++ {
-		d.Stars = append(d.Stars, float64(i) < t.Ratings.Site-0.5)
+	d.Vote = s.voteInfo(v, t)
+	if d.Alt {
+		d.Vote.Back += "?layout=alt"
 	}
 	for _, x := range s.publicTitles() {
 		if x.Kind == t.Kind && x.ID != t.ID {
@@ -390,6 +391,8 @@ func (s *Server) titlePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch {
+	case len(parts) == 2 && parts[1] == "vote":
+		s.vote(w, r, &t)
 	case len(parts) == 2 && parts[1] == "lead":
 		s.leadApply(w, r, &t)
 	case len(parts) == 3 && parts[1] == "lead" && parts[2] == "leave":

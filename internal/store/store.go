@@ -53,6 +53,8 @@ type state struct {
 	Dubs       map[int64]*Dub        `json:"dubs"`
 	Credits    map[int64]*Credits    `json:"credits"`
 	RefRevs    map[int64]*RefRev     `json:"ref_revs"`
+
+	Votes map[string]*Vote `json:"votes"`
 }
 
 func newState() *state {
@@ -70,6 +72,7 @@ func newState() *state {
 		Dubs:       map[int64]*Dub{},
 		Credits:    map[int64]*Credits{},
 		RefRevs:    map[int64]*RefRev{},
+		Votes:      map[string]*Vote{},
 	}
 }
 
@@ -116,6 +119,7 @@ type Store struct {
 	byEmail map[string]int64
 	bySlug  map[string]int64
 	maxID   map[string]int64
+	votes   map[int64]*voteAgg // per title, derived (COMMUNITY_RND §2)
 
 	now func() time.Time
 }
@@ -133,7 +137,8 @@ func Open(dir string, o Options) (*Store, error) {
 	s := &Store{
 		dir: dir, sync: !o.NoSync, st: newState(),
 		byLogin: map[string]int64{}, byEmail: map[string]int64{}, bySlug: map[string]int64{}, maxID: map[string]int64{},
-		now: o.Now,
+		votes: map[int64]*voteAgg{},
+		now:   o.Now,
 	}
 	if s.now == nil {
 		s.now = time.Now
@@ -231,6 +236,9 @@ func (s *Store) loadSnapshot() error {
 	}
 	for _, x := range st.RefRevs {
 		s.applyPut(opRefRev, x)
+	}
+	for _, x := range st.Votes {
+		s.applyPut(opVote, x)
 	}
 	for _, l := range st.Leads {
 		s.applyPut(opLead, l)
@@ -353,6 +361,8 @@ func (s *Store) apply(ev event) error {
 		return decodePut[Credits](s, ev)
 	case opRefEdit:
 		return s.applyRefEdit(ev.Data)
+	case opVote:
+		return decodePut[Vote](s, ev)
 	case opEdit:
 		var v editEvent
 		if err := json.Unmarshal(ev.Data, &v); err != nil {
@@ -434,6 +444,8 @@ func (s *Store) applyPut(op string, v any) {
 		s.bump(opDub, x.ID)
 	case *Credits:
 		s.st.Credits[x.TitleID] = x
+	case *Vote:
+		s.applyVote(x)
 	case *RefRev:
 		s.st.RefRevs[x.ID] = x
 		s.bump(opRefRev, x.ID)
