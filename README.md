@@ -28,6 +28,7 @@ While `smtp.host` is not set, e-mails (confirmation, password reset) are saved t
 - Roles and rights, video access level, edit presets.
 - Setting edits with premoderation, history, merging and undo; setting leads.
 - People, characters, studios, dubs; `key:"value"` search; editing them with history, premoderation and undo.
+- Scores and the site rating, reviews and critiques, collections, forum.
 - Comments, admin panel, premoderation.
 - Own store: an event journal with fsync and a snapshot.
 
