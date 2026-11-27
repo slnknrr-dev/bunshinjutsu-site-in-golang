@@ -90,3 +90,7 @@ var/media/<slug>/s1e2/video.mp4                с -j
 ```
 
 Плеер играет HLS через Media Source Extensions (Chrome, Firefox, Edge), в Safari — нативно, иначе — `video.mp4`. Состояние очереди — «Админка → Загрузки».
+
+## Лицензия
+
+[GNU AGPL-3.0-only](LICENSE), © 2026 Yury Slinkin. Кто запускает изменённую версию как сервис, обязан дать её пользователям исходный код.
