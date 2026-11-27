@@ -111,9 +111,15 @@ type settingData struct {
 	Video    *playerData
 	Comments *commentsData
 	Vote     voteInfo
+	Reviews  *reviewsData
 }
 
 func (s *Server) settingPage(w http.ResponseWriter, r *http.Request, t *store.Title) {
+	s.settingPageWith(w, r, t, http.StatusOK, nil)
+}
+
+// settingPageWith renders the setting page; mod adjusts the data (a form error, the posted text).
+func (s *Server) settingPageWith(w http.ResponseWriter, r *http.Request, t *store.Title, status int, mod func(*settingData)) {
 	v := viewerOf(r)
 	d := &settingData{T: t, Alt: r.URL.Query().Get("layout") == "alt", Preset: perm.PresetByID(t.EditPreset)}
 	d.Aired, d.Total = t.AiredEpisodes()
@@ -121,6 +127,7 @@ func (s *Server) settingPage(w http.ResponseWriter, r *http.Request, t *store.Ti
 	d.Lead = s.leadInfo(v, t)
 	d.Credits = s.creditsView(v, t)
 	d.Vote = s.voteInfo(v, t)
+	d.Reviews = s.reviews(v, t)
 	if d.Alt {
 		d.Vote.Back += "?layout=alt"
 	}
@@ -138,7 +145,10 @@ func (s *Server) settingPage(w http.ResponseWriter, r *http.Request, t *store.Ti
 	d.Comments = s.comments(r, store.ThreadKey(t.ID, 0, 0))
 	p := Page{Title: t.Title + " (" + strconv.Itoa(t.Year) + ")", Active: string(t.Kind), Crumbs: titleCrumbs(t)[:1], Data: d}
 	p.Crumbs = append(p.Crumbs, Crumb{Label: t.Title})
-	s.render(w, r, http.StatusOK, "setting", p)
+	if mod != nil {
+		mod(d)
+	}
+	s.render(w, r, status, "setting", p)
 }
 
 // ---------- season ----------
@@ -393,6 +403,8 @@ func (s *Server) titlePost(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case len(parts) == 2 && parts[1] == "vote":
 		s.vote(w, r, &t)
+	case len(parts) == 2 && parts[1] == "review":
+		s.postReview(w, r, &t)
 	case len(parts) == 2 && parts[1] == "lead":
 		s.leadApply(w, r, &t)
 	case len(parts) == 3 && parts[1] == "lead" && parts[2] == "leave":

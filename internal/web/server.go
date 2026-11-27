@@ -113,6 +113,8 @@ func (s *Server) Handler() http.Handler {
 	h("POST /admin/revisions/{id}", s.adminRevision)
 	h("POST /admin/leads/{id}", s.adminLead)
 	h("POST /admin/refrevs/{id}", s.adminRefRev)
+	h("POST /admin/reviews/{id}", s.adminReview)
+	h("POST /reviews/{id}/helpful", s.reviewHelpful)
 
 	return s.recover(s.logRequests(s.headers(s.withViewer(s.csrf(mux)))))
 }

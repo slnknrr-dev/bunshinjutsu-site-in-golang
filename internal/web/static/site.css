@@ -39,6 +39,11 @@
 .mod-act input { flex: 1 1 220px; }
 .badge.danger { background: #8b2b2b; color: #fff; }
 
+/* reviews (COMMUNITY_RND §3) */
+.review .cmt-act { display: flex; gap: 10px; align-items: center; }
+.review .cmt-act button.on { color: var(--accent); font-weight: 700; }
+.review-form .f-row { flex-wrap: wrap; }
+
 /* header between the mobile layout (900px) and full width: the mockup header needs ~1120px (strict) / ~1290px (retro) */
 .umenu summary .hide-sm { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (min-width: 901px) and (max-width: 1320px) {

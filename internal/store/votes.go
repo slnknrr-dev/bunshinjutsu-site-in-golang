@@ -12,6 +12,9 @@ const opVote = "vote"
 
 var ErrBadVote = errors.New("store: score must be 0..10 and like -1..1")
 
+// ErrScoreInReview: a member with a review cannot take the score back, only change it.
+var ErrScoreInReview = errors.New("store: the score belongs to a review")
+
 // Vote is one member's opinion of a title; one record per pair, overwritten.
 // Score 0 and Like 0 mean "not given".
 type Vote struct {
@@ -96,6 +99,15 @@ func (s *Store) SetVote(v Vote) error {
 	}
 	if v.At.IsZero() {
 		v.At = s.now().UTC()
+	}
+	// the score of a review is its author's vote: they change together (COMMUNITY_RND §3)
+	if id, ok := s.reviewBy[voteKey(v.UserID, v.TitleID)]; ok {
+		if v.Score == 0 {
+			return ErrScoreInReview
+		}
+		r := *s.st.Reviews[id]
+		r.Score = v.Score
+		return s.commit(opReviewVote, reviewVoteEvent{Review: &r, Vote: &v})
 	}
 	return s.commit(opVote, &v)
 }

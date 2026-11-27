@@ -60,6 +60,31 @@
   {{range $d.Items}}{{template "comment" dict "C" . "Child" false "D" $d "V" $.V}}{{else}}<p class="muted">Комментариев пока нет — будьте первым.</p>{{end}}
 </section>{{end}}
 
+{{define "review"}}{{$x := .R}}<article class="review {{$x.Kind}}" id="rv{{$x.ID}}">
+  <div class="review-h"><a href="/u/{{$x.Login}}">{{$x.Login}}</a>{{if eq $x.Kind "critique"}}<span class="badge crit">Рецензия</span>{{else}}<span class="badge">Отзыв</span>{{end}}
+    {{if eq $x.Status "pending"}}<span class="badge warn">на модерации</span>{{else if eq $x.Status "rejected"}}<span class="badge danger">отклонён</span>{{else if eq $x.Status "hidden"}}<span class="badge danger">скрыт</span>{{end}}
+    {{if .Title}}<a href="{{.Href}}#rv{{$x.ID}}">{{.Title}}</a>{{end}}
+    <span class="score {{$x.Class}}">{{$x.Score}}/10</span><span class="muted">{{date $x.Created}}{{if not $x.Edited.IsZero}} · изменён{{end}}</span></div>
+  <p class="cmt-text">{{$x.Text}}</p>{{with $x.ModNote}}<p class="muted small">Модератор: {{.}}</p>{{end}}
+  {{if .Act}}<div class="cmt-act">{{if and .V.User (not $x.Own) (eq $x.Status "published")}}<form method="post" action="/reviews/{{$x.ID}}/helpful" class="inline"><input type="hidden" name="_csrf" value="{{.V.CSRF}}"><button class="{{if $x.Marked}}on{{end}}">Полезно · {{$x.Helpful}}</button></form>{{else}}<span class="muted small">Полезно · {{$x.Helpful}}</span>{{end}}
+    {{if and .Staff (eq $x.Status "published")}}<form method="post" action="/admin/reviews/{{$x.ID}}" class="inline"><input type="hidden" name="_csrf" value="{{.V.CSRF}}"><input type="hidden" name="back" value="1"><button name="action" value="hide">Скрыть</button></form>{{end}}</div>{{end}}
+</article>{{end}}
+
+{{define "reviews"}}{{$d := .D}}<section class="block" id="reviews"><div class="block-h"><h2>Отзывы и рецензии</h2><span class="muted">{{len $d.Items}}</span></div>
+  {{range $d.Items}}{{template "review" dict "R" . "V" $.V "Act" true "Staff" $d.Staff}}{{else}}<p class="muted">Отзывов пока нет.</p>{{end}}
+  {{if eq $d.Perm 0}}<div class="note">Отзывы могут оставлять <a href="/login">зарегистрированные пользователи</a>.</div>
+  {{else if not $d.CanView}}<div class="note">Отзыв можно оставить, когда откроется уровень допуска {{$d.T.Access}}.</div>
+  {{else}}<form method="post" action="{{titleURL $d.T}}review" class="review-form">
+    <input type="hidden" name="_csrf" value="{{.V.CSRF}}">
+    {{if $d.Mine}}<b>{{if eq $d.Mine.Kind "critique"}}Ваша рецензия{{else}}Ваш отзыв{{end}}</b>{{end}}
+    {{with $d.Error}}<div class="note warn">{{.}}</div>{{end}}
+    <div class="f-row"><select class="sel" name="kind" aria-label="Вид"><option value="review">Отзыв</option><option value="critique"{{if lt $d.Perm 2}} disabled{{end}}{{if and $d.Draft (eq $d.Draft.Kind "critique")}} selected{{end}}>Рецензия{{if lt $d.Perm 2}} (нужна подтверждённая почта){{end}}</option></select>
+      <select class="sel" name="score" aria-label="Оценка" required><option value="">Оценка</option>{{range $d.Scores}}<option{{if and $d.Draft (eq $d.Draft.Score .)}} selected{{end}}>{{.}}</option>{{end}}</select>
+      <span class="muted small">Рецензии — от {{$d.MinCritique}} знаков, проходят модерацию. Оценка — она же ваш голос за сеттинг.</span></div>
+    <textarea name="text" rows="5" maxlength="20000" required placeholder="Что понравилось, а что нет?">{{if $d.Draft}}{{$d.Draft.Text}}{{end}}</textarea>
+    <button class="btn">{{if $d.Mine}}Сохранить{{else}}Опубликовать{{end}}</button></form>{{end}}
+</section>{{end}}
+
 {{define "rev"}}{{$r := .R}}<article class="rev box st-{{$r.Status}}" id="r{{$r.ID}}">
   <div class="rev-h"><b>#{{$r.ID}}</b>{{with $r.Login}} <a href="/u/{{.}}">{{.}}</a>{{end}} <span class="muted">{{date $r.Created}}</span>
     <span class="badge {{revClass $r.Status}}">{{revStatus $r.Status}}</span>{{if ne $r.Kind "edit"}} <span class="badge">{{revKind $r.Kind}}</span>{{end}}
