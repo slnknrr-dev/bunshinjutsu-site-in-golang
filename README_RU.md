@@ -10,11 +10,14 @@ go run ./cmd/bunshinjutsu serve            # http://localhost:8080, данные
 go test ./...
 ```
 
-Первый зарегистрированный аккаунт становится администратором. Можно и так:
+Регистрация на сайте роли не раздаёт. Администратора назначает командная строка (при остановленном `serve`: база занята, пока он работает):
 
 ```bash
-go run ./cmd/bunshinjutsu user add -login admin -email admin@example.org -role admin
+go run ./cmd/bunshinjutsu user add -login admin -email admin@example.org       # новый аккаунт, печатает временный пароль
+go run ./cmd/bunshinjutsu user role -login owner -role admin                   # уже зарегистрированный на сайте
 ```
+
+Пока активного администратора нет, `serve` при старте пишет предупреждение с этими командами.
 
 Пока `smtp.host` не задан, письма (подтверждение, сброс пароля) сохраняются в `var/outbox/*.eml`, ссылку берите оттуда.
 
