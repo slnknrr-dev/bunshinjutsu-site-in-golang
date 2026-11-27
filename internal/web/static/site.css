@@ -69,9 +69,9 @@
 .review-form .f-row { flex-wrap: wrap; }
 
 /* header between the mobile layout (900px) and full width: with eight menu items the
-   mockup header needs ~1400px (strict) / ~1600px (retro: uppercase serif) */
+   mockup header needs ~1400px (strict) / ~1600px (retro: uppercase serif); the bell adds ~40px */
 .umenu summary .hide-sm { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (min-width: 901px) and (max-width: 1400px) {
+@media (min-width: 901px) and (max-width: 1460px) {
   .hdr-top { gap: 10px; }
   .logo-text { display: none; }
   .mainnav a, :root[data-skin="retro"] .mainnav a { padding: 0 8px; font-size: 15px; }
@@ -84,7 +84,7 @@
   .burger { display: block; }
   .search { max-width: none; }
 }
-@media (min-width: 1401px) and (max-width: 1640px) {
+@media (min-width: 1461px) and (max-width: 1700px) {
   :root[data-skin="retro"] .hdr-top { gap: 10px; }
   :root[data-skin="retro"] .logo-text { display: none; }
   :root[data-skin="retro"] .mainnav a { padding: 0 8px; font-size: 15px; }
