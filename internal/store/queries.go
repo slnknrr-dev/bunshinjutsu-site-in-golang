@@ -172,13 +172,13 @@ func (s *Store) Titles() []Title {
 	return out
 }
 
-// RefsGen grows with every change of titles, people, studios, characters, dubs,
-// credits and votes — what the site's reference cache is built from (BACKLOG §8).
-// Sessions, comments, watches and the like leave it alone.
-func (s *Store) RefsGen() int64 {
+// RefsGen counts changes of titles, people, studios, characters, dubs and credits (refs)
+// and of votes (votes) — what the site's reference cache is built from (BACKLOG §8).
+// Sessions, comments, watches and the like move neither.
+func (s *Store) RefsGen() (refs, votes int64) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	return s.refsGen
+	return s.refsGen, s.votesGen
 }
 
 func (s *Store) TitleCount() int {

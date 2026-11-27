@@ -43,7 +43,7 @@ func originalRole(k store.Kind) string {
 }
 
 // refs is a snapshot of the reference data. It is shared between requests
-// and must never be modified after refsFor returns it.
+// and must never be modified after refsBase returns it.
 type refs struct {
 	people  map[string]store.Person
 	studios map[string]store.Studio
@@ -61,11 +61,13 @@ type refs struct {
 	studioList []store.Studio    // by name
 }
 
-// refsCache keeps the base built for the store's last RefsGen.
+// refsCache keeps the reference base (BACKLOG §8). Titles or references changed:
+// everything is rebuilt; only votes (ratings): the titles alone, the rest is reused.
 type refsCache struct {
-	mu   sync.Mutex
-	seq  int64
-	base *refs
+	mu       sync.Mutex
+	gen      [2]int64 // Store.RefsGen of base
+	base     *refs
+	building bool
 }
 
 // refs returns the reference data as v sees it: the cached base when v sees no
@@ -93,14 +95,51 @@ func (s *Server) refs(v *Viewer) *refs {
 }
 
 func (s *Server) refsBase() *refs {
-	seq := s.st.RefsGen() // read first: data read later can only be newer
+	refsGen, votesGen := s.st.RefsGen() // read first: data read later can only be newer
+	gen := [2]int64{refsGen, votesGen}
 	s.rc.mu.Lock()
-	defer s.rc.mu.Unlock()
-	if s.rc.base != nil && s.rc.seq == seq {
-		return s.rc.base
+	old, oldGen := s.rc.base, s.rc.gen
+	if old != nil && (oldGen == gen || s.rc.building) {
+		// fresh, or another request is rebuilding: a base a moment old beats a queue
+		s.rc.mu.Unlock()
+		return old
 	}
-	s.rc.base, s.rc.seq = s.buildRefs(), seq
-	return s.rc.base
+	s.rc.building = true
+	s.rc.mu.Unlock()
+	defer func() {
+		s.rc.mu.Lock()
+		s.rc.building = false
+		s.rc.mu.Unlock()
+	}()
+	var x *refs
+	if old != nil && oldGen[0] == refsGen {
+		x = s.retitle(old)
+	} else {
+		x = s.buildRefs()
+	}
+	s.rc.mu.Lock()
+	s.rc.base, s.rc.gen = x, gen
+	s.rc.mu.Unlock()
+	return x
+}
+
+// retitle is old with fresh titles: names did not change, ratings did.
+func (s *Server) retitle(old *refs) *refs {
+	x := *old
+	s.fillTitles(&x)
+	return &x
+}
+
+func (s *Server) fillTitles(x *refs) {
+	x.titles, x.drafts, x.list = map[int64]*store.Title{}, nil, nil
+	for _, t := range s.st.Titles() {
+		if t.Draft {
+			x.drafts = append(x.drafts, &t)
+		} else {
+			x.titles[t.ID] = &t
+			x.list = append(x.list, &t)
+		}
+	}
 }
 
 func (s *Server) buildRefs() *refs {
@@ -137,14 +176,7 @@ func (s *Server) buildRefs() *refs {
 			add(c.Name)
 		}
 	}
-	for _, t := range s.st.Titles() {
-		if t.Draft {
-			x.drafts = append(x.drafts, &t)
-		} else {
-			x.titles[t.ID] = &t
-			x.list = append(x.list, &t)
-		}
-	}
+	s.fillTitles(x)
 	for _, p := range s.st.People() {
 		x.people[p.Slug] = p
 	}
