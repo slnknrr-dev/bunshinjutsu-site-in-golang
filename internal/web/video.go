@@ -440,13 +440,13 @@ func (s *Server) process(ctx context.Context, u store.Upload) {
 
 // finish records the result; the source goes once nothing is left to make from it.
 func (s *Server) finish(u store.Upload, status, errText string, pending []int) {
+	if status == store.UpDone { // before the status: "done" means nothing is left on disk
+		os.RemoveAll(filepath.Join(s.cfg.UploadDir(), strconv.FormatInt(u.ID, 10)))
+	}
 	s.st.UpdateUpload(u.ID, func(x *store.Upload) error {
 		x.Status, x.Error, x.Pending = status, errText, pending
 		return nil
 	})
-	if status == store.UpDone {
-		os.RemoveAll(filepath.Join(s.cfg.UploadDir(), strconv.FormatInt(u.ID, 10)))
-	}
 	if status == store.UpLazy {
 		return
 	}
