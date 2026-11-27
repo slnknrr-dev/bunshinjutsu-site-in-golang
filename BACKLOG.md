@@ -7,7 +7,7 @@ Research and design live in `*_RND.md`. Overview and how to run: [README.md](REA
 Русская версия: [BACKLOG_RU.md](BACKLOG_RU.md).
 
 State as of 27 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9), editing reference data (§13), the administrator only from the command line (§3), scores, reviews, collections and the forum (§14), follows, the feed and notifications (§15), posts, quotes and the studio landing (§16), the command-line modes proxy / cache / merge / watch (§17), video uploads, the transcoder and the player (§18), achievements, name icons and timed achievements (§19);
-`go test ./...` — 82 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
+`go test ./...` — 83 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
 
 ---
 
@@ -37,7 +37,7 @@ flowchart LR
 | 7 | P1 | AUTH | the first administrator without "whoever registers first": `user add` / `user role` commands, last-admin protection, one process per base. **Done** (§3, §1, AUTH_RND) | [AUTH_RND.md](AUTH_RND.md) |
 | 8 | P3 | ACHIEVEMENTS | achievements, icons next to the name, timing achievements. **Done** (§19, ACHIEVEMENTS_RND). "Keeper" and "Curator" not checked live | [ACHIEVEMENTS_RND.md](ACHIEVEMENTS_RND.md) |
 | 9 | P3 | FEED | following members, people, studios, collections and settings; the feed; notifications on the site and by e-mail. **Done** (§15, FEED_RND) | [FEED_RND.md](FEED_RND.md) |
-| 10 | P3 | PERSONA | posts and quotes on people and studio pages, the studio landing by eras. **Done** (§16, PERSONA_RND). Waiting for epic VIDEO: "📸 Capture the moment" from the player, real frames; outside the epic — members' own pages and widgets | [PERSONA_RND.md](PERSONA_RND.md) |
+| 10 | P3 | PERSONA | posts and quotes on people and studio pages, the studio landing by eras. **Done** (§16, PERSONA_RND). "📸 Capture the moment" and real frames — after VIDEO, the browser takes the frame (PERSONA_RND §9); outside the epic — members' own pages and widgets | [PERSONA_RND.md](PERSONA_RND.md) |
 
 ## Not verified
 
@@ -72,7 +72,7 @@ flowchart TB
 `snapshot.json` and a truncated journal. On start: the snapshot, then the journal tail; a torn last line is dropped, a torn line elsewhere is an error.
 Event `x` writes a whole entity, `x-` deletes by key. A setting edit and its revision are one `edit` event.
 One process holds the base folder: an OS lock on `var/db/lock` (`flock` / `LockFileEx`), a second `Open` gets `ErrLocked`; commands refuse while `serve` runs.
-Entities: User, Title, Season, Session, Token, Comment, Revision, Lead (§7), Person, Studio, Character, Dub, Credits (§8), RefRev (§13), Vote, Review, Collection, ForumSection, Topic, Post (§14), Follow, Notification (§15), PagePost, Quote (§16), Upload (§18), Award, TimedAch, Watch (§19).
+Entities: User, Title, Season, Session, Token, Comment, Revision, Lead (§7), Person, Studio, Character, Dub, Credits (§8), RefRev (§13), Vote, Review, Collection, ForumSection, Topic, Post (§14), Follow, Notification (§15), PagePost, Quote (§16), Frame (§16), Upload (§18), Award, TimedAch, Watch (§19).
 
 ## §2. Roles and rights
 
@@ -181,6 +181,7 @@ Range is supported, escaping the root (including via `\`) is refused. Without fi
 - Written by members with `contribute` ≥ 1; with `contribute` < 2 and not staff — premoderation ("Premoderation": "Posts", "Quotes"), the decision is a notification to the author (§15). Staff hide. "♥" is a set of members, one's own cannot be marked.
 - Posts and quotes go to the feed of the person's or studio's followers (§15).
 - The studio landing is built on request: works by year are split into eras of ⌈n/3⌉ ("Early years / Coming of age / Maturity"), plus the two works with the best site rating (§14) — three screens each: the work, "How it was made" (the makers), "What it left" (reviews). The version is `?v=`, an unknown one falls back to the first era. Scrolling is CSS `scroll-snap`, no scripts.
+- Frames: the player's "📸 Capture the moment" draws the `<video>` frame on a canvas and sends a JPEG to `POST /frames` (the `contribute` right, access to the video); the site decodes it with the standard library, re-encodes it and keeps a `Frame` + `var/frames/<id>.jpg`. Post and quote forms offer the member's last 6 frames; `Moment.Frame` gives the moment and the picture. `/frames/<id>.jpg` — for the author and staff, for others once the frame is in a published post or quote.
 
 ## §17. Command-line modes
 
