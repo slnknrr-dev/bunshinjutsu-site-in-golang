@@ -110,3 +110,11 @@
   :root[data-skin="retro"] .burger { display: block; }
   :root[data-skin="retro"] .search { max-width: none; }
 }
+
+/* player: a real <video> in the mockup's frame (VIDEO_RND §5) */
+.hp-video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.hp-video::cue { opacity: 0; }
+.hp-menu[hidden] { display: none; }
+.hp-sub b, .hp-sub i, .hp-sub u { font: inherit; }
+.hp-sub i { font-style: italic; } .hp-sub b { font-weight: 700; }
+.upload-form .check { flex-direction: row; align-items: center; gap: 8px; }

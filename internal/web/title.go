@@ -1,6 +1,7 @@
 package web
 
 import (
+	"encoding/json"
 	"net/http"
 	"slices"
 	"strconv"
@@ -147,7 +148,7 @@ func (s *Server) settingPageWith(w http.ResponseWriter, r *http.Request, t *stor
 		}
 	}
 	if len(t.Seasons) == 0 {
-		d.Video = s.player(v, t, 0, 0, t.Title)
+		d.Video = s.player(r, v, t, 0, 0, t.Title)
 	}
 	d.Comments = s.comments(r, store.ThreadKey(t.ID, 0, 0))
 	p := Page{Title: t.Title + " (" + strconv.Itoa(t.Year) + ")", Active: string(t.Kind), Crumbs: titleCrumbs(t)[:1], Data: d}
@@ -224,7 +225,7 @@ func (s *Server) episodePage(w http.ResponseWriter, r *http.Request, t *store.Ti
 		d.Strip = append(d.Strip, epLink{N: e, Aired: e <= se.Aired})
 	}
 	v := viewerOf(r)
-	d.Video = s.player(v, t, sn, en, strconv.Itoa(sn)+" сезон · "+strconv.Itoa(en)+" серия")
+	d.Video = s.player(r, v, t, sn, en, strconv.Itoa(sn)+" сезон · "+strconv.Itoa(en)+" серия")
 	d.Comments = s.comments(r, store.ThreadKey(t.ID, sn, en))
 	p := Page{
 		Title:  t.Title + " " + strconv.Itoa(sn) + " сезон " + strconv.Itoa(en) + " серия",
@@ -244,10 +245,22 @@ type playerData struct {
 	Locked bool
 	Video  videoSrc
 	Has    bool
+	S, E   int
+	Start  int // ?t= seconds (PERSONA moments)
 }
 
-func (s *Server) player(v *Viewer, t *store.Title, sn, en int, label string) *playerData {
-	p := &playerData{V: v, T: t, Label: label, Locked: !v.CanView(t)}
+// Config is the player's data-hp JSON (static/player.js).
+func (p *playerData) Config() string {
+	b, _ := json.Marshal(map[string]any{"hls": p.Video.HLS, "mp4": p.Video.MP4, "webm": p.Video.WebM, "start": p.Start,
+		"slug": p.T.Slug, "s": p.S, "e": p.E, "title": p.T.Title, "label": p.Label})
+	return string(b)
+}
+
+func (s *Server) player(r *http.Request, v *Viewer, t *store.Title, sn, en int, label string) *playerData {
+	p := &playerData{V: v, T: t, Label: label, Locked: !v.CanView(t), S: sn, E: en}
+	if n, err := strconv.Atoi(r.URL.Query().Get("t")); err == nil && n > 0 {
+		p.Start = n
+	}
 	if !p.Locked {
 		p.Video, p.Has = s.findVideo(t.Slug, sn, en)
 		p.Video.Poster = "/poster/" + t.Slug + ".svg?wide=1"

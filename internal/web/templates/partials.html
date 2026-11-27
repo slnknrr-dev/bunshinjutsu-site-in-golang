@@ -25,13 +25,41 @@
   <p>Ваш уровень: {{$p.V.Level}}. {{if $p.V.User}}Подтвердите почту или получите статус доверенного участника.{{else}}Войдите в аккаунт.{{end}}</p>
   {{if not $p.V.User}}<a class="btn" href="/login">Войти</a>{{end}}</div></div>
 {{else if $p.Has}}
-<div class="vplayer" style="--h:{{$p.T.Hue}}">
-  <video controls preload="metadata" playsinline poster="{{$p.Video.Poster}}" data-hls="{{$p.Video.HLS}}">
-    {{if $p.Video.HLS}}<source src="{{$p.Video.HLS}}" type="application/vnd.apple.mpegurl">{{end}}
-    {{if $p.Video.MP4}}<source src="{{$p.Video.MP4}}" type="video/mp4">{{end}}
-    {{if $p.Video.WebM}}<source src="{{$p.Video.WebM}}" type="video/webm">{{end}}
-  </video>
-  <div class="vplayer-cap">{{$p.Label}}</div>
+<div class="hp" data-hp="{{$p.Config}}" style="--h:{{$p.T.Hue}}">
+  <div class="hp-screen">
+    <video class="hp-video" controls playsinline preload="metadata" poster="{{$p.Video.Poster}}">
+      {{if $p.Video.MP4}}<source src="{{$p.Video.MP4}}" type="video/mp4">{{end}}
+      {{if $p.Video.WebM}}<source src="{{$p.Video.WebM}}" type="video/webm">{{end}}
+    </video>
+    <div class="hp-cap">{{$p.Label}}</div>
+    <div class="hp-sub" hidden></div>
+    <button class="hp-big" data-hp-play aria-label="Смотреть">▶</button>
+    <div class="hp-toast" hidden></div>
+  </div>
+  <div class="hp-bar">
+    <div class="hp-line"><div class="hp-buf"></div><div class="hp-prog"></div><input type="range" min="0" max="0" step="0.1" value="0" aria-label="Перемотка"></div>
+    <div class="hp-ctl">
+      <button data-hp-play class="hp-pp" aria-label="Пуск/пауза">▶</button>
+      <button data-hp-skip="-10">↺10</button><button data-hp-skip="10">10↻</button>
+      <span class="hp-time"><b data-hp-cur>0:00</b> / <span data-hp-dur>0:00</span></span>
+      <span class="hp-sp"></span>
+      <div class="hp-menu" data-hp-m="audio" hidden><button data-hp-open="audio">🔊 <span data-hp-audio-label>Оригинал</span></button>
+        <div class="hp-pop" data-hp-pop="audio"><div class="hp-pop-h">Озвучка</div><div data-hp-list="audio"></div></div></div>
+      <div class="hp-menu" data-hp-m="subs" hidden><button data-hp-open="subs">CC <span data-hp-subs-label>выкл</span></button>
+        <div class="hp-pop" data-hp-pop="subs"><div class="hp-pop-h">Субтитры (WebVTT)</div><div data-hp-list="subs"></div>
+          <div class="hp-pop-h">Размер</div><div class="hp-row"><button data-hp-subsize="s">A</button><button data-hp-subsize="m" class="on">A</button><button data-hp-subsize="l">A</button></div></div></div>
+      <div class="hp-menu"><button data-hp-open="q">⚙ <span data-hp-q-label>{{if $p.Video.HLS}}Авто{{else}}1×{{end}}</span></button>
+        <div class="hp-pop" data-hp-pop="q">
+          <div data-hp-qbox hidden><div class="hp-pop-h">Качество (EXT-X-STREAM-INF)</div><div data-hp-list="q"></div></div>
+          <div class="hp-pop-h">Скорость</div><div class="hp-row"><button data-hp-rate="1" class="on">1×</button><button data-hp-rate="1.25">1.25×</button><button data-hp-rate="1.5">1.5×</button><button data-hp-rate="2">2×</button></div>
+          <div class="hp-pop-h">Файлы</div>
+          {{if $p.Video.HLS}}<a class="hp-opt" href="{{$p.Video.HLS}}" target="_blank">master.m3u8 ↗</a>{{end}}
+          {{if $p.Video.MP4}}<a class="hp-opt" href="{{$p.Video.MP4}}" download>video.mp4 ↓</a>{{end}}
+          {{if $p.Video.WebM}}<a class="hp-opt" href="{{$p.Video.WebM}}" download>video.webm ↓</a>{{end}}
+        </div></div>
+      <button data-hp-fs aria-label="Во весь экран">⛶</button>
+    </div>
+  </div>
 </div>
 {{else}}
 <div class="player empty" style="--h:{{$p.T.Hue}}">
