@@ -57,11 +57,12 @@ func rate(h int) string {
 	return strconv.Itoa(max(100, h*2)) + "k"
 }
 
-// hlsArgs are the muxer settings shared by every track.
+// hlsArgs are the muxer settings shared by every track. Paths go with forward slashes:
+// ffmpeg on Windows puts init.mp4 next to the playlist only if it can find the directory in the path.
 func hlsArgs(dir string) []string {
 	return []string{"-f", "hls", "-hls_time", strconv.Itoa(SegmentSeconds), "-hls_playlist_type", "vod",
 		"-hls_segment_type", "fmp4", "-hls_fmp4_init_filename", "init.mp4",
-		"-hls_segment_filename", filepath.Join(dir, "seg_%03d.m4s"), filepath.Join(dir, "index.m3u8")}
+		"-hls_segment_filename", filepath.ToSlash(filepath.Join(dir, "seg_%03d.m4s")), filepath.ToSlash(filepath.Join(dir, "index.m3u8"))}
 }
 
 // into builds a track in a temporary directory next to its place and swaps it in.
@@ -252,7 +253,7 @@ func Subs(src, part, lang string, m Meta) error {
 	if err != nil {
 		return err
 	}
-	return into(filepath.Join(part, "subs", lang), func(dir string) error {
+	err = into(filepath.Join(part, "subs", lang), func(dir string) error {
 		if err := os.WriteFile(filepath.Join(dir, "subs.vtt"), vtt, 0o644); err != nil {
 			return err
 		}
@@ -263,6 +264,10 @@ func Subs(src, part, lang string, m Meta) error {
 		}
 		return writeMeta(dir, m)
 	})
+	if err != nil {
+		return err
+	}
+	return WriteMaster(part)
 }
 
 var cueTime = regexp.MustCompile(`^(\d{1,2}:)?(\d{1,2}):(\d{2})[.,](\d{3})\s*-->\s*(\d{1,2}:)?(\d{1,2}):(\d{2})[.,](\d{3})(.*)$`)
