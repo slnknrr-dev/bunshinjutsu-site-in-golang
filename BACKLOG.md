@@ -6,8 +6,8 @@ Research and design live in `*_RND.md`. Overview and how to run: [README.md](REA
 
 Русская версия: [BACKLOG_RU.md](BACKLOG_RU.md).
 
-State as of 27 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9), editing reference data (§13), the administrator only from the command line (§3);
-`go test ./...` — 38 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
+State as of 27 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9), editing reference data (§13), the administrator only from the command line (§3), scores, reviews, collections and the forum (§14);
+`go test ./...` — 47 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
 
 ---
 
@@ -32,9 +32,12 @@ flowchart LR
 | 2 | P2 | PEOPLE | people, characters, studios, dubs, setting makers; pages `/p` `/c` `/studio`; `key:"value"` search. **Done** (§8, §9, PEOPLE_RND) | [PEOPLE_RND.md](PEOPLE_RND.md) |
 | 3 | P2 | REFEDIT | editing, creation, history, undo and premoderation of people, studios, characters, dubs and setting makers — as for settings (§5). **Done** (§13, REFEDIT_RND). Deliberately absent: deleting records (breaks references) and changing a slug | [REFEDIT_RND.md](REFEDIT_RND.md) |
 | 4 | P2 | VIDEO | upload (`upload` right, premoderation) → ffmpeg → HLS fMP4 with a quality ladder (`-min/-max/-lazy`), separate `.m4a` for dubs, WebVTT; MSE player with dub, subtitle and quality menus, as in `mockup/public/player.js`. **Not started**: ffmpeg is not installed on the machine | — |
-| 5 | P3 | COMMUNITY | site voting and rating, reviews, collections, forum, achievements; posts and quotes on people pages; studio landing by eras (all present in the mockup) | — |
+| 5 | P3 | COMMUNITY | scores and the site rating, reviews and critiques, collections, forum. **Done** (§14, COMMUNITY_RND). The rest of the mockup — epics 8–10 | [COMMUNITY_RND.md](COMMUNITY_RND.md) |
 | 6 | P3 | CLI | modes `proxy / cache / merge / watch`, `-webm`, `-j -k`, `-min/-max/-lazy` from `../a-lot-of.txt`; they currently answer "not implemented" | — |
 | 7 | P1 | AUTH | the first administrator without "whoever registers first": `user add` / `user role` commands, last-admin protection, one process per base. **Done** (§3, §1, AUTH_RND) | [AUTH_RND.md](AUTH_RND.md) |
+| 8 | P3 | ACHIEVEMENTS | achievements, icons next to the name, timing achievements; they need player events (epic 4) | — |
+| 9 | P3 | FEED | following collections, people and studios; the feed; notifications on the site and by e-mail | — |
+| 10 | P3 | PERSONA | posts and quotes on people pages, "Capture the moment", the studio landing by eras | — |
 
 ## Not verified
 
@@ -68,7 +71,7 @@ flowchart TB
 `snapshot.json` and a truncated journal. On start: the snapshot, then the journal tail; a torn last line is dropped, a torn line elsewhere is an error.
 Event `x` writes a whole entity, `x-` deletes by key. A setting edit and its revision are one `edit` event.
 One process holds the base folder: an OS lock on `var/db/lock` (`flock` / `LockFileEx`), a second `Open` gets `ErrLocked`; commands refuse while `serve` runs.
-Entities: User, Title, Season, Session, Token, Comment, Revision, Lead (§7), Person, Studio, Character, Dub, Credits (§8), RefRev (§13).
+Entities: User, Title, Season, Session, Token, Comment, Revision, Lead (§7), Person, Studio, Character, Dub, Credits (§8), RefRev (§13), Vote, Review, Collection, ForumSection, Topic, Post (§14).
 
 ## §2. Roles and rights
 
@@ -144,3 +147,15 @@ Range is supported, escaping the root (including via `\`) is refused. Without fi
 - References are checked on write and on approval of premoderation (`ErrBadRef`); the slug does not change; there is no deletion.
 - Addresses: `/p/{slug}/edit|history`, `/p/new`, `/studio/…` the same, `/c/{slug}/edit|history`, `/dub/{id}/edit|history`, `{setting}/credits/edit|history`, `{setting}/characters/new`, `{setting}/dubs/new`; undo — `…/history/{id}/undo`.
 - "Premoderation" in the admin panel: the "Reference edits" section, `POST /admin/refrevs/{id}`.
+
+## §14. Community
+
+`web/community.go`, `web/collections.go`, `web/forum.go`; `store/votes.go`, `reviews.go`, `collections.go`, `forum.go`. Details — COMMUNITY_RND.
+- A vote is one record per "member × setting" pair: a 1–10 score and 👍 / 👎; the same value again takes it back. The right — `review` ≥ 1 and access to the setting's video.
+- Site rating = the seed demo rating as `Votes.Up + Votes.Down` votes plus live scores. The aggregate is built in `apply`; the store returns a setting with the live rating already,
+  and `PutTitle` / `CommitEdit` put the previous demo rating back into the record (`keepRating`): the rating is not edited as a field.
+- A review is one per pair; its score is the author's vote, they are written in one event (`reviewvote`). A critique is 1500+ characters and always premoderated;
+  a review is premoderated while the e-mail is unconfirmed. "Helpful" is a set of members. The queue is in "Premoderation".
+- A collection: `collections` = 1 — personal, 2 — public. Limits: 100 collections, 500 settings. Settings the viewer cannot see are not shown in a collection.
+- Forum: sections from the seed with a minimum access level (`StaffNew` — topics from staff only); `forum` = 1 reading, 2 replies, 3 topics.
+  A topic and its first post are one event (`topicnew`); the last-post time and post lists are built in `apply`. Staff pin, close, hide.
