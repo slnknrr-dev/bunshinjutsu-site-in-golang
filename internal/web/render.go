@@ -102,7 +102,7 @@ var funcs = template.FuncMap{
 		}
 		return strings.ToUpper(string(r[0]))
 	},
-	"date":        func(t time.Time) string { return t.Local().Format("02.01.2006 15:04") },
+	"date": func(t time.Time) string { return t.Local().Format("02.01.2006 15:04") },
 	"mb": func(n int64) string {
 		if n < 1<<20 {
 			return strconv.FormatInt((n+1023)>>10, 10) + " КБ"
