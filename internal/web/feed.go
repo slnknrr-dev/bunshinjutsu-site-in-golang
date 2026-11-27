@@ -158,7 +158,7 @@ func (s *Server) feedItems(v *Viewer, follows []store.Follow) ([]feedItem, []fol
 					Text: "правка: " + cmp.Or(x.Summary, strings.Join(x.Fields, ", ")), Href: titleURL(t) + "history", key: "e" + strconv.FormatInt(x.ID, 10)}
 				if now > was {
 					it.Kind, it.Icon, it.Href = "episode", "▶", titleURL(t)
-					it.Text = "вышло " + strconv.Itoa(now-was) + " " + Plural(now-was, "новая серия", "новые серии", "новых серий") + " · всего " + strconv.Itoa(now)
+					it.Text = Plural(now-was, "вышла", "вышли", "вышло") + " " + strconv.Itoa(now-was) + " " + Plural(now-was, "новая серия", "новые серии", "новых серий") + " · всего " + strconv.Itoa(now)
 				}
 				items = append(items, it)
 			}

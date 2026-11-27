@@ -113,7 +113,7 @@ func TestFeed(t *testing.T) {
 	}
 
 	_, body := fan.get("/feed")
-	for _, want := range []string{"Отзыв звезды", "Публичная звезды", "Открытая тема звезды", "новая серия", "страница обновлена: биография"} {
+	for _, want := range []string{"Отзыв звезды", "Публичная звезды", "Открытая тема звезды", "вышла 1 новая серия", "страница обновлена: биография"} {
 		if !strings.Contains(body, want) {
 			t.Fatalf("feed lacks %q", want)
 		}
