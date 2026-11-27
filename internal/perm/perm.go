@@ -29,6 +29,16 @@ var Roles = []RoleInfo{
 	{Admin, "Администратор", true, "Сотрудник, полный доступ"},
 }
 
+// Rank is the position of a role in Roles (guest = 0); unknown roles rank -1.
+func Rank(r Role) int {
+	for i, x := range Roles {
+		if x.ID == r {
+			return i
+		}
+	}
+	return -1
+}
+
 func Info(r Role) RoleInfo {
 	for _, x := range Roles {
 		if x.ID == r {

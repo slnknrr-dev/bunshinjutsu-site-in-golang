@@ -1,6 +1,7 @@
 package store
 
 import (
+	"errors"
 	"slices"
 	"strconv"
 	"time"
@@ -26,11 +27,24 @@ func (s *Store) CreateUser(u User) (User, error) {
 	return u, s.commit(opUser, &u)
 }
 
-func (s *Store) PutUser(u User) error {
+var ErrLastAdmin = errors.New("store: the last active administrator")
+
+func (s *Store) PutUser(u User) error { return s.putUser(u, false) }
+
+// PutUserKeepAdmin is PutUser that refuses (ErrLastAdmin) to leave a site that
+// has an active administrator without one. The admin panel uses it; the
+// command line does not (AUTH_RND §2).
+func (s *Store) PutUserKeepAdmin(u User) error { return s.putUser(u, true) }
+
+func (s *Store) putUser(u User, keepAdmin bool) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if _, ok := s.st.Users[u.ID]; !ok {
+	old, ok := s.st.Users[u.ID]
+	if !ok {
 		return ErrNotFound
+	}
+	if keepAdmin && activeAdmin(old) && !activeAdmin(&u) && s.activeAdmins() == 1 {
+		return ErrLastAdmin
 	}
 	if id, ok := s.byLogin[fold(u.Login)]; ok && id != u.ID {
 		return ErrConflict
@@ -73,6 +87,26 @@ func (s *Store) Users() []User {
 	}
 	slices.SortFunc(out, func(a, b User) int { return int(a.ID - b.ID) })
 	return out
+}
+
+// activeAdmin: the admin role and not banned.
+func activeAdmin(u *User) bool { return u.Role == "admin" && !u.Banned }
+
+// ActiveAdmins counts administrators who are not banned.
+func (s *Store) ActiveAdmins() int {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.activeAdmins()
+}
+
+func (s *Store) activeAdmins() int {
+	n := 0
+	for _, u := range s.st.Users {
+		if activeAdmin(u) {
+			n++
+		}
+	}
+	return n
 }
 
 func (s *Store) UserCount() int {

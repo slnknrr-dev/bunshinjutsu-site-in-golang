@@ -27,6 +27,7 @@
 {{end}}
 
 {{if eq $d.Section "users"}}
+  {{with $d.Error}}<div class="note warn">{{.}}</div>{{end}}
   <div class="tbl-scroll"><table class="tbl">
     <tr><th>Пользователь</th><th>Почта</th><th>Роль</th><th>Статус</th><th>С нами</th><th></th></tr>
     {{range $u := $d.Users}}<tr>

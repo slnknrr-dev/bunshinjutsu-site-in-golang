@@ -18,6 +18,7 @@ type adminData struct {
 	RefRevs  []refRevView
 	Active   []modLead
 	Error    string
+	Status   int // 0 = 200
 	Counts   map[string]int
 	Roles    []perm.RoleInfo
 	Perms    []perm.PermInfo
@@ -52,7 +53,11 @@ func (s *Server) adminPage(w http.ResponseWriter, r *http.Request, v *Viewer, se
 		d.Counts = map[string]int{}
 	}
 	d.Counts["pending"] = len(s.st.Pending()) + len(s.st.PendingRevisions()) + len(s.st.PendingLeads()) + len(s.st.PendingRefRevs())
-	s.render(w, r, 200, "admin", Page{Title: title, Active: "admin", Crumbs: []Crumb{{"Админ-панель", "/admin/"}, {Label: title}}, Wide: true, Data: d})
+	status := 200
+	if d.Status != 0 {
+		status = d.Status
+	}
+	s.render(w, r, status, "admin", Page{Title: title, Active: "admin", Crumbs: []Crumb{{"Админ-панель", "/admin/"}, {Label: title}}, Wide: true, Data: d})
 }
 
 func (s *Server) adminOverview(w http.ResponseWriter, r *http.Request) {
@@ -96,6 +101,7 @@ func (s *Server) adminUserUpdate(w http.ResponseWriter, r *http.Request) {
 		s.forbidden(w, r, "Свою роль и статус меняет другой администратор.")
 		return
 	}
+	was := u.Role
 	if role := perm.Role(r.PostFormValue("role")); role != "" && string(role) != u.Role {
 		if !v.Can(perm.ManageRoles) || !role.Valid() || role == perm.Guest {
 			s.forbidden(w, r, "Назначать роли может только администратор.")
@@ -113,11 +119,17 @@ func (s *Server) adminUserUpdate(w http.ResponseWriter, r *http.Request) {
 	case "0":
 		u.Banned = false
 	}
-	if err := s.st.PutUser(u); err != nil {
+	err := s.st.PutUserKeepAdmin(u)
+	if errors.Is(err, store.ErrLastAdmin) {
+		s.adminPage(w, r, v, "users", "Пользователи", &adminData{Users: s.st.Users(), Status: http.StatusConflict,
+			Error: "Это последний администратор: сначала назначьте другого."})
+		return
+	}
+	if err != nil {
 		http.Error(w, "internal error", 500)
 		return
 	}
-	if u.Banned {
+	if u.Banned || perm.Rank(perm.Role(u.Role)) < perm.Rank(perm.Role(was)) {
 		s.st.DeleteSessionsOf(u.ID, "")
 	}
 	redirect(w, r, "/admin/users?m=saved")
