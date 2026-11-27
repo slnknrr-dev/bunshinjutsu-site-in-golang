@@ -7,8 +7,9 @@
 //	bunshinjutsu proxy ORIGIN… [-addr :8081] [-s SECRET]
 //	bunshinjutsu cache ORIGIN… -w DIR [-addr :8081] [-s SECRET]
 //	bunshinjutsu merge FROM TO [-n] [-force]
+//	bunshinjutsu watch ORIGIN [-every 60s] [-once]
 //
-// The watch mode is reserved (CLI_RND).
+// The modes besides serve are described in CLI_RND.
 package main
 
 import (
@@ -44,7 +45,7 @@ const usage = `bunshinjutsu — библиотека фильмов
   proxy     ретранслятор одного или нескольких сайтов
   cache     proxy, который лениво сохраняет общедоступные файлы в папку -w
   merge     перенести файлы media/ между зеркалом и сайтом (FROM → TO)
-  watch     зарезервировано, ещё не реализовано
+  watch     следить за новым на сайте и печатать его строками
 
 bunshinjutsu <команда> -h — флаги команды
 `
@@ -70,7 +71,7 @@ func main() {
 	case "merge":
 		err = mergeCmd(args)
 	case "watch":
-		err = fmt.Errorf("%s: ещё не реализовано", cmd)
+		err = watchCmd(args)
 	case "-h", "--help", "help":
 		fmt.Print(usage)
 	default:

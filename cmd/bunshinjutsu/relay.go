@@ -1,4 +1,4 @@
-// relay.go: the proxy, cache and merge modes of the command line (CLI_RND §3–§5).
+// relay.go: the proxy, cache, merge and watch modes of the command line (CLI_RND §3–§6).
 package main
 
 import (
@@ -14,6 +14,7 @@ import (
 
 	"bunshinjutsu/internal/merge"
 	"bunshinjutsu/internal/relay"
+	"bunshinjutsu/internal/watch"
 )
 
 // parseMixed lets flags and positional arguments come in any order.
@@ -130,4 +131,30 @@ func mergeCmd(args []string) error {
 		fmt.Println("конфликты не тронуты: -force заменит их файлами из FROM")
 	}
 	return nil
+}
+
+func watchCmd(args []string) error {
+	fs := flag.NewFlagSet("watch", flag.ContinueOnError)
+	every := fs.Duration("every", time.Minute, "poll interval")
+	once := fs.Bool("once", false, "poll once and exit")
+	fs.Usage = func() {
+		fmt.Fprintln(fs.Output(), "использование: bunshinjutsu watch ORIGIN [-every 60s] [-once]")
+		fs.PrintDefaults()
+	}
+	pos, err := parseMixed(fs, args)
+	if err != nil {
+		return err
+	}
+	if len(pos) != 1 || *every < time.Second {
+		fs.Usage()
+		return fmt.Errorf("нужен один ORIGIN и -every от 1s")
+	}
+	w := &watch.Watcher{Origin: pos[0], Out: os.Stdout, Err: os.Stderr}
+	if *once {
+		_, err := w.Poll(context.Background())
+		return err
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	return w.Run(ctx, *every)
 }
