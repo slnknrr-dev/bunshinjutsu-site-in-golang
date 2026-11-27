@@ -128,3 +128,28 @@ ffmpeg — 7.1.1 из состава Krita (`libopenh264`, `aac`, без VP8/VP9
 Принятые ограничения: один воркер на процесс; задание, прерванное перезапуском, начинается заново; озвучка ложится только на готовое видео; `-webm` с этим ffmpeg недоступен.
 
 Не проверено: Firefox и Safari (нативный HLS — ветка кода без проверки); скриншотами (панель приложения скрыта); видео дольше 30 с и с настоящей сценой; ачивки по таймингу — эпик 8.
+
+## 9. Поиск ffmpeg и `-ffmpeg bypass` (дополнение, 27.11.2026)
+
+Раньше без ffmpeg `serve` молча запускался с выключенными загрузками — об этом узнавали только в админке. Теперь видео по умолчанию обязательно: не нашли ffmpeg — `serve` не стартует и объясняет, что сделать.
+
+```mermaid
+flowchart TB
+    F{"-ffmpeg / ffmpeg ="} -->|"bypass"| B["загрузки выключены,<br/>одна строка в журнале"]
+    F -->|"путь"| D["этот файл"]
+    F -->|"не задан"| S["PATH → места менеджеров пакетов<br/>(winget, Chocolatey, Scoop / apt, brew, snap…)"]
+    D & S -->|"есть ffmpeg и ffprobe,<br/>H.264 и AAC"| OK["загрузки включены"]
+    D & S -->|"нет или не годится"| E["ошибка: где искали,<br/>команда установки для найденного менеджера,<br/>-ffmpeg PATH, -ffmpeg bypass"]
+```
+
+| решение | почему |
+|---|---|
+| без ffmpeg `serve` завершается с ошибкой; `-ffmpeg bypass` (или `ffmpeg = bypass` в `.kujojotaro`) — осознанно без видео | понятная ошибка при старте лучше, чем загрузки, которые тихо не работают; сайту без загрузок (демо, узел за `proxy`) — одно слово |
+| ffmpeg нужен только `serve`; `user`, `compact`, `proxy`, `cache`, `merge`, `watch` его не ищут | им видео не нужно |
+| порядок поиска: `-ffmpeg`, `.kujojotaro`, `PATH`, затем известные места | первое найденное и годное |
+| Windows: `%LOCALAPPDATA%\Microsoft\WinGet\Links`, пакеты winget `…\WinGet\Packages\*FFmpeg*\…\bin`, Chocolatey `%ChocolateyInstall%\bin`, Scoop `%SCOOP%\shims` (или `~\scoop\shims`), `C:\ffmpeg\bin`, `%ProgramFiles%\ffmpeg\bin` | после `winget install` ffmpeg не попадает в `PATH` уже открытой консоли — без этих мест ошибка осталась бы после установки |
+| Linux и macOS: `/usr/bin`, `/usr/local/bin`, `/snap/bin`, `/opt/homebrew/bin`, `/home/linuxbrew/.linuxbrew/bin`, `~/.linuxbrew/bin`, `/opt/local/bin` | пакеты, snap, Homebrew, MacPorts |
+| ffprobe — рядом с найденным ffmpeg, иначе из `PATH`; сборка без H.264 или AAC — тоже ошибка | найден ≠ пригоден |
+| команда установки — по первому найденному менеджеру: `winget install Gyan.FFmpeg`, `choco install ffmpeg`, `scoop install ffmpeg`; `sudo apt install ffmpeg`, `sudo dnf install ffmpeg-free`, `sudo pacman -S ffmpeg`, `sudo zypper install ffmpeg`, `sudo apk add ffmpeg`, `brew install ffmpeg`, `sudo port install ffmpeg`; нет менеджера — ссылка на ffmpeg.org | пользователь копирует одну строку |
+| ffmpeg в составе других программ (`%ProgramFiles%\*\bin\ffmpeg.exe`, например Krita) сам не берётся, но упоминается в ошибке с готовым `-ffmpeg "…"` | сборка чужой программы непредсказуема — решает человек |
+| поиск — функция с подменяемыми ОС, переменными, `LookPath` и файловой системой | все ветки проверяются тестами на одной машине |
