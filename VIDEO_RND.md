@@ -121,13 +121,16 @@ ffmpeg is 7.1.1 shipped with Krita (`libopenh264`, `aac`, no VP8/VP9 and no `lav
 | `-lazy -j -k` live | the same source into episode 2 | first pass 15.3 s: 144p, sound and `video.mp4` (9.7 MB, served as `video/mp4`), status "qualities 240–720p — on the first view", the source in place; the first request of `master.m3u8` → filling 23.0 s, `master.m3u8` gained 2, 3, 4, 5 qualities one by one; the source removed |
 | `serve` flags | `-j -webm` with this ffmpeg; `-k` without `-j`; `-ffmpeg nowhere.exe` | "-webm: this ffmpeg build has no VP9 / VP8 or Opus encoder"; "-k and -webm go with -j"; "ffmpeg not found…" — the server does not start |
 | player (the application pane's Chromium) | an episode with `?t=7`, checked through JS | MSE (`blob:`), start at 0:07, buffer 6–30 s; auto went from 144p to 720p after the first segment; playback runs; "Russian" subtitles at 7.5 s — "the second line" in the mockup's box; switching the dub to "GREEN TEA · voice-over" without a pause; manual 240p — from the next segment (`videoHeight` 240 at 14.4 s), seeking to 0 — 240p too |
+| player (LibreWolf 150, the Firefox engine, 28.11.2026) | a temporary base, a 1280×720 30 s source, a dub and subtitles; a windowless browser over WebDriver BiDi, the episode from the start | MSE (`blob:`), `avc1` and `mp4a.40.2` supported, no native HLS; `play()` — playback runs; auto 144p → 720p; "Русские" subtitles at 7.5 s — "the second line"; the "GREEN TEA · dub" dub without a pause; manual 240p — `videoHeight` 240; the end — `ended`; no console errors |
 | width | an episode with the player, upload, "Uploads", "Premoderation" in a frame at 1024 and 375 px | no horizontal scrolling; the player's control bar is 949 and 332 px — it fits |
 
 Found and fixed: on Windows ffmpeg did not put `init.mp4` next to the playlist when the path had backslashes (`6b75bc8`); subtitles did not rebuild `master.m3u8` (same commit); links to an episode in notifications and the upload list led to 404 (`1d684d2`); a manual quality choice did not apply to the first segment after a seek — a race in `setVariant` (fixed before the player commit).
 
 Accepted limitations: one worker per process; a job cut off by a restart starts over; a dub goes only onto finished video; `-webm` is unavailable with this ffmpeg.
 
-Not checked: Firefox and Safari (native HLS — a code branch without a check); with screenshots (the application pane is hidden); video longer than 30 s and with a real scene; timed achievements — epic 8.
+Found 28.11.2026, the same in Firefox and Chromium: after a manual quality choice what is already buffered behind stays in the old quality — seeking to 0 after 240p shows the first segment's 144p. On 27.11 it was not visible: the episode was opened with `?t=7`, and the start was loaded anew.
+
+Not checked: Safari (native HLS — a code branch without a check); with screenshots (the application pane is hidden); video longer than 30 s and with a real scene; timed achievements — epic 8.
 
 ## 9. Finding ffmpeg and `-ffmpeg bypass` (an addition, 27.11.2026)
 
