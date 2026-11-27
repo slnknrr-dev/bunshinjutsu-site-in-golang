@@ -18,6 +18,7 @@ import (
 	"bunshinjutsu/internal/auth"
 	"bunshinjutsu/internal/config"
 	"bunshinjutsu/internal/mail"
+	"bunshinjutsu/internal/media"
 	"bunshinjutsu/internal/seed"
 	"bunshinjutsu/internal/store"
 )
@@ -41,6 +42,7 @@ func newEnv(t *testing.T) *env {
 	auth.Iterations = 1000
 	root := t.TempDir()
 	cfg := config.Default()
+	cfg.FFmpeg = media.Bypass // tests put a fake transcoder in where they need one
 	cfg.Root = root
 	st, err := store.Open(cfg.DBDir(), store.Options{NoSync: true})
 	if err != nil {

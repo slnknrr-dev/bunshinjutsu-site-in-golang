@@ -32,6 +32,7 @@ type site struct {
 func newSite(t *testing.T) *site {
 	t.Helper()
 	cfg := config.Default()
+	cfg.FFmpeg = "bypass"
 	cfg.Root = t.TempDir()
 	st, err := store.Open(cfg.DBDir(), store.Options{NoSync: true})
 	if err != nil {

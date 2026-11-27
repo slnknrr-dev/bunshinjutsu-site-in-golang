@@ -71,7 +71,7 @@ func TestToVTT(t *testing.T) {
 // tools finds ffmpeg for the end-to-end test: BUNSHIN_FFMPEG or PATH.
 func tools(t *testing.T) Tools {
 	t.Helper()
-	tl, err := Detect(os.Getenv("BUNSHIN_FFMPEG"))
+	tl, err := Locate(os.Getenv("BUNSHIN_FFMPEG"))
 	if err != nil {
 		t.Skip("no ffmpeg: set BUNSHIN_FFMPEG to run the transcoder test")
 	}
