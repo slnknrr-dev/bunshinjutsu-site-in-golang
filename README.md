@@ -6,7 +6,8 @@ Go standard library only: no frameworks, no ORM, no external modules.
 Русская версия: [README_RU.md](README_RU.md). Backlog and internals: [BACKLOG.md](BACKLOG.md).
 
 ```bash
-go run ./cmd/bunshinjutsu serve            # http://localhost:8080, data in ./var
+go run ./cmd/bunshinjutsu serve            # http://localhost:8080, data in ./var; needs ffmpeg (below)
+go run ./cmd/bunshinjutsu serve -ffmpeg bypass   # without video uploads
 go test ./...
 ```
 
@@ -69,7 +70,7 @@ A site behind `proxy -s` needs the same secret: `proxy_secret` in `.kujojotaro` 
 
 ## Video
 
-Uploading is the "▲ Upload video" button on a setting's page (the `upload` right). Processing is done by ffmpeg — give its path, ffprobe is looked up next to it:
+Uploading is the "▲ Upload video" button on a setting's page (the `upload` right). Processing is done by ffmpeg; without it `serve` does not start. It is looked for in `PATH` and in the places of package managers (winget, Chocolatey, Scoop, apt and others, snap, Homebrew); ffprobe — next to it. If it is not found, `serve` says where it looked and gives the install command for your system. The path can be set with `-ffmpeg` or `ffmpeg = …` in `.kujojotaro`; `-ffmpeg bypass` — a site without video uploads:
 
 ```bash
 go run ./cmd/bunshinjutsu serve -ffmpeg /usr/bin/ffmpeg                 # HLS 144…1080p
