@@ -41,7 +41,7 @@ flowchart LR
 | # | what | why it matters |
 |---|---|---|
 | 1 | Leads (§7) in a browser | verified only by the end-to-end test `web/leads_test.go` |
-| 2 | Header at ~1000 px width: the "Sign in / Register" menu sticks out, horizontal scroll | visible on laptops; not known whether it was like this before PEOPLE |
+| 2 | ~~Header at ~1000 px width sticks out~~ **Fixed** (`e90b3b3`): the mockup was the same — its header needs ~1120 px (strict) and ~1290 px (retro). Up to 1320 px the logo text hides, up to 1100 px the menu goes under the burger (`static/site.css`) | verified: 360–1440 px in steps of 40 in both styles, a long login, 5 pages — no horizontal scroll |
 | 3 | HLS in desktop Chrome and Firefox | without an MSE player only `video.mp4` plays there |
 | 4 | Search and people pages on large data | reference data is assembled per request (§8); ~4.5 ms on 48 titles, not measured on thousands |
 
