@@ -90,3 +90,7 @@ var/media/<slug>/s1e2/video.mp4                with -j
 ```
 
 The player plays HLS through Media Source Extensions (Chrome, Firefox, Edge), natively in Safari, otherwise `video.mp4`. The queue's state is "Admin → Uploads".
+
+## License
+
+[GNU AGPL-3.0-only](LICENSE), © 2026 Yury Slinkin. Whoever runs a modified version as a service must offer its users the source code.
