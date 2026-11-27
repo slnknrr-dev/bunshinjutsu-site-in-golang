@@ -26,12 +26,16 @@ import (
 const (
 	snapshotFile = "snapshot.json"
 	journalFile  = "journal.log"
+	lockFileName = "lock"
 	// compact the journal into a snapshot once it holds this many events
 	compactAfter = 5000
 )
 
 var ErrNotFound = errors.New("store: not found")
 var ErrConflict = errors.New("store: already exists")
+
+// ErrLocked: another process (a running serve, a command) holds the base (AUTH_RND §2).
+var ErrLocked = errors.New("store: the base is in use by another process")
 
 type state struct {
 	Seq       int64               `json:"seq"`
@@ -104,7 +108,8 @@ type Store struct {
 	mu      sync.RWMutex
 	st      *state
 	journal *os.File
-	pending int // events in journal since last snapshot
+	lock    *os.File // held while open: one process per base
+	pending int      // events in journal since last snapshot
 
 	// indexes, rebuilt incrementally in apply
 	byLogin map[string]int64
@@ -133,23 +138,38 @@ func Open(dir string, o Options) (*Store, error) {
 	if s.now == nil {
 		s.now = time.Now
 	}
-	if err := s.loadSnapshot(); err != nil {
-		return nil, err
-	}
-	if err := s.replay(); err != nil {
-		return nil, err
-	}
-	f, err := os.OpenFile(filepath.Join(dir, journalFile), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+	lf, err := os.OpenFile(filepath.Join(dir, lockFileName), os.O_CREATE|os.O_RDWR, 0o644)
 	if err != nil {
 		return nil, err
 	}
-	s.journal = f
-	if s.pending >= compactAfter {
-		if err := s.Compact(); err != nil {
-			return nil, err
-		}
+	if err := lockFile(lf); err != nil {
+		lf.Close()
+		return nil, err
+	}
+	s.lock = lf
+	if err := s.open(); err != nil {
+		lf.Close() // closing the handle releases the lock
+		return nil, err
 	}
 	return s, nil
+}
+
+func (s *Store) open() error {
+	if err := s.loadSnapshot(); err != nil {
+		return err
+	}
+	if err := s.replay(); err != nil {
+		return err
+	}
+	f, err := os.OpenFile(filepath.Join(s.dir, journalFile), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+	if err != nil {
+		return err
+	}
+	s.journal = f
+	if s.pending >= compactAfter {
+		return s.Compact()
+	}
+	return nil
 }
 
 func (s *Store) Close() error {
@@ -160,6 +180,7 @@ func (s *Store) Close() error {
 	}
 	err := s.journal.Close()
 	s.journal = nil
+	s.lock.Close()
 	return err
 }
 
