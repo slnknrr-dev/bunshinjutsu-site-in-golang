@@ -280,3 +280,24 @@ func TestForumFlow(t *testing.T) {
 		t.Fatal("second page")
 	}
 }
+
+// TestProfileCommunity: a profile lists the member's published reviews and the
+// collections the viewer may see; the menu links to the new sections.
+func TestProfileCommunity(t *testing.T) {
+	e := newEnv(t)
+	ti := e.titleWith("open")
+	c := e.verified("writer")
+	c.post(titleURL(ti)+"review", url.Values{"kind": {"review"}, "score": {"7"}, "text": {"Хороший отзыв"}})
+	c.post("/collections/new", url.Values{"title": {"Открытая подборка"}, "public": {"1"}})
+	c.post("/collections/new", url.Values{"title": {"Тайная подборка"}, "public": {"0"}})
+	_, body := e.client().get("/u/writer")
+	if !strings.Contains(body, "Хороший отзыв") || !strings.Contains(body, "Открытая подборка") || strings.Contains(body, "Тайная подборка") {
+		t.Fatal("profile: review, public collection or privacy")
+	}
+	if _, own := c.get("/u/writer"); !strings.Contains(own, "Тайная подборка") {
+		t.Fatal("the owner must see their personal collection on the profile")
+	}
+	if !strings.Contains(body, `href="/forum/"`) || !strings.Contains(body, `href="/collections/"`) {
+		t.Fatal("no forum or collections links in the menu")
+	}
+}
