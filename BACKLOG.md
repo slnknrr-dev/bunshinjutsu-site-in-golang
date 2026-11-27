@@ -7,7 +7,7 @@ Research and design live in `*_RND.md`. Overview and how to run: [README.md](REA
 Русская версия: [BACKLOG_RU.md](BACKLOG_RU.md).
 
 State as of 27 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9), editing reference data (§13), the administrator only from the command line (§3), scores, reviews, collections and the forum (§14), follows, the feed and notifications (§15), posts, quotes and the studio landing (§16), the command-line modes proxy / cache / merge / watch (§17), video uploads, the transcoder and the player (§18), achievements, name icons and timed achievements (§19);
-`go test ./...` — 85 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
+`go test ./...` — 87 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
 
 ---
 
@@ -38,6 +38,7 @@ flowchart LR
 | 8 | P3 | ACHIEVEMENTS | achievements, icons next to the name, timing achievements. **Done** (§19, ACHIEVEMENTS_RND). "Keeper" and "Curator" not checked live | [ACHIEVEMENTS_RND.md](ACHIEVEMENTS_RND.md) |
 | 9 | P3 | FEED | following members, people, studios, collections and settings; the feed; notifications on the site and by e-mail. **Done** (§15, FEED_RND) | [FEED_RND.md](FEED_RND.md) |
 | 10 | P3 | PERSONA | posts and quotes on people and studio pages, the studio landing by eras. **Done** (§16, PERSONA_RND). "📸 Capture the moment" and real frames — after VIDEO, the browser takes the frame (PERSONA_RND §9); outside the epic — members' own pages and widgets | [PERSONA_RND.md](PERSONA_RND.md) |
+| 11 | P2 | SITE | the "Site" admin section: name, logo, favicon, OpenGraph, accent colors, the default appearance. **Done** (§20, SITE_RND) | [SITE_RND.md](SITE_RND.md) |
 
 ## Not verified
 
@@ -72,7 +73,7 @@ flowchart TB
 `snapshot.json` and a truncated journal. On start: the snapshot, then the journal tail; a torn last line is dropped, a torn line elsewhere is an error.
 Event `x` writes a whole entity, `x-` deletes by key. A setting edit and its revision are one `edit` event.
 One process holds the base folder: an OS lock on `var/db/lock` (`flock` / `LockFileEx`), a second `Open` gets `ErrLocked`; commands refuse while `serve` runs.
-Entities: User, Title, Season, Session, Token, Comment, Revision, Lead (§7), Person, Studio, Character, Dub, Credits (§8), RefRev (§13), Vote, Review, Collection, ForumSection, Topic, Post (§14), Follow, Notification (§15), PagePost, Quote (§16), Frame (§16), Upload (§18), Award, TimedAch, Watch (§19).
+Entities: User, Title, Season, Session, Token, Comment, Revision, Lead (§7), Person, Studio, Character, Dub, Credits (§8), RefRev (§13), Vote, Review, Collection, ForumSection, Topic, Post (§14), Follow, Notification (§15), PagePost, Quote (§16), Frame (§16), Upload (§18), Award, TimedAch, Watch (§19), Site (§20).
 
 ## §2. Roles and rights
 
@@ -212,3 +213,11 @@ Range is supported, escaping the root (including via `\`) is refused. Without fi
 - Icons next to the name: up to three newest achievements with an icon (the mockup's `ICONS`) — in `ulink`, in a review's header, in the profile's heading; the template function `icons` belongs to each server (`loadTemplates(…, extra)`).
 - `POST /watch` {title, s, e, pos, dur}: `Watch` per "member × part", written at most every 30 s (the end of an episode — always), "watched through" from 90 %. Without `?t=` the player continues from a position below 95 %.
 - `TimedAch` moments — "Admin → Timed achievements" (`/admin/timed`), the seed has 4 from the mockup. The player counts a moment if since the last seek the stretch covers it with a margin of 3 % of the duration, and sends `POST /achievements/timed/{id}`; the site checks sign-in, visibility, the access level and that the part has video, and grants `t:<id>`. Marks on the timeline, a toast, the line "an achievement is hidden".
+
+## §20. The look of the site
+
+`web/site.go`, `store/site.go`, `static/boot.js`. In detail — SITE_RND.
+- One `Site` record (the `site` event): the name and its highlighted end for the logo, the tagline, the description, the files of the logo, the icon and the link picture, three accents (strict, retro light, retro dark), the default style and theme, the lock. An empty field is the mockup value.
+- "Admin → Site" (`/admin/site`) — the `site_settings` permission, the administrator only. Raster is decoded and re-encoded (the logo and the icon — PNG, the link picture — JPEG); SVG — if the root is `svg`, served with CSP `sandbox`. Files — `var/site/<kind>-<sha256:12>.<ext>`, `GET /site/{file}` cached forever, old ones removed; without an own icon — `/site/icon.svg`, the ▶ sign in the accent color.
+- `render` puts `S` (`siteView`), the address and the description into every page: `<title>`, the logo, the footer, `description`, `og:*`, `twitter:card`; a setting, a season and an episode — their own description and `og:type` `video.*`. E-mail subjects carry the site name.
+- Accents — a `<style>` after the style files: `:root[data-skin][data-theme]` selectors as strong as the mockup's; `--accent-2` is 15 % darker, `--accent-ink` — by lightness. `boot.js`: the visitor's choice, else `data-skin` / `data-site-theme` (`auto` — the system theme); `data-lock` — only the site's values, the switches are not rendered.
