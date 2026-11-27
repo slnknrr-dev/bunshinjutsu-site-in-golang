@@ -1,0 +1,18 @@
+{{define "content"}}{{$d := .Data}}{{$v := .V}}
+<div class="block-h"><h1>{{if $d.T.Pinned}}📌 {{end}}{{if $d.T.Closed}}🔒 {{end}}{{$d.T.Title}}</h1>
+  {{if $d.Staff}}<form method="post" action="/forum/t/{{$d.T.ID}}/mod" class="row-gap"><input type="hidden" name="_csrf" value="{{$v.CSRF}}">
+    {{if $d.T.Pinned}}<button class="btn sm ghost" name="action" value="unpin">Открепить</button>{{else}}<button class="btn sm ghost" name="action" value="pin">📌 Закрепить</button>{{end}}
+    {{if $d.T.Closed}}<button class="btn sm ghost" name="action" value="open">Открыть</button>{{else}}<button class="btn sm ghost" name="action" value="close">🔒 Закрыть</button>{{end}}</form>{{end}}</div>
+{{range $d.Posts}}<article class="post{{if .Hidden}} hidden-post{{end}}" id="p{{.ID}}">
+  <div class="post-u">{{template "ava" dict "Name" .Login "Size" 56}}<a href="/u/{{.Login}}">{{.Login}}</a><small>{{.Role}}</small></div>
+  <div class="post-b"><div class="muted small">#{{.N}} · {{date .Created}}{{if .Hidden}} · <span class="badge danger">скрыто</span>{{end}}</div><p class="cmt-text">{{.Text}}</p>
+    {{if $d.Staff}}<form method="post" action="/forum/p/{{.ID}}/mod" class="cmt-act"><input type="hidden" name="_csrf" value="{{$v.CSRF}}">{{if .Hidden}}<button name="action" value="show">Показать</button>{{else}}<button name="action" value="hide">Скрыть</button>{{end}}</form>{{end}}</div>
+</article>{{end}}
+{{with $d.Pages}}<nav class="pager">{{range .}}{{if eq . $d.Page}}<b>{{.}}</b>{{else}}<a href="?page={{.}}">{{.}}</a>{{end}}{{end}}</nav>{{end}}
+{{if $d.CanReply}}<form method="post" action="/forum/t/{{$d.T.ID}}/reply" class="cmt-form" id="reply">
+  <input type="hidden" name="_csrf" value="{{$v.CSRF}}">{{template "ava" dict "Name" $v.Name "Size" 36}}
+  <textarea name="text" required maxlength="10000" placeholder="Ваш ответ…" aria-label="Ответ">{{$d.Text}}</textarea>
+  {{with $d.Error}}<div class="note warn">{{.}}</div>{{end}}
+  <div class="cmt-form-f"><button class="btn">Ответить</button></div></form>
+{{else}}<div class="note">{{$d.Why}}</div>{{end}}
+{{end}}

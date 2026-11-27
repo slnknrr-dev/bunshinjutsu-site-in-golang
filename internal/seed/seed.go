@@ -45,7 +45,24 @@ func Load(s *store.Store) (int, error) {
 			return n, err
 		}
 	}
+	if len(s.Sections()) == 0 {
+		for _, x := range Sections {
+			if _, err := s.PutSection(x); err != nil {
+				return n, err
+			}
+		}
+	}
 	return n, nil
+}
+
+// Sections are the forum sections of the mockup (COMMUNITY_RND §5).
+var Sections = []store.ForumSection{
+	{Title: "Новости и анонсы", Desc: "Официальные объявления администрации", StaffNew: true, Order: 1},
+	{Title: "Обсуждение дорам", Desc: "Корея, Китай, Япония, Таиланд", Order: 2},
+	{Title: "Аниме и манга", Desc: "Сезоны, экранизации, первоисточники", Order: 3},
+	{Title: "Сеттинги и правки", Desc: "Обсуждение вкладов, споры о правках, заявки на ведение", MinLevel: 1, Order: 4},
+	{Title: "Закрытый клуб", Desc: "Для доверенных участников", MinLevel: 2, Order: 5},
+	{Title: "Техподдержка", Desc: "Проблемы с плеером, почтой, аккаунтом", Order: 6},
 }
 
 type peopleFile struct {

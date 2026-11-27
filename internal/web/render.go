@@ -252,6 +252,8 @@ var flashText = map[string]string{
 	"bye":            "Вы вышли из аккаунта.",
 	"edited":         "Правка сохранена.",
 	"voted":          "Голос учтён.",
+	"topic-created":  "Тема создана.",
+	"replied":        "Ответ опубликован.",
 	"coll-created":   "Подборка создана.",
 	"coll-deleted":   "Подборка удалена.",
 	"coll-added":     "Добавлено в подборку.",

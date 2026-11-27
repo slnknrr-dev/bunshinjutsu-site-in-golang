@@ -78,6 +78,13 @@ func (s *Server) Handler() http.Handler {
 	h("POST /collections/{id}/edit", s.collectionSave)
 	h("POST /collections/{id}/delete", s.collectionDelete)
 	h("POST /collections/{id}/items", s.collectionItems)
+	h("GET /forum/{$}", s.forumPage)
+	h("GET /forum/{id}", s.sectionPage)
+	h("POST /forum/{id}/new", s.newTopic)
+	h("GET /forum/t/{id}", s.topicPage)
+	h("POST /forum/t/{id}/reply", s.reply)
+	h("POST /forum/t/{id}/mod", s.topicMod)
+	h("POST /forum/p/{id}/mod", s.postMod)
 	h("GET /settings/new", s.newSettingForm)
 	h("POST /settings/new", s.newSetting)
 

@@ -54,9 +54,12 @@ type state struct {
 	Credits    map[int64]*Credits    `json:"credits"`
 	RefRevs    map[int64]*RefRev     `json:"ref_revs"`
 
-	Votes       map[string]*Vote      `json:"votes"`
-	Reviews     map[int64]*Review     `json:"reviews"`
-	Collections map[int64]*Collection `json:"collections"`
+	Votes       map[string]*Vote        `json:"votes"`
+	Reviews     map[int64]*Review       `json:"reviews"`
+	Collections map[int64]*Collection   `json:"collections"`
+	Sections    map[int64]*ForumSection `json:"sections"`
+	Topics      map[int64]*Topic        `json:"topics"`
+	Posts       map[int64]*Post         `json:"posts"`
 }
 
 func newState() *state {
@@ -77,6 +80,9 @@ func newState() *state {
 		Votes:       map[string]*Vote{},
 		Reviews:     map[int64]*Review{},
 		Collections: map[int64]*Collection{},
+		Sections:    map[int64]*ForumSection{},
+		Topics:      map[int64]*Topic{},
+		Posts:       map[int64]*Post{},
 	}
 }
 
@@ -125,6 +131,7 @@ type Store struct {
 	maxID    map[string]int64
 	votes    map[int64]*voteAgg // per title, derived (COMMUNITY_RND §2)
 	reviewBy map[string]int64   // "uid:tid" -> review ID
+	postsOf  map[int64][]int64  // topic -> post IDs in order
 
 	now func() time.Time
 }
@@ -142,7 +149,7 @@ func Open(dir string, o Options) (*Store, error) {
 	s := &Store{
 		dir: dir, sync: !o.NoSync, st: newState(),
 		byLogin: map[string]int64{}, byEmail: map[string]int64{}, bySlug: map[string]int64{}, maxID: map[string]int64{},
-		votes: map[int64]*voteAgg{}, reviewBy: map[string]int64{},
+		votes: map[int64]*voteAgg{}, reviewBy: map[string]int64{}, postsOf: map[int64][]int64{},
 		now: o.Now,
 	}
 	if s.now == nil {
@@ -250,6 +257,15 @@ func (s *Store) loadSnapshot() error {
 	}
 	for _, x := range st.Collections {
 		s.applyPut(opCollection, x)
+	}
+	for _, x := range st.Sections {
+		s.applyPut(opSection, x)
+	}
+	for _, x := range st.Topics {
+		s.applyPut(opTopic, x)
+	}
+	for _, x := range sortedPosts(st.Posts) { // in ID order, so post lists keep it
+		s.applyPut(opPost, x)
 	}
 	for _, l := range st.Leads {
 		s.applyPut(opLead, l)
@@ -382,6 +398,14 @@ func (s *Store) apply(ev event) error {
 		return decodePut[Collection](s, ev)
 	case opCollectionDel:
 		return s.applyCollectionDel(ev.Data)
+	case opSection:
+		return decodePut[ForumSection](s, ev)
+	case opTopic:
+		return decodePut[Topic](s, ev)
+	case opPost:
+		return decodePut[Post](s, ev)
+	case opTopicNew:
+		return s.applyTopicNew(ev.Data)
 	case opEdit:
 		var v editEvent
 		if err := json.Unmarshal(ev.Data, &v); err != nil {
@@ -470,6 +494,13 @@ func (s *Store) applyPut(op string, v any) {
 	case *Collection:
 		s.st.Collections[x.ID] = x
 		s.bump(opCollection, x.ID)
+	case *ForumSection:
+		s.st.Sections[x.ID] = x
+		s.bump(opSection, x.ID)
+	case *Topic:
+		s.applyTopic(x)
+	case *Post:
+		s.applyPost(x)
 	case *RefRev:
 		s.st.RefRevs[x.ID] = x
 		s.bump(opRefRev, x.ID)

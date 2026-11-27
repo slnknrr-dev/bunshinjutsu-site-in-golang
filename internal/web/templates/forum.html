@@ -1,0 +1,7 @@
+{{define "content"}}{{$d := .Data}}
+<div class="block-h"><h1>Форум</h1></div>
+{{if eq $d.Perm 0}}<div class="note">Форум доступен после входа.</div>{{end}}
+<div class="tbl-scroll"><table class="tbl forum"><tr><th>Раздел</th><th>Тем</th><th>Сообщений</th></tr>
+  {{range $d.Sections}}<tr class="{{if .Locked}}locked{{end}}"><td>{{if .Locked}}<b>🔒 {{.Title}}</b><small>Требуется уровень допуска {{.MinLevel}}</small>{{else}}<a href="/forum/{{.ID}}"><b>{{.Title}}</b></a><small>{{.Desc}}</small>{{end}}</td><td>{{.Topics}}</td><td>{{.Posts}}</td></tr>{{end}}
+</table></div>
+{{end}}

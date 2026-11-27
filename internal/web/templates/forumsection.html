@@ -1,0 +1,15 @@
+{{define "content"}}{{$d := .Data}}{{$v := .V}}
+<div class="block-h"><h1>{{$d.S.Title}}</h1>{{if $d.CanNew}}<a class="btn" href="#new">＋ Новая тема</a>{{end}}</div>
+<p class="muted">{{$d.S.Desc}}</p>
+{{if $d.Topics}}<div class="tbl-scroll"><table class="tbl forum"><tr><th>Тема</th><th>Сообщений</th><th>Последнее</th></tr>
+  {{range $d.Topics}}<tr><td>{{if .Pinned}}📌 {{end}}{{if .Closed}}🔒 {{end}}<a href="/forum/t/{{.ID}}"><b>{{.Title}}</b></a><small>{{.Author}}</small></td><td>{{.Posts}}</td><td>{{date .LastAt}}</td></tr>{{end}}
+</table></div>
+{{else}}<div class="empty"><p>Тем пока нет.</p></div>{{end}}
+{{if $d.CanNew}}<form method="post" action="/forum/{{$d.S.ID}}/new" class="review-form" id="new">
+  <input type="hidden" name="_csrf" value="{{$v.CSRF}}"><b>Новая тема</b>
+  {{template "errors" $d.Errors}}
+  <input name="title" value="{{$d.Title}}" required minlength="3" maxlength="120" placeholder="Заголовок" aria-label="Заголовок">
+  <textarea name="text" rows="5" required maxlength="10000" placeholder="Первое сообщение. Без спойлеров дальше текущей серии, пожалуйста!" aria-label="Сообщение">{{$d.Text}}</textarea>
+  <button class="btn">Создать тему</button></form>
+{{else}}<div class="note">{{$d.Why}}</div>{{end}}
+{{end}}
