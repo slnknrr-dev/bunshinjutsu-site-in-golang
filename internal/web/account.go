@@ -409,6 +409,8 @@ type profileData struct {
 	U        store.User
 	Comments map[string]int
 	Latest   []commentLink
+	Reviews  []modReview
+	Colls    []collCard
 }
 
 type commentLink struct {
@@ -432,6 +434,17 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 		}
 		if len(d.Latest) == 10 {
 			break
+		}
+	}
+	v := viewerOf(r)
+	for _, x := range s.st.ReviewsBy(u.ID, false) {
+		if t, ok := s.st.TitleByID(x.TitleID); ok && v.Sees(&t) {
+			d.Reviews = append(d.Reviews, modReview{View: s.reviewView(v, x), Title: t.Title, Href: titleURL(t)})
+		}
+	}
+	for _, c := range s.st.Collections(u.ID) {
+		if canSeeColl(v, c) {
+			d.Colls = append(d.Colls, s.collCard(v, c))
 		}
 	}
 	s.render(w, r, 200, "profile", Page{Title: u.Login, Crumbs: []Crumb{{Label: u.Login}}, Data: d})

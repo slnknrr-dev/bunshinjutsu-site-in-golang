@@ -27,6 +27,8 @@
       <a href="/dorama/" class="{{if eq .Active "dorama"}}on{{end}}">Дорамы</a>
       <a href="/anime/" class="{{if eq .Active "anime"}}on{{end}}">Аниме</a>
       <a href="/cartoon/" class="{{if eq .Active "cartoon"}}on{{end}}">Мультсериалы</a>
+      <a href="/collections/" class="{{if eq .Active "collections"}}on{{end}}">Подборки</a>
+      <a href="/forum/" class="{{if eq .Active "forum"}}on{{end}}">Форум</a>
     </nav>
     <form class="search" action="/search" method="get" data-suggest><input name="q" autocomplete="off" placeholder="Поиск: название, личность, студия" value="{{qget .Q "q"}}"><div class="sugg" hidden></div><button aria-label="Искать">⌕</button></form>
     <div class="theme-ctl">
@@ -39,6 +41,7 @@
       <div class="dd-body">
         <div class="dd-head">{{$v.Name}}<small>{{$v.RoleLabel}} · допуск {{$v.Level}}</small></div>
         <a href="/u/{{$v.Name}}">Профиль</a>
+        <a href="/collections/?mine=1">Мои подборки</a>
         <a href="/account">Настройки аккаунта</a>
         {{if $v.Can "create_setting"}}<a href="/settings/new">＋ Создать сеттинг</a>{{end}}
         {{if $v.Can "admin_panel"}}<a href="/admin/">⚙ Админ-панель</a>{{end}}
@@ -71,6 +74,7 @@
     <div><a class="logo" href="/"><span class="logo-mark">▶</span><span class="logo-text">Bunshin<b>Jutsu</b></span></a><p class="muted">Библиотека фильмов, сериалов и дорам.</p></div>
     <div><b>Каталог</b><a href="/movie/">Фильмы</a><a href="/serial/">Сериалы</a><a href="/dorama/">Дорамы</a><a href="/anime/">Аниме</a></div>
     <div><b>Подборки</b><a href="/catalog/?status=ongoing">Онгоинги</a><a href="/catalog/?sort=rating">Топ</a><a href="/adapted-from-manga/">Экранизации манги</a><a href="/catalog/?view=compact">Компактный каталог</a></div>
+    <div><b>Сообщество</b><a href="/forum/">Форум</a><a href="/collections/">Подборки</a><a href="/search">Поиск</a></div>
     <div><b>Аккаунт</b>{{if $v.User}}<a href="/account">Настройки</a><a href="/u/{{$v.Name}}">Профиль</a>{{else}}<a href="/login">Вход</a><a href="/register">Регистрация</a><a href="/forgot">Восстановить пароль</a>{{end}}</div>
   </div>
 </div></footer>
@@ -79,7 +83,7 @@
   <a href="/" class="{{if eq .Active "home"}}on{{end}}"><i>⌂</i><span>Главная</span></a>
   <a href="/catalog/" class="{{if or (eq .Active "catalog") (eq .Active "movie") (eq .Active "serial") (eq .Active "dorama") (eq .Active "anime") (eq .Active "cartoon")}}on{{end}}"><i>▦</i><span>Каталог</span></a>
   <button data-sheet-open="sh-search"><i>⌕</i><span>Поиск</span></button>
-  <button data-sheet-open="sh-menu"><i>☰</i><span>Меню</span></button>
+  <button data-sheet-open="sh-menu" class="{{if or (eq .Active "collections") (eq .Active "forum")}}on{{end}}"><i>☰</i><span>Меню</span></button>
   <button data-sheet-open="sh-me" class="{{if eq .Active "me"}}on{{end}}">{{if $v.User}}<i class="tb-ava">{{template "ava" dict "Name" $v.Name "Size" 24}}</i><span>Профиль</span>{{else}}<i>☺</i><span>Войти</span>{{end}}</button>
 </nav>
 <div class="sheet-bg" data-sheet-bg hidden></div>
@@ -91,7 +95,7 @@
 </section>
 <section class="sheet" id="sh-menu" data-sheet hidden aria-label="Меню">
   <div class="sheet-handle"></div>
-  <div class="sheet-grid"><a href="/movie/">Фильмы</a><a href="/serial/">Сериалы</a><a href="/dorama/">Дорамы</a><a href="/anime/">Аниме</a><a href="/cartoon/">Мультсериалы</a><a href="/catalog/?status=ongoing">Онгоинги</a><a href="/catalog/?sort=rating">Топ</a><a href="/adapted-from-manga/">Экранизации манги</a><a href="/random">Случайный</a></div>
+  <div class="sheet-grid"><a href="/movie/">Фильмы</a><a href="/serial/">Сериалы</a><a href="/dorama/">Дорамы</a><a href="/anime/">Аниме</a><a href="/cartoon/">Мультсериалы</a><a href="/catalog/?status=ongoing">Онгоинги</a><a href="/catalog/?sort=rating">Топ</a><a href="/adapted-from-manga/">Экранизации манги</a><a href="/random">Случайный</a><a href="/collections/">Подборки</a><a href="/forum/">Форум</a></div>
   <details class="sheet-sec"><summary><b>Жанры</b></summary><div class="chips">{{range genres}}<a class="chip sm" href="/catalog/?genre={{.}}">{{.}}</a>{{end}}</div></details>
   <details class="sheet-sec"><summary><b>Страны</b></summary><div class="chips">{{range countries}}<a class="chip sm" href="/catalog/?country={{.}}">{{.}}</a>{{end}}</div></details>
   <details class="sheet-sec"><summary><b>Годы</b></summary><div class="chips">{{range years}}<a class="chip sm" href="/catalog/?ymin={{.}}&amp;ymax={{.}}">{{.}}</a>{{end}}</div></details>
@@ -101,7 +105,7 @@
   {{if $v.User}}
   <a class="sheet-user" href="/u/{{$v.Name}}">{{template "ava" dict "Name" $v.Name "Size" 44}}<span><b>{{$v.Name}}</b><small>{{$v.RoleLabel}} · допуск {{$v.Level}}</small></span></a>
   <div class="sheet-list">
-    <a href="/u/{{$v.Name}}">★ Профиль</a><a href="/account">⚙ Настройки аккаунта</a>
+    <a href="/u/{{$v.Name}}">★ Профиль</a><a href="/collections/?mine=1">☰ Мои подборки</a><a href="/account">⚙ Настройки аккаунта</a>
     {{if $v.Can "create_setting"}}<a href="/settings/new">＋ Создать сеттинг</a>{{end}}
     {{if $v.Can "admin_panel"}}<a href="/admin/">⚙ Админ-панель</a>{{end}}
     <form method="post" action="/logout"><input type="hidden" name="_csrf" value="{{$v.CSRF}}"><button class="linkbtn">⎋ Выйти</button></form>
