@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"time"
 
+	"bunshinjutsu/internal/mail"
 	"bunshinjutsu/internal/store"
 )
 
@@ -25,8 +26,71 @@ func (s *Server) notify(actor, uid int64, kind, text, href string) {
 	s.mailNotif(n)
 }
 
-// mailNotif sends the notification by e-mail when the member wants it (step 4).
-func (s *Server) mailNotif(n store.Notification) {}
+const episodeMailGap = time.Hour
+
+// mailNotif sends the notification by e-mail when the member wants it and the
+// address is confirmed; new episodes of one title go at most once an hour.
+func (s *Server) mailNotif(n store.Notification) {
+	u, ok := s.st.UserByID(n.UserID)
+	if !ok || !u.Verified || u.Banned || !u.WantsMail(n.Kind) {
+		return
+	}
+	if n.Kind == store.NotifEpisode {
+		key := strconv.FormatInt(u.ID, 10) + "|" + n.Href
+		s.mailMu.Lock()
+		last, seen := s.mailLast[key]
+		if !seen || n.At.Sub(last) >= episodeMailGap {
+			s.mailLast[key] = n.At
+		}
+		s.mailMu.Unlock()
+		if seen && n.At.Sub(last) < episodeMailGap {
+			return
+		}
+	}
+	s.sendMail(mail.Message{
+		To:      u.Email,
+		Subject: notifSubject[n.Kind] + " — BunshinJutsu",
+		Text: "Здравствуйте, " + u.Login + "!\n\n" + n.Text + "\n" + s.cfg.BaseURL + n.Href +
+			"\n\nКакие уведомления приходят на почту, можно выбрать в настройках: " + s.cfg.BaseURL + "/account#notify\n",
+	})
+}
+
+var notifSubject = map[string]string{
+	store.NotifReply: "Вам ответили", store.NotifModeration: "Решение модерации",
+	store.NotifFollow: "Новый подписчик", store.NotifEpisode: "Новая серия",
+}
+
+// notifyPrefs handles POST /account/notify: which kinds go by e-mail.
+func (s *Server) notifyPrefs(w http.ResponseWriter, r *http.Request) {
+	v := s.requireUser(w, r)
+	if v == nil {
+		return
+	}
+	u := *v.User
+	u.NotifMail = map[string]bool{}
+	for _, k := range []string{store.NotifReply, store.NotifModeration, store.NotifFollow, store.NotifEpisode} {
+		u.NotifMail[k] = r.PostFormValue("mail_"+k) == "1"
+	}
+	if err := s.st.PutUser(u); err != nil {
+		http.Error(w, "internal error", 500)
+		return
+	}
+	redirect(w, r, "/account?m=saved#notify")
+}
+
+type notifPref struct {
+	Kind, Label string
+	Mail        bool
+}
+
+func notifPrefs(u *store.User) []notifPref {
+	return []notifPref{
+		{store.NotifReply, "Ответы на комментарии и в ваших темах", u.WantsMail(store.NotifReply)},
+		{store.NotifEpisode, "Новые серии в отслеживаемых сеттингах", u.WantsMail(store.NotifEpisode)},
+		{store.NotifModeration, "Решения модерации", u.WantsMail(store.NotifModeration)},
+		{store.NotifFollow, "Новые подписчики", u.WantsMail(store.NotifFollow)},
+	}
+}
 
 // onFollow: "someone followed you" for member targets.
 func (s *Server) onFollow(v *Viewer, target string) {

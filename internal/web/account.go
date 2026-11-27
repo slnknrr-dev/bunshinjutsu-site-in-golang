@@ -311,6 +311,7 @@ type accountData struct {
 	Sessions []sessionView
 	Comments map[string]int
 	Errors   []string
+	Notif    []notifPref
 }
 
 type sessionView struct {
@@ -328,7 +329,7 @@ func (s *Server) requireUser(w http.ResponseWriter, r *http.Request) *Viewer {
 }
 
 func (s *Server) accountPage(w http.ResponseWriter, r *http.Request, v *Viewer, code int, errs []string) {
-	d := &accountData{U: *v.User, Comments: s.st.CommentsBy(v.ID()), Errors: errs}
+	d := &accountData{U: *v.User, Comments: s.st.CommentsBy(v.ID()), Errors: errs, Notif: notifPrefs(v.User)}
 	for _, x := range s.st.SessionsOf(v.ID()) {
 		d.Sessions = append(d.Sessions, sessionView{x, x.Hash == v.Session})
 	}

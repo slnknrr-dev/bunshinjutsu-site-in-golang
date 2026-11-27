@@ -31,6 +31,14 @@
 </tr>{{end}}</table>
 {{if gt (len $d.Sessions) 1}}<form method="post" action="/account/sessions"><input type="hidden" name="_csrf" value="{{$v.CSRF}}"><input type="hidden" name="s" value="all"><button class="btn ghost sm">Выйти на всех других устройствах</button></form>{{end}}
 
+<h2 id="notify">Уведомления</h2>
+<p class="muted small">На сайте — всегда, под 🔔. На почту — по выбору{{if not $d.U.Verified}}, после подтверждения адреса{{end}}.</p>
+<form method="post" action="/account/notify" class="stack">
+  <input type="hidden" name="_csrf" value="{{$v.CSRF}}">
+  {{range $d.Notif}}<label class="check"><input type="checkbox" name="mail_{{.Kind}}" value="1"{{if .Mail}} checked{{end}}> {{.Label}} — на почту</label>{{end}}
+  <div><button class="btn sm">Сохранить</button></div>
+</form>
+
 <h2>Оформление</h2>
 <div class="form-grid">
   <label>Стиль<select data-pref-skin><option value="strict">Строгий</option><option value="retro">Ретро</option></select></label>

@@ -132,6 +132,8 @@ type User struct {
 	Verified bool      `json:"verified"`
 	Banned   bool      `json:"banned"`
 	Created  time.Time `json:"created"`
+	// NotifMail: which notification kinds also go by e-mail; nil = the defaults (FEED_RND §4)
+	NotifMail map[string]bool `json:"notif_mail,omitempty"`
 }
 
 // Session is stored by the SHA-256 of the cookie value, never the value itself.

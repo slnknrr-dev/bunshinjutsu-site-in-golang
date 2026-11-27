@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"runtime/debug"
 	"strings"
+	"sync"
 	"time"
 
 	"bunshinjutsu/internal/auth"
@@ -31,6 +32,9 @@ type Server struct {
 	authLimit *auth.Limiter // login / register / forgot / reset, per IP
 	postLimit *auth.Limiter // comments, per user
 
+	mailMu   sync.Mutex
+	mailLast map[string]time.Time // "uid|href" -> last episode e-mail (notify.go)
+
 	rk       refKinds              // reference edit kinds (refkinds.go)
 	refKinds map[string]refHandler // the same, by store.Ref* for moderation
 }
@@ -42,7 +46,7 @@ func New(cfg config.Config, st *store.Store, m mail.Mailer) (*Server, error) {
 	}
 	sub, _ := fs.Sub(assets, "static")
 	s := &Server{
-		cfg: cfg, st: st, mail: m, tpl: tpl,
+		cfg: cfg, st: st, mail: m, tpl: tpl, mailLast: map[string]time.Time{},
 		static:    http.StripPrefix("/static/", http.FileServerFS(sub)),
 		media:     cfg.MediaDir(),
 		secure:    cfg.TLSCert != "" || strings.HasPrefix(cfg.BaseURL, "https://"),
@@ -90,6 +94,7 @@ func (s *Server) Handler() http.Handler {
 	h("GET /notifications", s.notificationsPage)
 	h("GET /notifications/{id}", s.openNotification)
 	h("POST /notifications/read", s.readAllNotifications)
+	h("POST /account/notify", s.notifyPrefs)
 	h("GET /settings/new", s.newSettingForm)
 	h("POST /settings/new", s.newSetting)
 

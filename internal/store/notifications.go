@@ -165,3 +165,16 @@ func sortedNotifs(m map[int64]*Notification) []*Notification {
 	slices.SortFunc(out, func(a, b *Notification) int { return int(a.ID - b.ID) })
 	return out
 }
+
+// MailDefaults: replies and new episodes go by e-mail unless the member says otherwise.
+var MailDefaults = map[string]bool{NotifReply: true, NotifModeration: false, NotifFollow: false, NotifEpisode: true}
+
+// WantsMail tells whether a notification kind goes to the member's e-mail.
+func (u *User) WantsMail(kind string) bool {
+	if u.NotifMail != nil {
+		if v, ok := u.NotifMail[kind]; ok {
+			return v
+		}
+	}
+	return MailDefaults[kind]
+}
