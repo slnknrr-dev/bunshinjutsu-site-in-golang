@@ -147,6 +147,7 @@ type roleTab struct {
 
 type personData struct {
 	Follow   followInfo
+	Posts    *postsBox
 	P        store.Person
 	Roles    []roleTab
 	Active   string
@@ -244,7 +245,8 @@ func (s *Server) personPage(w http.ResponseWriter, r *http.Request) {
 	}
 	slices.SortFunc(d.Studios, func(a, b store.Studio) int { return cmp.Compare(a.Name, b.Name) })
 	d.Follow = s.follow(v, "p:"+p.Slug, "/p/"+p.Slug)
-	s.render(w, r, http.StatusOK, "person", Page{Title: p.Name, Crumbs: []Crumb{{"Личности", "/search?type=people"}, {Label: p.Name}}, Data: d})
+	d.Posts = s.postsBox(v, "p:"+p.Slug, "/p/"+p.Slug)
+	s.render(w, r, ownerStatus(r, "p:"+p.Slug, d.Posts), "person", Page{Title: p.Name, Crumbs: []Crumb{{"Личности", "/search?type=people"}, {Label: p.Name}}, Data: d})
 }
 
 // ---------- character ----------
@@ -297,6 +299,7 @@ func (s *Server) characterPage(w http.ResponseWriter, r *http.Request) {
 
 type studioData struct {
 	Follow  followInfo
+	Posts   *postsBox
 	S       store.Studio
 	Kind    string
 	Works   []store.Title
@@ -327,7 +330,8 @@ func (s *Server) studioPage(w http.ResponseWriter, r *http.Request) {
 	}
 	slices.SortFunc(d.Members, func(a, b store.Person) int { return cmp.Compare(a.Name, b.Name) })
 	d.Follow = s.follow(v, "s:"+st.Slug, "/studio/"+st.Slug)
-	s.render(w, r, http.StatusOK, "studio", Page{Title: st.Name, Crumbs: []Crumb{{"Студии", "/search?type=studios"}, {Label: st.Name}}, Data: d})
+	d.Posts = s.postsBox(v, "s:"+st.Slug, "/studio/"+st.Slug)
+	s.render(w, r, ownerStatus(r, "s:"+st.Slug, d.Posts), "studio", Page{Title: st.Name, Crumbs: []Crumb{{"Студии", "/search?type=studios"}, {Label: st.Name}}, Data: d})
 }
 
 // ---------- the credits block of a setting ----------

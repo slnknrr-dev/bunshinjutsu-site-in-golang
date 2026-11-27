@@ -81,6 +81,17 @@
       <button class="btn sm ghost danger" name="action" value="reject">✗ Отклонить</button>
     </form>
   </div>{{else}}<p class="muted">Отзывов на проверке нет.</p>{{end}}</div>
+  <h2>Посты личностей и студий <span class="muted">{{len $d.PPosts}}</span></h2>
+  <div class="revs">{{range $d.PPosts}}<div class="mod-rev">
+    <div class="mod-rev-h"><b><a href="{{.Href}}">{{.Owner}}</a></b></div>
+    {{template "ppost" dict "P" .View "B" (dict "CSRF" $v.CSRF) "Who" .Owner}}
+    <form method="post" action="/admin/pposts/{{.View.ID}}" class="mod-act">
+      <input type="hidden" name="_csrf" value="{{$v.CSRF}}">
+      <input name="note" maxlength="200" placeholder="Комментарий автору (необязательно)">
+      <button class="btn sm" name="action" value="approve">✓ Принять</button>
+      <button class="btn sm ghost danger" name="action" value="reject">✗ Отклонить</button>
+    </form>
+  </div>{{else}}<p class="muted">Постов на проверке нет.</p>{{end}}</div>
   <h2>Заявки на ведение <span class="muted">{{len $d.Leads}}</span></h2>
   <div class="queue">{{range $d.Leads}}<div class="q-item box">
     <span class="badge staff">Ведущий</span>

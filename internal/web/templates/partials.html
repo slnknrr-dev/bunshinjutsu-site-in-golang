@@ -60,6 +60,36 @@
   {{range $d.Items}}{{template "comment" dict "C" . "Child" false "D" $d "V" $.V}}{{else}}<p class="muted">Комментариев пока нет — будьте первым.</p>{{end}}
 </section>{{end}}
 
+{{define "ppost"}}{{$p := .P}}<article class="post-t{{if ne $p.Status "published"}} st-{{$p.Status}}{{end}}" id="pp{{$p.ID}}">
+  <div class="post-t-h"><span class="post-who"><b>{{.Who}}</b></span><span class="badge">{{$p.KindLabel}}</span>
+    {{if eq $p.Status "pending"}}<span class="badge warn">на модерации</span>{{else if eq $p.Status "rejected"}}<span class="badge danger">отклонён</span>{{else if eq $p.Status "hidden"}}<span class="badge danger">скрыт</span>{{end}}
+    <span class="muted small">добавил(а) <a href="/u/{{$p.Login}}">{{$p.Login}}</a> · {{date $p.Created}}</span></div>
+  <p class="cmt-text">{{$p.Text}}</p>
+  {{with $p.Query}}<a class="ref-q" href="/search?q={{.}}">⌕ {{.}}</a>{{end}}
+  {{with $p.Ref}}{{if eq .Kind "title"}}<a class="ref-card" href="{{.Href}}"><img class="ref-img" src="{{.Img}}" alt=""><span><b>{{.Label}}</b><small>{{.Sub}}</small></span></a>{{else}}<a class="ref-chip" href="{{.Href}}"><img src="{{.Img}}" alt="">{{.Label}}<small>{{.Sub}}</small></a>{{end}}{{end}}
+  {{with $p.Illus}}<figure class="post-illus"><a href="{{.Href}}"><img src="{{.Src}}" alt="" loading="lazy"></a><figcaption>{{.Label}}</figcaption></figure>{{end}}
+  <div class="cmt-act">{{if and .B.Signed (not $p.Own) (eq $p.Status "published")}}<form method="post" action="/pposts/{{$p.ID}}/like" class="inline"><input type="hidden" name="_csrf" value="{{.B.CSRF}}"><button class="{{if $p.Liked}}on{{end}}" aria-label="Нравится">♥ {{$p.LikeN}}</button></form>{{else}}<span class="muted small">♥ {{$p.LikeN}}</span>{{end}}
+    {{if and .B.Staff (eq $p.Status "published")}}<form method="post" action="/admin/pposts/{{$p.ID}}" class="inline"><input type="hidden" name="_csrf" value="{{.B.CSRF}}"><input type="hidden" name="back" value="1"><button name="action" value="hide">Скрыть</button></form>{{end}}</div>
+</article>{{end}}
+
+{{define "pposts"}}{{$b := .B}}<section class="block" id="posts"><div class="block-h"><h2>{{.Title}}</h2><span class="muted">{{len $b.Items}}</span></div>
+  {{if $b.Can}}<form method="post" action="/pposts" class="composer">
+    <input type="hidden" name="_csrf" value="{{$b.CSRF}}"><input type="hidden" name="owner" value="{{$b.Owner}}">
+    {{with $b.Error}}<div class="note warn">{{.}}</div>{{end}}
+    <div class="seg-row">{{range $i, $k := $b.Kinds}}<label class="seg-chip"><input type="radio" name="kind" value="{{$k.ID}}"{{if eq (index $b.Draft "kind") $k.ID}} checked{{else if and (not (index $b.Draft "kind")) (eq $i 0)}} checked{{end}}><span>{{$k.Label}}</span></label>{{end}}</div>
+    <textarea name="text" rows="3" maxlength="3000" required placeholder="Авторская мысль, приём, отсылка…" aria-label="Текст поста">{{index $b.Draft "text"}}</textarea>
+    <details class="composer-more"{{if or (index $b.Draft "ref") (index $b.Draft "query") (index $b.Draft "il_title")}} open{{end}}><summary class="small">Отсылка, запрос, иллюстрация</summary>
+      <div class="composer-ref"><select name="reftype" class="sel" aria-label="Вид отсылки"><option value="title">Произведение</option><option value="person"{{if eq (index $b.Draft "reftype") "person"}} selected{{end}}>Личность</option><option value="studio"{{if eq (index $b.Draft "reftype") "studio"}} selected{{end}}>Студия</option><option value="character"{{if eq (index $b.Draft "reftype") "character"}} selected{{end}}>Персонаж</option></select>
+        <input name="ref" value="{{index $b.Draft "ref"}}" placeholder="Для «Отсылки»: имя или название" aria-label="Отсылка"></div>
+      <div class="composer-q"><input name="query" value="{{index $b.Draft "query"}}" maxlength="200" placeholder='Для «Поискового запроса»: жанр:драма год:2019' aria-label="Поисковый запрос"></div>
+      <div class="composer-ref"><select name="il_title" class="sel" aria-label="Иллюстрация: сеттинг"><option value="">Без иллюстрации</option>{{range $b.Titles}}<option value="{{.ID}}"{{if eq (index $b.Draft "il_title") (printf "%d" .ID)}} selected{{end}}>{{.Title}}</option>{{end}}</select>
+        <input name="il_s" value="{{index $b.Draft "il_s"}}" inputmode="numeric" placeholder="сезон" aria-label="Сезон" size="5"><input name="il_e" value="{{index $b.Draft "il_e"}}" inputmode="numeric" placeholder="серия" aria-label="Серия" size="5"><input name="il_t" value="{{index $b.Draft "il_t"}}" placeholder="мм:сс" aria-label="Время" size="6"></div>
+    </details>
+    <div class="composer-f"><span class="muted small">{{if $b.Premod}}Пост появится после проверки.{{end}}</span><button class="btn">Опубликовать</button></div>
+  </form>{{else if $b.Signed}}<p class="muted small">Писать посты могут участники с подтверждённой почтой.</p>{{end}}
+  <div class="thread">{{range $b.Items}}{{template "ppost" dict "P" . "B" $b "Who" $.Who}}{{else}}<p class="muted">Постов пока нет.</p>{{end}}</div>
+</section>{{end}}
+
 {{define "follow"}}{{if .Can}}<form method="post" action="/follow" class="follow-f"><input type="hidden" name="_csrf" value="{{.CSRF}}"><input type="hidden" name="target" value="{{.Target}}"><input type="hidden" name="back" value="{{.Back}}">
   <button class="btn sm{{if .On}} ghost{{end}}">{{if .On}}✓ {{if eq .Label "Отслеживать"}}Отслеживается{{else}}Вы подписаны{{end}}{{else}}＋ {{.Label}}{{end}}</button>{{if .Count}} <small class="muted">{{.Count}} {{plural .Count "подписчик" "подписчика" "подписчиков"}}</small>{{end}}</form>
 {{else if .Guest}}<a class="btn sm ghost follow-f" href="/login">＋ {{.Label}}</a>{{else if .Count}}<small class="muted follow-f">{{.Count}} {{plural .Count "подписчик" "подписчика" "подписчиков"}}</small>{{end}}{{end}}

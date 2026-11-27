@@ -17,4 +17,5 @@
 {{with $d.Members}}<section class="block"><div class="block-h"><h2>Голоса студии</h2><span class="muted">{{len .}}</span></div>
   <div class="people">{{range .}}<a class="person-card" href="/p/{{.Slug}}?role=dubber"><img src="/img/person/{{.Slug}}.svg" alt=""><b>{{.Name}}</b><small>Актёр озвучки</small></a>{{end}}</div>
 </section>{{end}}
+{{template "pposts" dict "B" $d.Posts "Title" "Посты студии" "Who" $s.Name}}
 {{end}}

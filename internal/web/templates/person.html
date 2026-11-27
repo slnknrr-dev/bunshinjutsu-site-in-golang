@@ -19,6 +19,7 @@
     <span class="trk-y">{{$w.T.Year}}</span><span class="trk-r">★ {{rate $w.T.Ratings.Site}}</span><span class="trk-d"></span></a>{{end}}</div>
   {{else}}<p class="muted">Нет работ в этой роли.</p>{{end}}
 </section>
+{{template "pposts" dict "B" $d.Posts "Title" "Посты" "Who" $p.Name}}
 </div>
 <aside class="side">
   <section class="box"><h3>Справочник</h3><a class="btn ghost block" href="/p/{{$p.Slug}}/edit" rel="nofollow">✎ Править</a><a class="btn ghost block" href="/p/{{$p.Slug}}/history">⟲ История правок</a></section>

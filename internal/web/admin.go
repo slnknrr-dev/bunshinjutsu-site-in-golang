@@ -17,6 +17,7 @@ type adminData struct {
 	Leads    []modLead
 	RefRevs  []refRevView
 	Reviews  []modReview
+	PPosts   []modPagePost
 	Active   []modLead
 	Error    string
 	Status   int // 0 = 200
@@ -53,7 +54,7 @@ func (s *Server) adminPage(w http.ResponseWriter, r *http.Request, v *Viewer, se
 	if d.Counts == nil {
 		d.Counts = map[string]int{}
 	}
-	d.Counts["pending"] = len(s.st.Pending()) + len(s.st.PendingRevisions()) + len(s.st.PendingLeads()) + len(s.st.PendingRefRevs()) + len(s.st.PendingReviews())
+	d.Counts["pending"] = len(s.st.Pending()) + len(s.st.PendingRevisions()) + len(s.st.PendingLeads()) + len(s.st.PendingRefRevs()) + len(s.st.PendingReviews()) + len(s.st.PendingPagePosts())
 	status := 200
 	if d.Status != 0 {
 		status = d.Status
@@ -145,7 +146,7 @@ func (s *Server) adminModeration(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) moderationPage(w http.ResponseWriter, r *http.Request, v *Viewer, errText string) {
-	d := &adminData{Revs: s.pendingRevs(), Error: errText, Leads: s.leadViews(s.st.PendingLeads()), Active: s.leadViews(s.st.Leads(0, store.LeadActive)), RefRevs: s.pendingRefRevs(), Reviews: s.pendingReviews(v)}
+	d := &adminData{Revs: s.pendingRevs(), Error: errText, Leads: s.leadViews(s.st.PendingLeads()), Active: s.leadViews(s.st.Leads(0, store.LeadActive)), RefRevs: s.pendingRefRevs(), Reviews: s.pendingReviews(v), PPosts: s.pendingPagePosts(v)}
 	for _, c := range s.st.Pending() {
 		u, _ := s.st.UserByID(c.UserID)
 		it := modItem{Comment: c, Login: u.Login}

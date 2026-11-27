@@ -63,6 +63,7 @@ type state struct {
 	Follows     map[string]*Follow      `json:"follows"`
 	Notifs      map[int64]*Notification `json:"notifs"`
 	NotifReads  map[int64]*NotifRead    `json:"notif_reads"`
+	PagePosts   map[int64]*PagePost     `json:"page_posts"`
 }
 
 func newState() *state {
@@ -89,6 +90,7 @@ func newState() *state {
 		Follows:     map[string]*Follow{},
 		Notifs:      map[int64]*Notification{},
 		NotifReads:  map[int64]*NotifRead{},
+		PagePosts:   map[int64]*PagePost{},
 	}
 }
 
@@ -131,15 +133,16 @@ type Store struct {
 	pending int      // events in journal since last snapshot
 
 	// indexes, rebuilt incrementally in apply
-	byLogin   map[string]int64
-	byEmail   map[string]int64
-	bySlug    map[string]int64
-	maxID     map[string]int64
-	votes     map[int64]*voteAgg // per title, derived (COMMUNITY_RND §2)
-	reviewBy  map[string]int64   // "uid:tid" -> review ID
-	postsOf   map[int64][]int64  // topic -> post IDs in order
-	followers map[string][]int64 // target -> member IDs (FEED_RND §2)
-	notifsOf  map[int64][]int64  // member -> notification IDs, oldest first (FEED_RND §4)
+	byLogin      map[string]int64
+	byEmail      map[string]int64
+	bySlug       map[string]int64
+	maxID        map[string]int64
+	votes        map[int64]*voteAgg // per title, derived (COMMUNITY_RND §2)
+	reviewBy     map[string]int64   // "uid:tid" -> review ID
+	postsOf      map[int64][]int64  // topic -> post IDs in order
+	followers    map[string][]int64 // target -> member IDs (FEED_RND §2)
+	notifsOf     map[int64][]int64  // member -> notification IDs, oldest first (FEED_RND §4)
+	postsOfOwner map[string][]int64 // "p:<slug>" / "s:<slug>" -> page post IDs, oldest first
 
 	now func() time.Time
 }
@@ -157,7 +160,7 @@ func Open(dir string, o Options) (*Store, error) {
 	s := &Store{
 		dir: dir, sync: !o.NoSync, st: newState(),
 		byLogin: map[string]int64{}, byEmail: map[string]int64{}, bySlug: map[string]int64{}, maxID: map[string]int64{},
-		votes: map[int64]*voteAgg{}, reviewBy: map[string]int64{}, postsOf: map[int64][]int64{}, followers: map[string][]int64{}, notifsOf: map[int64][]int64{},
+		votes: map[int64]*voteAgg{}, reviewBy: map[string]int64{}, postsOf: map[int64][]int64{}, followers: map[string][]int64{}, notifsOf: map[int64][]int64{}, postsOfOwner: map[string][]int64{},
 		now: o.Now,
 	}
 	if s.now == nil {
@@ -283,6 +286,9 @@ func (s *Store) loadSnapshot() error {
 	}
 	for uid, r := range st.NotifReads {
 		s.st.NotifReads[uid] = r
+	}
+	for _, x := range sortedPagePosts(st.PagePosts) {
+		s.applyPut(opPagePost, x)
 	}
 	for _, l := range st.Leads {
 		s.applyPut(opLead, l)
@@ -431,6 +437,8 @@ func (s *Store) apply(ev event) error {
 		return decodePut[Notification](s, ev)
 	case opNotifRead:
 		return s.applyNotifRead(ev.Data)
+	case opPagePost:
+		return decodePut[PagePost](s, ev)
 	case opEdit:
 		var v editEvent
 		if err := json.Unmarshal(ev.Data, &v); err != nil {
@@ -530,6 +538,8 @@ func (s *Store) applyPut(op string, v any) {
 		s.applyFollow(x)
 	case *Notification:
 		s.applyNotif(x)
+	case *PagePost:
+		s.applyPagePost(x)
 	case *RefRev:
 		s.st.RefRevs[x.ID] = x
 		s.bump(opRefRev, x.ID)

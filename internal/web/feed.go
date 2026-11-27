@@ -122,6 +122,10 @@ func (s *Server) feedItems(v *Viewer, follows []store.Follow) ([]feedItem, []fol
 				continue
 			}
 			rows = append(rows, followRow{f.Target, name, href, map[string]string{"p": "личность", "s": "студия"}[kind]})
+			for _, x := range s.st.PagePosts(f.Target, 0, false) {
+				items = append(items, feedItem{At: x.Created, Kind: "post", Icon: "✦", Who: name, WhoHref: href,
+					Text: postKindLabel(x.Kind) + ": " + clip(x.Text, 200), Href: href + "#pp" + strconv.FormatInt(x.ID, 10), key: "pp" + strconv.FormatInt(x.ID, 10)})
+			}
 			for _, x := range s.st.RefRevsOf(entity, key) {
 				if x.Status != store.RevApplied {
 					continue

@@ -1,0 +1,415 @@
+// Persona: posts on person and studio pages, quotes of people, the studio
+// landing (PERSONA_RND). Posts: POST /pposts, /pposts/{id}/like, /admin/pposts/{id}.
+package web
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"slices"
+	"strconv"
+	"strings"
+	"unicode/utf8"
+
+	"bunshinjutsu/internal/perm"
+	"bunshinjutsu/internal/store"
+)
+
+const (
+	maxPostText = 3000
+	maxQuery    = 200
+)
+
+var postKinds = []struct{ ID, Label string }{
+	{"thought", "Мысль"}, {"technique", "Приём"}, {"ref", "Отсылка"}, {"query", "Поисковый запрос"}, {"text", "Текст"},
+}
+
+func postKindLabel(k string) string {
+	for _, x := range postKinds {
+		if x.ID == k {
+			return x.Label
+		}
+	}
+	return ""
+}
+
+// ---------- moments and frames ----------
+
+// frameURL is the picture of a moment: the generated wide poster until real frames exist (epic VIDEO).
+func frameURL(t store.Title, sec int) string {
+	return "/poster/" + t.Slug + ".svg?wide=1&f=" + strconv.Itoa((sec/37)%24)
+}
+
+func clock(sec int) string {
+	return strconv.Itoa(sec/60) + ":" + strconv.Itoa(sec%60/10) + strconv.Itoa(sec%10)
+}
+
+type momentView struct {
+	Src, Label, Href string
+}
+
+func (s *Server) momentView(v *Viewer, m *store.Moment) *momentView {
+	if m == nil {
+		return nil
+	}
+	t, ok := s.st.TitleByID(m.TitleID)
+	if !ok || !v.Sees(&t) {
+		return nil
+	}
+	mv := &momentView{Src: frameURL(t, m.T), Label: t.Title, Href: titleURL(t)}
+	if m.S > 0 {
+		mv.Label += ", " + strconv.Itoa(m.S) + " сезон " + strconv.Itoa(m.E) + " серия"
+		mv.Href += "season-" + strconv.Itoa(m.S) + "/episode-" + strconv.Itoa(m.E)
+	}
+	if m.T > 0 {
+		mv.Label += " · " + clock(m.T)
+		mv.Href += "?t=" + strconv.Itoa(m.T)
+	}
+	return mv
+}
+
+// readMoment parses the moment fields of a form (title, s, e, mm:ss); an empty title means no moment.
+func (s *Server) readMoment(r *http.Request, v *Viewer, prefix string) (*store.Moment, string) {
+	tid, err := strconv.ParseInt(r.PostFormValue(prefix+"title"), 10, 64)
+	if err != nil || tid == 0 {
+		return nil, ""
+	}
+	t, ok := s.st.TitleByID(tid)
+	if !ok || !v.Sees(&t) {
+		return nil, "Такого сеттинга нет."
+	}
+	m := &store.Moment{TitleID: tid}
+	m.S, _ = strconv.Atoi(r.PostFormValue(prefix + "s"))
+	m.E, _ = strconv.Atoi(r.PostFormValue(prefix + "e"))
+	if len(t.Seasons) > 0 && (m.S != 0 || m.E != 0) {
+		if se := t.Season(m.S); se == nil || m.E < 1 || m.E > se.Aired {
+			return nil, "Такой серии ещё нет."
+		}
+	} else {
+		m.S, m.E = 0, 0
+	}
+	if x := strings.TrimSpace(r.PostFormValue(prefix + "t")); x != "" {
+		mm, ss, ok := strings.Cut(x, ":")
+		a, e1 := strconv.Atoi(mm)
+		b, e2 := strconv.Atoi(ss)
+		if !ok || e1 != nil || e2 != nil || a < 0 || b < 0 || b > 59 || a > 600 {
+			return nil, "Время — в виде мм:сс, например 12:40."
+		}
+		m.T = a*60 + b
+	}
+	return m, ""
+}
+
+// ---------- references ----------
+
+type refView struct {
+	Kind, Label, Sub, Href, Img string
+}
+
+// resolveRef turns "type" + a name or slug into a stored reference.
+func (s *Server) resolveRef(v *Viewer, typ, q string) (string, bool) {
+	q = strings.TrimSpace(q)
+	if q == "" {
+		return "", false
+	}
+	f := fold(q)
+	switch typ {
+	case "title":
+		for _, t := range s.st.Titles() {
+			if v.Sees(&t) && (fold(t.Title) == f || t.Slug == q) {
+				return "title:" + strconv.FormatInt(t.ID, 10), true
+			}
+		}
+	case "person":
+		for _, p := range s.st.People() {
+			if fold(p.Name) == f || p.Slug == q {
+				return "person:" + p.Slug, true
+			}
+		}
+	case "studio":
+		for _, x := range s.st.Studios() {
+			if fold(x.Name) == f || x.Slug == q {
+				return "studio:" + x.Slug, true
+			}
+		}
+	case "character":
+		for _, c := range s.st.Characters() {
+			if t, ok := s.st.TitleByID(c.TitleID); ok && v.Sees(&t) && (fold(c.Name) == f || c.Slug == q) {
+				return "character:" + c.Slug, true
+			}
+		}
+	}
+	return "", false
+}
+
+func (s *Server) refView(v *Viewer, ref string) *refView {
+	typ, key, ok := strings.Cut(ref, ":")
+	if !ok {
+		return nil
+	}
+	switch typ {
+	case "title":
+		id, _ := strconv.ParseInt(key, 10, 64)
+		if t, ok := s.st.TitleByID(id); ok && v.Sees(&t) {
+			return &refView{"title", t.Title, strconv.Itoa(t.Year) + " · " + kindLabel[t.Kind], titleURL(t), "/poster/" + t.Slug + ".svg"}
+		}
+	case "person":
+		if p, ok := s.st.Person(key); ok {
+			return &refView{"person", p.Name, "личность", "/p/" + key, "/img/person/" + key + ".svg"}
+		}
+	case "studio":
+		if x, ok := s.st.Studio(key); ok {
+			return &refView{"studio", x.Name, "студия", "/studio/" + key, "/img/studio/" + key + ".svg"}
+		}
+	case "character":
+		if c, ok := s.st.Character(key); ok {
+			if t, ok := s.st.TitleByID(c.TitleID); ok && v.Sees(&t) {
+				return &refView{"character", c.Name, "персонаж · " + t.Title, "/c/" + key, "/img/char/" + key + ".svg"}
+			}
+		}
+	}
+	return nil
+}
+
+// ---------- posts ----------
+
+type pagePostView struct {
+	store.PagePost
+	Login     string
+	KindLabel string
+	Ref       *refView
+	Illus     *momentView
+	LikeN     int
+	Liked     bool
+	Own       bool
+}
+
+type postsBox struct {
+	Owner  string
+	Back   string
+	Items  []pagePostView
+	Can    bool // contribute >= 1
+	Premod bool
+	Staff  bool
+	CSRF   string
+	Signed bool
+	Kinds  []struct{ ID, Label string }
+	Titles []store.Title // for the illustration and the quote moment
+	Error  string
+	Draft  map[string]string
+}
+
+func (s *Server) pagePostView(v *Viewer, p store.PagePost) pagePostView {
+	u, _ := s.st.UserByID(p.UserID)
+	pv := pagePostView{PagePost: p, Login: u.Login, KindLabel: postKindLabel(p.Kind), Illus: s.momentView(v, p.Illus), LikeN: len(p.Likes), Own: v.User != nil && p.UserID == v.ID()}
+	if p.Ref != "" {
+		pv.Ref = s.refView(v, p.Ref)
+	}
+	pv.Liked = v.User != nil && slices.Contains(p.Likes, v.ID())
+	return pv
+}
+
+func (s *Server) postsBox(v *Viewer, owner, back string) *postsBox {
+	c := v.Perm(perm.Contribute)
+	b := &postsBox{Owner: owner, Back: back, Can: v.User != nil && c >= 1, Premod: c < 2 && !v.Staff(), Staff: v.Staff(), CSRF: v.CSRF, Signed: v.User != nil, Kinds: postKinds, Draft: map[string]string{}}
+	for _, p := range s.st.PagePosts(owner, v.ID(), v.Staff()) {
+		b.Items = append(b.Items, s.pagePostView(v, p))
+	}
+	if b.Can {
+		for _, t := range s.publicTitles() {
+			if v.CanView(&t) {
+				b.Titles = append(b.Titles, t)
+			}
+		}
+	}
+	return b
+}
+
+// ownerPage checks a post owner and returns its page.
+func (s *Server) ownerPage(owner string) (string, bool) {
+	typ, key, _ := strings.Cut(owner, ":")
+	switch typ {
+	case "p":
+		_, ok := s.st.Person(key)
+		return "/p/" + key, ok
+	case "s":
+		_, ok := s.st.Studio(key)
+		return "/studio/" + key, ok
+	}
+	return "", false
+}
+
+// postPagePost handles POST /pposts: a new post on a person or studio page.
+func (s *Server) postPagePost(w http.ResponseWriter, r *http.Request) {
+	v := viewerOf(r)
+	c := v.Perm(perm.Contribute)
+	if v.User == nil || c < 1 {
+		s.forbidden(w, r, "Писать посты могут участники с подтверждённой почтой.")
+		return
+	}
+	owner := r.PostFormValue("owner")
+	page, ok := s.ownerPage(owner)
+	if !ok {
+		http.Error(w, "unknown page", http.StatusBadRequest)
+		return
+	}
+	p := store.PagePost{Owner: owner, UserID: v.ID(), Kind: r.PostFormValue("kind"),
+		Text: strings.TrimSpace(strings.ReplaceAll(r.PostFormValue("text"), "\r\n", "\n"))}
+	var errs []string
+	if postKindLabel(p.Kind) == "" {
+		p.Kind = "thought"
+	}
+	if n := utf8.RuneCountInString(p.Text); n == 0 || n > maxPostText || !utf8.ValidString(p.Text) {
+		errs = append(errs, "Текст: от 1 до "+strconv.Itoa(maxPostText)+" знаков.")
+	}
+	switch p.Kind {
+	case "ref":
+		if ref, ok := s.resolveRef(v, r.PostFormValue("reftype"), r.PostFormValue("ref")); ok {
+			p.Ref = ref
+		} else {
+			errs = append(errs, "Отсылка: не нашли такую запись — проверьте имя или название.")
+		}
+	case "query":
+		p.Query = strings.TrimSpace(r.PostFormValue("query"))
+		if n := utf8.RuneCountInString(p.Query); n == 0 || n > maxQuery {
+			errs = append(errs, "Поисковый запрос: от 1 до "+strconv.Itoa(maxQuery)+" знаков.")
+		}
+	}
+	m, merr := s.readMoment(r, v, "il_")
+	if merr != "" {
+		errs = append(errs, "Иллюстрация: "+merr)
+	}
+	p.Illus = m
+	if len(errs) > 0 {
+		s.renderOwnerWith(w, r, owner, http.StatusUnprocessableEntity, strings.Join(errs, " "), r.PostForm)
+		return
+	}
+	if !s.postLimit.Allow("c" + strconv.FormatInt(v.ID(), 10)) {
+		http.Error(w, "Слишком часто. Подождите минуту.", http.StatusTooManyRequests)
+		return
+	}
+	p.Status = store.PubPublished
+	if c < 2 && !v.Staff() {
+		p.Status = store.PubPending
+	}
+	if _, err := s.st.AddPagePost(p); err != nil {
+		http.Error(w, "internal error", 500)
+		return
+	}
+	m2 := "ppost-posted"
+	if p.Status == store.PubPending {
+		m2 = "ppost-pending"
+	}
+	redirect(w, r, withMsg(page+"#posts", m2))
+}
+
+// pageErr carries a refused post or quote form back to its page (per request).
+type pageErr struct {
+	owner, msg string
+	status     int
+	draft      map[string]string
+}
+
+type pageErrKey struct{}
+
+// ownerStatus applies a refused form to a page's box and returns the HTTP status.
+func ownerStatus(r *http.Request, owner string, b *postsBox) int {
+	pe, _ := r.Context().Value(pageErrKey{}).(*pageErr)
+	if pe == nil || pe.owner != owner {
+		return http.StatusOK
+	}
+	b.Error, b.Draft = pe.msg, pe.draft
+	return pe.status
+}
+
+// renderOwnerWith shows a person or studio page again with a form error and the posted values.
+func (s *Server) renderOwnerWith(w http.ResponseWriter, r *http.Request, owner string, status int, msg string, form map[string][]string) {
+	typ, key, _ := strings.Cut(owner, ":")
+	r.SetPathValue("slug", key)
+	draft := map[string]string{}
+	for k, vs := range form {
+		if len(vs) > 0 && k != "_csrf" {
+			draft[k] = vs[0]
+		}
+	}
+	r = r.WithContext(context.WithValue(r.Context(), pageErrKey{}, &pageErr{owner: owner, status: status, msg: msg, draft: draft}))
+	if typ == "p" {
+		s.personPage(w, r)
+	} else {
+		s.studioPage(w, r)
+	}
+}
+
+func (s *Server) likePagePost(w http.ResponseWriter, r *http.Request) {
+	v := viewerOf(r)
+	if v.User == nil {
+		redirect(w, r, "/login")
+		return
+	}
+	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	p, err := s.st.TogglePostLike(id, v.ID())
+	if errors.Is(err, store.ErrConflict) {
+		http.Error(w, "Свой пост отметить нельзя.", http.StatusConflict)
+		return
+	}
+	if err != nil {
+		s.notFound(w, r)
+		return
+	}
+	page, _ := s.ownerPage(p.Owner)
+	redirect(w, r, page+"#pp"+strconv.FormatInt(p.ID, 10))
+}
+
+// adminPagePost handles POST /admin/pposts/{id}: approve, reject or hide.
+func (s *Server) adminPagePost(w http.ResponseWriter, r *http.Request) {
+	v := s.requireStaff(w, r)
+	if v == nil {
+		return
+	}
+	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	status := map[string]string{"approve": store.PubPublished, "reject": store.PubRejected, "hide": store.PubHidden}[r.PostFormValue("action")]
+	if status == "" {
+		http.Error(w, "bad action", http.StatusBadRequest)
+		return
+	}
+	p, err := s.st.SetPagePostStatus(id, status, v.ID(), strings.TrimSpace(r.PostFormValue("note")))
+	if err != nil {
+		s.notFound(w, r)
+		return
+	}
+	page, _ := s.ownerPage(p.Owner)
+	if status != store.PubHidden {
+		s.notifyDecision(v.ID(), p.UserID, status == store.PubPublished, "Ваш пост ("+clip(p.Text, 40)+")", p.ModNote, page+"#pp"+strconv.FormatInt(p.ID, 10))
+	}
+	if r.PostFormValue("back") != "" {
+		redirect(w, r, withMsg(page+"#posts", "saved"))
+		return
+	}
+	redirect(w, r, "/admin/moderation?m=saved")
+}
+
+type modPagePost struct {
+	View        pagePostView
+	Owner, Href string
+}
+
+func (s *Server) pendingPagePosts(v *Viewer) []modPagePost {
+	var out []modPagePost
+	for _, p := range s.st.PendingPagePosts() {
+		page, _ := s.ownerPage(p.Owner)
+		out = append(out, modPagePost{s.pagePostView(v, p), s.ownerName(p.Owner), page})
+	}
+	return out
+}
+
+func (s *Server) ownerName(owner string) string {
+	typ, key, _ := strings.Cut(owner, ":")
+	if typ == "p" {
+		if p, ok := s.st.Person(key); ok {
+			return p.Name
+		}
+	} else if x, ok := s.st.Studio(key); ok {
+		return x.Name
+	}
+	return key
+}
