@@ -1,4 +1,4 @@
-// relay.go: the proxy mode of the command line (CLI_RND §3).
+// relay.go: the proxy and cache modes of the command line (CLI_RND §3–§4).
 package main
 
 import (
@@ -53,6 +53,34 @@ func proxyCmd(args []string) error {
 		return err
 	}
 	return listen(*addr, p, "proxy", origins)
+}
+
+func cacheCmd(args []string) error {
+	fs := flag.NewFlagSet("cache", flag.ContinueOnError)
+	addr := fs.String("addr", ":8081", "listen address")
+	dir := fs.String("w", "", "directory for the kept files (required)")
+	secret := secretFlag(fs)
+	fs.Usage = func() {
+		fmt.Fprintln(fs.Output(), "использование: bunshinjutsu cache ORIGIN… -w DIR [-addr :8081] [-s SECRET]")
+		fs.PrintDefaults()
+	}
+	origins, err := parseMixed(fs, args)
+	if err != nil {
+		return err
+	}
+	if *dir == "" {
+		fs.Usage()
+		return fmt.Errorf("нужна папка -w")
+	}
+	p, err := relay.NewProxy(origins, *secret)
+	if err != nil {
+		fs.Usage()
+		return err
+	}
+	if _, err := relay.NewCache(p, *dir); err != nil {
+		return err
+	}
+	return listen(*addr, p, "cache", origins)
 }
 
 // listen serves h until SIGINT / SIGTERM.

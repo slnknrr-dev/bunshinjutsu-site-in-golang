@@ -130,7 +130,12 @@ func (s *Server) serveMedia(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", ctype)
-	w.Header().Set("Cache-Control", "private, max-age=3600")
+	// only what a guest may watch is public: a cache mirror keeps nothing else (CLI_RND §4)
+	if t.Access == 0 && !t.Draft {
+		w.Header().Set("Cache-Control", "public, max-age=3600")
+	} else {
+		w.Header().Set("Cache-Control", "private, max-age=3600")
+	}
 	http.ServeContent(w, r, "", st.ModTime(), f) // supports Range requests
 }
 

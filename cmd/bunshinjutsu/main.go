@@ -5,8 +5,9 @@
 //	bunshinjutsu user role -login NAME -role ROLE [-r ./var]
 //	bunshinjutsu compact [-r ./var]
 //	bunshinjutsu proxy ORIGIN… [-addr :8081] [-s SECRET]
+//	bunshinjutsu cache ORIGIN… -w DIR [-addr :8081] [-s SECRET]
 //
-// The cache / merge / watch modes are reserved (CLI_RND).
+// The merge / watch modes are reserved (CLI_RND).
 package main
 
 import (
@@ -40,7 +41,8 @@ const usage = `bunshinjutsu — библиотека фильмов
   user role сменить роль существующего пользователя
   compact   свернуть журнал базы в снимок
   proxy     ретранслятор одного или нескольких сайтов
-  cache | merge | watch   зарезервировано, ещё не реализовано
+  cache     proxy, который лениво сохраняет общедоступные файлы в папку -w
+  merge | watch   зарезервировано, ещё не реализовано
 
 bunshinjutsu <команда> -h — флаги команды
 `
@@ -61,7 +63,9 @@ func main() {
 		err = compact(args)
 	case "proxy":
 		err = proxyCmd(args)
-	case "cache", "merge", "watch":
+	case "cache":
+		err = cacheCmd(args)
+	case "merge", "watch":
 		err = fmt.Errorf("%s: ещё не реализовано", cmd)
 	case "-h", "--help", "help":
 		fmt.Print(usage)

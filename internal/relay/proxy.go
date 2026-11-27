@@ -48,6 +48,8 @@ type Proxy struct {
 	secret  string
 	next    atomic.Uint64
 	now     func() time.Time
+	client  *http.Client // anonymous fetches of the cache
+	cache   *Cache       // nil in the proxy mode
 }
 
 // ParseOrigin accepts "http(s)://host:port" or "host:port".
@@ -68,7 +70,8 @@ func NewProxy(origins []string, secret string) (*Proxy, error) {
 	if len(origins) == 0 {
 		return nil, errors.New("proxy: at least one origin")
 	}
-	p := &Proxy{secret: secret, now: time.Now}
+	p := &Proxy{secret: secret, now: time.Now, client: &http.Client{Timeout: 10 * time.Minute,
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 	for _, s := range origins {
 		u, err := ParseOrigin(s)
 		if err != nil {
@@ -147,6 +150,9 @@ func (p *Proxy) probe(i int) bool {
 
 func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	p.clean(r)
+	if p.cache != nil && p.cache.serve(w, r, p) {
+		return
+	}
 	skip := map[int]bool{}
 	for {
 		i, sticky := p.pick(r, skip)
@@ -164,5 +170,33 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		p.origins[i].rp.ServeHTTP(w, r)
 		return
+	}
+}
+
+// fetch makes an anonymous GET (no cookies, no Range) to the first alive origin; used by the cache.
+func (p *Proxy) fetch(r *http.Request) (*http.Response, error) {
+	skip := map[int]bool{}
+	for {
+		i, _ := p.pick(&http.Request{Header: http.Header{}}, skip)
+		if i < 0 {
+			return nil, errors.New("all origins are down")
+		}
+		if !p.probe(i) {
+			skip[i] = true
+			continue
+		}
+		u := *p.origins[i].url
+		u.Path += r.URL.Path
+		u.RawQuery = r.URL.RawQuery
+		req, err := http.NewRequestWithContext(r.Context(), http.MethodGet, u.String(), nil)
+		if err != nil {
+			return nil, err
+		}
+		for _, h := range []string{HeaderClient, HeaderTime, HeaderSig} {
+			if v := r.Header.Get(h); v != "" {
+				req.Header.Set(h, v)
+			}
+		}
+		return p.client.Do(req)
 	}
 }
