@@ -6,8 +6,8 @@ Research and design live in `*_RND.md`. Overview and how to run: [README.md](REA
 
 Русская версия: [BACKLOG_RU.md](BACKLOG_RU.md).
 
-State as of 27 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9), editing reference data (§13), the administrator only from the command line (§3), scores, reviews, collections and the forum (§14), follows, the feed and notifications (§15), posts, quotes and the studio landing (§16);
-`go test ./...` — 60 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
+State as of 27 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9), editing reference data (§13), the administrator only from the command line (§3), scores, reviews, collections and the forum (§14), follows, the feed and notifications (§15), posts, quotes and the studio landing (§16), the command-line modes proxy / cache / merge / watch (§17);
+`go test ./...` — 72 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
 
 ---
 
@@ -33,7 +33,7 @@ flowchart LR
 | 3 | P2 | REFEDIT | editing, creation, history, undo and premoderation of people, studios, characters, dubs and setting makers — as for settings (§5). **Done** (§13, REFEDIT_RND). Deliberately absent: deleting records (breaks references) and changing a slug | [REFEDIT_RND.md](REFEDIT_RND.md) |
 | 4 | P2 | VIDEO | upload (`upload` right, premoderation) → ffmpeg → HLS fMP4 with a quality ladder (`-min/-max/-lazy`), separate `.m4a` for dubs, WebVTT; MSE player with dub, subtitle and quality menus, as in `mockup/public/player.js`. **Not started**: ffmpeg is not installed on the machine | — |
 | 5 | P3 | COMMUNITY | scores and the site rating, reviews and critiques, collections, forum. **Done** (§14, COMMUNITY_RND). The rest of the mockup — epics 8–10 | [COMMUNITY_RND.md](COMMUNITY_RND.md) |
-| 6 | P3 | CLI | modes `proxy / cache / merge / watch`, `-webm`, `-j -k`, `-min/-max/-lazy` from `../a-lot-of.txt`; they currently answer "not implemented" | — |
+| 6 | P3 | CLI | modes `proxy / cache / merge / watch` from `../a-lot-of.txt`. **Done** (§17, CLI_RND). `-webm`, `-j -k`, `-min/-max/-lazy` are the transcoder, epic 4; `-pwd -phc -l` are undescribed in the notes | [CLI_RND.md](CLI_RND.md) |
 | 7 | P1 | AUTH | the first administrator without "whoever registers first": `user add` / `user role` commands, last-admin protection, one process per base. **Done** (§3, §1, AUTH_RND) | [AUTH_RND.md](AUTH_RND.md) |
 | 8 | P3 | ACHIEVEMENTS | achievements, icons next to the name, timing achievements; they need player events (epic 4) | — |
 | 9 | P3 | FEED | following members, people, studios, collections and settings; the feed; notifications on the site and by e-mail. **Done** (§15, FEED_RND) | [FEED_RND.md](FEED_RND.md) |
@@ -56,7 +56,8 @@ One process, one data folder. Templates and static files are embedded in the bin
 
 ```mermaid
 flowchart TB
-    CLI["cmd/bunshinjutsu<br/>serve · user add · user role"] --> CFG["config<br/>flags + .kujojotaro"]
+    CLI["cmd/bunshinjutsu<br/>serve · user · proxy · cache · merge · watch"] --> CFG["config<br/>flags + .kujojotaro"]
+    CLI --> REL["relay · merge · watch<br/>modes without a database"]
     CLI --> WEB["web<br/>routes, templates, CSRF"]
     WEB --> PERM["perm<br/>roles × rights, presets"]
     WEB --> AUTH["auth<br/>PBKDF2, tokens, limiter"]
@@ -180,3 +181,13 @@ Range is supported, escaping the root (including via `\`) is refused. Without fi
 - Written by members with `contribute` ≥ 1; with `contribute` < 2 and not staff — premoderation ("Premoderation": "Posts", "Quotes"), the decision is a notification to the author (§15). Staff hide. "♥" is a set of members, one's own cannot be marked.
 - Posts and quotes go to the feed of the person's or studio's followers (§15).
 - The studio landing is built on request: works by year are split into eras of ⌈n/3⌉ ("Early years / Coming of age / Maturity"), plus the two works with the best site rating (§14) — three screens each: the work, "How it was made" (the makers), "What it left" (reviews). The version is `?v=`, an unknown one falls back to the first era. Scrolling is CSS `scroll-snap`, no scripts.
+
+## §17. Command-line modes
+
+`internal/relay` (proxy, cache, signature), `internal/merge`, `internal/watch`, `web/changes.go`; commands — `cmd/bunshinjutsu/relay.go`. In detail — CLI_RND.
+- `proxy ORIGIN…` — round robin, a dead node is skipped for 30 s (the connection is checked before sending, so a POST body goes to a live one), the `bj_node` cookie keeps a viewer on a node; the answer carries `X-Bunshin-Node`.
+- `-s SECRET`: `X-Bunshin-Client` / `-Time` / `-Sig` = HMAC-SHA256; `serve` with `proxy_secret` (or `BUNSHIN_PROXY_SECRET`) takes the address from a signature no older than 60 s — for limits and the list of sessions (§3). The proxy removes the same headers coming from a viewer.
+- `cache … -w DIR` keeps GETs to `/media`, `/poster`, `/static`: a miss is downloaded anonymously (no cookies or Range) and kept only if 200, `Cache-Control: public` and no `Set-Cookie`; otherwise the viewer's request goes to a node. The site's `/media` is `public` only for a setting with no access level and not a draft (§10); the site sets no CSRF cookie on files.
+- Mirror layout: `DIR/media/<slug>/…` as on the site, the rest — `DIR/x/<sha256>.<ext>`; writing is a temporary file and a rename; one download per file; serving is `ServeContent` with Range and `X-Bunshin-Cache: hit|miss`.
+- `merge FROM TO [-n] [-force]` moves only `media/`: `+` new, the same (size and SHA-256) — silently, `!` conflict, `~` replaced with `-force`; links and `.part-*` are skipped.
+- `/changes.json?after=<ns>` — the feed (§15) of a guest following everything: up to 100 events, newest first. `watch ORIGIN` prints the last 20 and then only what is new.
