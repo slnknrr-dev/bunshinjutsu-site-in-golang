@@ -271,3 +271,38 @@ func TestUploadsOff(t *testing.T) {
 		t.Fatalf("accepted: %d", code)
 	}
 }
+
+// TestUploadGuards: only the upload address skips the middleware's CSRF check, and a member
+// cannot upload into a title whose video is above their access level.
+func TestUploadGuards(t *testing.T) {
+	e := newEnv(t)
+	e.srv.tc = &fakeTC{}
+	up := e.verified("uploader")
+	var open, locked store.Title
+	for _, x := range e.st.Titles() {
+		if !x.Draft && x.Access == 0 && open.ID == 0 {
+			open = x
+		} else if !x.Draft && x.Access == 0 && locked.ID == 0 {
+			locked = x
+		}
+	}
+	for _, p := range []string{titleURL(open) + "review", titleURL(open) + "edit", "/comment", "/follow"} {
+		if code, _ := up.upload(p, "-", map[string]string{"kind": "video"}, "", ""); code != 403 {
+			t.Fatalf("multipart POST %s without a token: %d", p, code)
+		}
+	}
+	locked.Access = 2
+	if _, err := e.st.PutTitle(locked); err != nil {
+		t.Fatal(err)
+	}
+	part := "film"
+	if len(locked.Seasons) > 0 {
+		part = "s1e1"
+	}
+	if code, _ := up.upload(titleURL(locked)+"upload", "", map[string]string{"part": part, "kind": "video"}, "a.mp4", "x"); code != 403 || len(e.st.Uploads("")) != 0 {
+		t.Fatalf("upload above the access level: %d", code)
+	}
+	if code, _ := up.get(titleURL(locked) + "upload"); code != 403 {
+		t.Fatalf("form above the access level: %d", code)
+	}
+}
