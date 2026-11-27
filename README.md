@@ -33,6 +33,7 @@ While `smtp.host` is not set, e-mails (confirmation, password reset) are saved t
 - Posts and quotes on people and studio pages, the studio landing by eras.
 - Comments, admin panel, premoderation.
 - Own store: an event journal with fsync and a snapshot.
+- Command-line modes: the `proxy` relay, the lazy file mirror `cache`, moving files with `merge`, the `watch` watcher.
 
 Details — Part II of [BACKLOG.md](BACKLOG.md); research — `*_RND.md`.
 
@@ -52,6 +53,17 @@ smtp.from = BunshinJutsu <robot@example.org>
 smtp.tls  = starttls      # starttls | tls | none
 # the password is better passed via BUNSHIN_SMTP_PASS
 ```
+
+## Relay, mirror, watcher
+
+```bash
+bunshinjutsu proxy site-a:8080 site-b:8080 -addr :8081 -s SECRET   # round robin, sticky node, signed address
+bunshinjutsu cache https://example.org -w ./mirror -addr :8081    # keeps public files, serves them with Range
+bunshinjutsu merge ./mirror ./var                                   # media/ files from the mirror onto your site (-n — report only)
+bunshinjutsu watch https://example.org -every 60s                    # what is new on the site — a line to stdout
+```
+
+A site behind `proxy -s` needs the same secret: `proxy_secret` in `.kujojotaro` or `BUNSHIN_PROXY_SECRET` — otherwise the address from the headers is not accepted.
 
 ## Video
 
