@@ -139,9 +139,9 @@ func (s *Server) settingPageWith(w http.ResponseWriter, r *http.Request, t *stor
 	if d.Alt {
 		d.Vote.Back += "?layout=alt"
 	}
-	for _, x := range s.publicTitles() {
+	for _, x := range s.refsBase().list {
 		if x.Kind == t.Kind && x.ID != t.ID {
-			d.Similar = append(d.Similar, x)
+			d.Similar = append(d.Similar, *x)
 			if len(d.Similar) == 5 {
 				break
 			}

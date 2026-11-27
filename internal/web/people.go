@@ -7,13 +7,14 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"sync"
 
 	"bunshinjutsu/internal/store"
 )
 
 // People, characters and studios: pages, the credits block of a setting and
 // generated portraits. Filmographies are derived from credits, characters and
-// dubs on every request; the whole reference set is a few hundred records.
+// dubs; the reference set is built once per change of the base (refsCache, BACKLOG §8).
 
 var personRole = map[string]string{
 	store.RoleAuthor: "Автор произведения", store.RoleDirector: "Режиссёр", store.RoleWriter: "Сценарист",
@@ -41,7 +42,8 @@ func originalRole(k store.Kind) string {
 	return store.RoleActor
 }
 
-// refs is a per-request snapshot of the reference data.
+// refs is a snapshot of the reference data. It is shared between requests
+// and must never be modified after refsFor returns it.
 type refs struct {
 	people  map[string]store.Person
 	studios map[string]store.Studio
@@ -49,18 +51,98 @@ type refs struct {
 	charsOf map[int64][]store.Character
 	dubsOf  map[int64][]store.Dub
 	credits map[int64]store.Credits
-	titles  map[int64]store.Title // only the titles the viewer may see
+	titles  map[int64]*store.Title // only the titles the viewer may see
+	drafts  []*store.Title         // in the cached base: drafts, kept out of titles
+	list    []*store.Title         // in the cached base: titles without drafts, by ID
+	folded  map[string]string      // name -> fold(name) for every name search compares
+
+	peopleList []store.Person    // sorted by name: search walks them in the order it shows
+	charList   []store.Character // by name, slug
+	studioList []store.Studio    // by name
 }
 
+// refsCache keeps the base built for the last store sequence number.
+type refsCache struct {
+	mu   sync.Mutex
+	seq  int64
+	base *refs
+}
+
+// refs returns the reference data as v sees it: the cached base when v sees no
+// drafts (guests, almost every member), else a copy of its title map plus v's drafts.
 func (s *Server) refs(v *Viewer) *refs {
+	base := s.refsBase()
+	var mine []*store.Title
+	for _, t := range base.drafts {
+		if v.Sees(t) {
+			mine = append(mine, t)
+		}
+	}
+	if len(mine) == 0 {
+		return base
+	}
+	x := *base
+	x.titles = make(map[int64]*store.Title, len(base.titles)+len(mine))
+	for id, t := range base.titles {
+		x.titles[id] = t
+	}
+	for _, t := range mine {
+		x.titles[t.ID] = t
+	}
+	return &x
+}
+
+func (s *Server) refsBase() *refs {
+	seq := s.st.Seq() // read first: data read later can only be newer
+	s.rc.mu.Lock()
+	defer s.rc.mu.Unlock()
+	if s.rc.base != nil && s.rc.seq == seq {
+		return s.rc.base
+	}
+	s.rc.base, s.rc.seq = s.buildRefs(), seq
+	return s.rc.base
+}
+
+func (s *Server) buildRefs() *refs {
 	x := &refs{
 		people: map[string]store.Person{}, studios: map[string]store.Studio{}, chars: map[string]store.Character{},
 		charsOf: map[int64][]store.Character{}, dubsOf: map[int64][]store.Dub{}, credits: map[int64]store.Credits{},
-		titles: map[int64]store.Title{},
+		titles: map[int64]*store.Title{}, folded: map[string]string{},
+	}
+	add := func(names ...string) {
+		for _, n := range names {
+			if _, ok := x.folded[n]; !ok && n != "" {
+				x.folded[n] = fold(n)
+			}
+		}
+	}
+	foldAll := func() {
+		for _, t := range x.titles {
+			add(t.Title, t.Orig, t.Director)
+			add(t.Cast...)
+			add(t.Countries...)
+		}
+		for _, t := range x.drafts {
+			add(t.Title, t.Orig, t.Director)
+			add(t.Cast...)
+			add(t.Countries...)
+		}
+		for _, p := range x.people {
+			add(p.Name, p.Orig)
+		}
+		for _, st := range x.studios {
+			add(st.Name)
+		}
+		for _, c := range x.chars {
+			add(c.Name)
+		}
 	}
 	for _, t := range s.st.Titles() {
-		if v.Sees(&t) {
-			x.titles[t.ID] = t
+		if t.Draft {
+			x.drafts = append(x.drafts, &t)
+		} else {
+			x.titles[t.ID] = &t
+			x.list = append(x.list, &t)
 		}
 	}
 	for _, p := range s.st.People() {
@@ -79,6 +161,21 @@ func (s *Server) refs(v *Viewer) *refs {
 	for _, c := range s.st.AllCredits() {
 		x.credits[c.TitleID] = c
 	}
+	foldAll()
+	for _, p := range x.people {
+		x.peopleList = append(x.peopleList, p)
+	}
+	slices.SortFunc(x.peopleList, func(a, b store.Person) int { return cmp.Or(cmp.Compare(a.Name, b.Name), cmp.Compare(a.Slug, b.Slug)) })
+	for _, c := range x.chars {
+		x.charList = append(x.charList, c)
+	}
+	slices.SortFunc(x.charList, func(a, b store.Character) int {
+		return cmp.Or(cmp.Compare(a.Name, b.Name), cmp.Compare(a.Slug, b.Slug))
+	})
+	for _, st := range x.studios {
+		x.studioList = append(x.studioList, st)
+	}
+	slices.SortFunc(x.studioList, func(a, b store.Studio) int { return cmp.Or(cmp.Compare(a.Name, b.Name), cmp.Compare(a.Slug, b.Slug)) })
 	return x
 }
 
@@ -97,12 +194,12 @@ func (x *refs) works(person string) []work {
 		c := x.credits[id]
 		for _, r := range store.MakerRoles {
 			if c.ByRole(r) == person {
-				out = append(out, work{T: t, Role: r})
+				out = append(out, work{T: *t, Role: r})
 			}
 		}
 		for _, ch := range x.charsOf[id] {
 			if ch.Original == person {
-				out = append(out, work{T: t, Role: originalRole(t.Kind), Character: &ch})
+				out = append(out, work{T: *t, Role: originalRole(t.Kind), Character: &ch})
 			}
 		}
 		for _, d := range x.dubsOf[id] {
@@ -110,7 +207,7 @@ func (x *refs) works(person string) []work {
 			for _, v := range d.Cast {
 				if v.Person == person {
 					ch := x.chars[v.Character]
-					out = append(out, work{T: t, Role: store.RoleDubber, Character: &ch, Studio: &st})
+					out = append(out, work{T: *t, Role: store.RoleDubber, Character: &ch, Studio: &st})
 				}
 			}
 		}
@@ -130,7 +227,7 @@ func (x *refs) studioWorks(slug string) []store.Title {
 			ok = ok || d.Studio == slug
 		}
 		if ok {
-			out = append(out, t)
+			out = append(out, *t)
 		}
 	}
 	slices.SortFunc(out, func(a, b store.Title) int { return cmp.Or(cmp.Compare(b.Year, a.Year), cmp.Compare(a.ID, b.ID)) })

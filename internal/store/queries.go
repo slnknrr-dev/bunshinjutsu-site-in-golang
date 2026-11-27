@@ -172,6 +172,13 @@ func (s *Store) Titles() []Title {
 	return out
 }
 
+// Seq is the number of the last event: any change to the base raises it (caches key on it).
+func (s *Store) Seq() int64 {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.st.Seq
+}
+
 func (s *Store) TitleCount() int {
 	s.mu.RLock()
 	defer s.mu.RUnlock()

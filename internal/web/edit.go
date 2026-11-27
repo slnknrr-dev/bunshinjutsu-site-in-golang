@@ -31,16 +31,7 @@ func (v *Viewer) Sees(t *store.Title) bool {
 }
 
 // publicTitles is the catalogue without drafts.
-func (s *Server) publicTitles() []store.Title {
-	all := s.st.Titles()
-	out := all[:0]
-	for _, t := range all {
-		if !t.Draft {
-			out = append(out, t)
-		}
-	}
-	return out
-}
+func (s *Server) publicTitles() []store.Title { return vals(s.refsBase().list) }
 
 // ---------- form ----------
 

@@ -146,23 +146,52 @@ func ruKey(s string) string {
 }
 
 func (f Filter) Apply(all []store.Title) []store.Title {
-	var out []store.Title
+	ps := make([]*store.Title, len(all))
 	for i := range all {
-		if f.Match(&all[i]) {
-			out = append(out, all[i])
+		ps[i] = &all[i]
+	}
+	return vals(f.apply(ps))
+}
+
+// apply filters and sorts pointers: titles are large, swapping values dominated big catalogues.
+func (f Filter) apply(all []*store.Title) []*store.Title {
+	var out []*store.Title
+	for _, t := range all {
+		if f.Match(t) {
+			out = append(out, t)
 		}
 	}
-	slices.SortStableFunc(out, func(a, b store.Title) int {
+	var keys map[*store.Title]string
+	if f.Sort == "title" {
+		keys = ruKeys(out)
+	}
+	slices.SortStableFunc(out, func(a, b *store.Title) int {
 		switch f.Sort {
 		case "rating":
-			return cmpF(rating(&b, f.RSrc), rating(&a, f.RSrc))
+			return cmpF(rating(b, f.RSrc), rating(a, f.RSrc))
 		case "year":
 			return b.Year - a.Year
 		case "title":
-			return strings.Compare(ruKey(a.Title), ruKey(b.Title))
+			return strings.Compare(keys[a], keys[b])
 		}
 		return strings.Compare(b.Added, a.Added)
 	})
+	return out
+}
+
+func ruKeys(ts []*store.Title) map[*store.Title]string {
+	m := make(map[*store.Title]string, len(ts))
+	for _, t := range ts {
+		m[t] = ruKey(t.Title)
+	}
+	return m
+}
+
+func vals(ps []*store.Title) []store.Title {
+	out := make([]store.Title, len(ps))
+	for i, p := range ps {
+		out[i] = *p
+	}
 	return out
 }
 
@@ -238,9 +267,9 @@ func (s *Server) catalogPage(w http.ResponseWriter, r *http.Request, sc scope) {
 	if view != "cards" && view != "compact" {
 		view = "grid"
 	}
-	all := s.publicTitles()
+	all := s.refsBase().list // shared: read only
 	f := parseFilter(q, sc)
-	list := f.Apply(all)
+	list := f.apply(all)
 	d := &catalogData{
 		Scope: sc, F: f, View: view, Count: len(list), Active: activeFilters(q),
 		Genres: Genres, Countries: Countries, Sources: Sources,
@@ -264,12 +293,12 @@ func (s *Server) catalogPage(w http.ResponseWriter, r *http.Request, sc scope) {
 				d.Pages = append(d.Pages, i)
 			}
 		}
-		d.Items = list[min((page-1)*per, len(list)):min(page*per, len(list))]
+		d.Items = vals(list[min((page-1)*per, len(list)):min(page*per, len(list))])
 	}
 	if view != "compact" {
 		top := slices.Clone(all)
-		slices.SortStableFunc(top, func(a, b store.Title) int { return cmpF(b.Ratings.Site, a.Ratings.Site) })
-		d.Top = top[:min(8, len(top))]
+		slices.SortStableFunc(top, func(a, b *store.Title) int { return cmpF(b.Ratings.Site, a.Ratings.Site) })
+		d.Top = vals(top[:min(8, len(top))])
 	}
 	if sc.Home && len(q) == 0 {
 		d.Latest = latest(all, 14)
@@ -281,16 +310,16 @@ func (s *Server) catalogPage(w http.ResponseWriter, r *http.Request, sc scope) {
 	s.render(w, r, http.StatusOK, "catalog", p)
 }
 
-func latest(all []store.Title, n int) []latestEp {
+func latest(all []*store.Title, n int) []latestEp {
 	var out []latestEp
 	sorted := slices.Clone(all)
-	slices.SortStableFunc(sorted, func(a, b store.Title) int { return strings.Compare(b.Added, a.Added) })
+	slices.SortStableFunc(sorted, func(a, b *store.Title) int { return strings.Compare(b.Added, a.Added) })
 	for _, t := range sorted {
 		if len(t.Seasons) == 0 {
 			continue
 		}
 		last := t.Seasons[len(t.Seasons)-1]
-		out = append(out, latestEp{T: t, S: last.N, E: last.Aired})
+		out = append(out, latestEp{T: *t, S: last.N, E: last.Aired})
 		if len(out) == n {
 			break
 		}
@@ -298,12 +327,14 @@ func latest(all []store.Title, n int) []latestEp {
 	return out
 }
 
-func alphabet(list []store.Title) ([]alphaGroup, []letterLink) {
+func alphabet(list []*store.Title) ([]alphaGroup, []letterLink) {
 	sorted := slices.Clone(list)
-	slices.SortStableFunc(sorted, func(a, b store.Title) int { return strings.Compare(ruKey(a.Title), ruKey(b.Title)) })
+	keys := ruKeys(sorted)
+	slices.SortStableFunc(sorted, func(a, b *store.Title) int { return strings.Compare(keys[a], keys[b]) })
 	idx := map[string]int{}
 	var groups []alphaGroup
-	for _, t := range sorted {
+	for _, p := range sorted {
+		t := *p
 		l := firstLetter(&t)
 		i, ok := idx[l]
 		if !ok {
@@ -341,12 +372,12 @@ func (s *Server) mangaCatalog(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) random(w http.ResponseWriter, r *http.Request) {
-	all := s.publicTitles()
+	all := s.refsBase().list
 	if len(all) == 0 {
 		redirect(w, r, "/")
 		return
 	}
-	http.Redirect(w, r, titleURL(all[rand.IntN(len(all))]), http.StatusFound)
+	http.Redirect(w, r, titleURL(*all[rand.IntN(len(all))]), http.StatusFound)
 }
 
 // apiPreview feeds the hover preview (static/app.js).

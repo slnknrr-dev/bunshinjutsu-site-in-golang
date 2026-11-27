@@ -9,6 +9,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"bunshinjutsu/internal/store"
 )
@@ -37,7 +39,47 @@ var searchTokenRe = regexp.MustCompile(`([\p{L}]+):(?:"([^"]*)"|(\S+))`)
 // fold makes comparisons case- and ё-insensitive.
 func fold(s string) string { return strings.ReplaceAll(strings.ToLower(s), "ё", "е") }
 
-func has(s, sub string) bool { return sub != "" && strings.Contains(fold(s), sub) }
+func foldRune(r rune) rune {
+	if r = unicode.ToLower(r); r == 'ё' {
+		return 'е'
+	}
+	return r
+}
+
+// has reports whether fold(s) contains sub (already folded) without building fold(s):
+// search calls it for every name in the base (BACKLOG §9).
+func has(s, sub string) bool {
+	if sub == "" {
+		return false
+	}
+	for i := 0; i < len(s); {
+		if foldPrefix(s[i:], sub) {
+			return true
+		}
+		_, n := utf8.DecodeRuneInString(s[i:])
+		i += n
+	}
+	return false
+}
+
+// has is has with the names of the base folded once, when the cached base was built.
+func (x *refs) has(s, sub string) bool {
+	if f, ok := x.folded[s]; ok {
+		return sub != "" && strings.Contains(f, sub)
+	}
+	return has(s, sub)
+}
+
+func foldPrefix(s, sub string) bool {
+	for _, want := range sub {
+		r, n := utf8.DecodeRuneInString(s)
+		if n == 0 || foldRune(r) != want {
+			return false
+		}
+		s = s[n:]
+	}
+	return true
+}
 
 type query struct {
 	Text string            // folded free text
@@ -88,46 +130,52 @@ func (x *refs) personName(slug string) string {
 func (x *refs) studioName(slug string) string { return x.studios[slug].Name }
 
 func (x *refs) titleMatches(t *store.Title, q query) bool {
-	f := q.F
-	c := x.credits[t.ID]
-	chars := x.charsOf[t.ID]
-	dubs := x.dubsOf[t.ID]
-	anyChar := func(ok func(store.Character) bool) bool { return slices.ContainsFunc(chars, ok) }
-	checks := map[string]func(v string) bool{
-		"author":   func(v string) bool { return has(x.personName(c.Author), v) },
-		"director": func(v string) bool { return has(x.personName(c.Director), v) || has(t.Director, v) },
-		"writer":   func(v string) bool { return has(x.personName(c.Writer), v) },
-		"composer": func(v string) bool { return has(x.personName(c.Composer), v) },
-		"producer": func(v string) bool { return has(x.personName(c.Producer), v) },
-		"actor": func(v string) bool {
-			return !animated(t.Kind) && (anyChar(func(ch store.Character) bool { return has(x.personName(ch.Original), v) }) ||
-				slices.ContainsFunc(t.Cast, func(n string) bool { return has(n, v) }))
-		},
-		"seiyu": func(v string) bool {
-			return animated(t.Kind) && anyChar(func(ch store.Character) bool { return has(x.personName(ch.Original), v) })
-		},
-		"dub": func(v string) bool {
-			return slices.ContainsFunc(dubs, func(d store.Dub) bool {
-				return has(x.studioName(d.Studio), v) || slices.ContainsFunc(d.Cast, func(vc store.DubVoice) bool { return has(x.personName(vc.Person), v) })
-			})
-		},
-		"studio": func(v string) bool {
-			return has(x.studioName(c.Studio), v) || slices.ContainsFunc(dubs, func(d store.Dub) bool { return has(x.studioName(d.Studio), v) })
-		},
-		"character": func(v string) bool { return anyChar(func(ch store.Character) bool { return has(ch.Name, v) }) },
-		"genre": func(v string) bool {
-			return slices.ContainsFunc(t.Genres, func(g string) bool { return strings.HasPrefix(fold(g), v) })
-		},
-		"year":    func(v string) bool { return strconv.Itoa(t.Year) == v },
-		"country": func(v string) bool { return slices.ContainsFunc(t.Countries, func(s string) bool { return has(s, v) }) },
-		"kind":    func(v string) bool { return has(kindLabel[t.Kind], v) || has(kindPlural[t.Kind], v) },
-	}
-	for id, v := range f {
-		if !checks[id](v) {
+	for id, v := range q.F {
+		if !x.titleHas(t, id, v) {
 			return false
 		}
 	}
-	return q.Text == "" || has(t.Title, q.Text) || has(t.Orig, q.Text)
+	return q.Text == "" || x.has(t.Title, q.Text) || x.has(t.Orig, q.Text)
+}
+
+// titleHas checks one key:value refinement (a switch, not a map of closures: it runs for every title).
+func (x *refs) titleHas(t *store.Title, id, v string) bool {
+	c := x.credits[t.ID]
+	anyChar := func(ok func(store.Character) bool) bool { return slices.ContainsFunc(x.charsOf[t.ID], ok) }
+	switch id {
+	case "author":
+		return x.has(x.personName(c.Author), v)
+	case "director":
+		return x.has(x.personName(c.Director), v) || x.has(t.Director, v)
+	case "writer":
+		return x.has(x.personName(c.Writer), v)
+	case "composer":
+		return x.has(x.personName(c.Composer), v)
+	case "producer":
+		return x.has(x.personName(c.Producer), v)
+	case "actor":
+		return !animated(t.Kind) && (anyChar(func(ch store.Character) bool { return x.has(x.personName(ch.Original), v) }) ||
+			slices.ContainsFunc(t.Cast, func(n string) bool { return x.has(n, v) }))
+	case "seiyu":
+		return animated(t.Kind) && anyChar(func(ch store.Character) bool { return x.has(x.personName(ch.Original), v) })
+	case "dub":
+		return slices.ContainsFunc(x.dubsOf[t.ID], func(d store.Dub) bool {
+			return x.has(x.studioName(d.Studio), v) || slices.ContainsFunc(d.Cast, func(vc store.DubVoice) bool { return x.has(x.personName(vc.Person), v) })
+		})
+	case "studio":
+		return x.has(x.studioName(c.Studio), v) || slices.ContainsFunc(x.dubsOf[t.ID], func(d store.Dub) bool { return x.has(x.studioName(d.Studio), v) })
+	case "character":
+		return anyChar(func(ch store.Character) bool { return x.has(ch.Name, v) })
+	case "genre":
+		return slices.ContainsFunc(t.Genres, func(g string) bool { return strings.HasPrefix(fold(g), v) })
+	case "year":
+		return strconv.Itoa(t.Year) == v
+	case "country":
+		return slices.ContainsFunc(t.Countries, func(s string) bool { return x.has(s, v) })
+	case "kind":
+		return x.has(kindLabel[t.Kind], v) || x.has(kindPlural[t.Kind], v)
+	}
+	return false
 }
 
 // ---------- page ----------
@@ -146,7 +194,7 @@ type filterChip struct{ Label, Value, Href string }
 
 type charHit struct {
 	C store.Character
-	T store.Title
+	T *store.Title // shared with refs: read only
 }
 
 type searchData struct {
@@ -182,8 +230,8 @@ func (x *refs) search(q query, role string) searchResult {
 	f, anyF := q.F, len(q.F) > 0
 	matched := map[int64]bool{}
 	for _, t := range x.titles {
-		if x.titleMatches(&t, q) {
-			r.titles = append(r.titles, t)
+		if x.titleMatches(t, q) {
+			r.titles = append(r.titles, *t)
 			matched[t.ID] = true
 		}
 	}
@@ -205,15 +253,14 @@ func (x *refs) search(q query, role string) searchResult {
 	if roleF == "" && f["dub"] != "" {
 		roleF = store.RoleDubber
 	}
-	for _, p := range x.people {
-		if (roleF == "" || slices.Contains(p.Roles, roleF)) && (personQ == "" && !anyF || has(p.Name, personQ) || has(p.Orig, personQ)) {
+	for _, p := range x.peopleList { // sorted by name in the cached base
+		if (roleF == "" || slices.Contains(p.Roles, roleF)) && (personQ == "" && !anyF || x.has(p.Name, personQ) || x.has(p.Orig, personQ)) {
 			r.people = append(r.people, p)
 		}
 	}
-	slices.SortFunc(r.people, func(a, b store.Person) int { return cmp.Compare(a.Name, b.Name) })
 
 	// characters: by name, or those of the matched titles when only filters are set
-	for _, c := range x.chars {
+	for _, c := range x.charList { // sorted by name, slug
 		t, visible := x.titles[c.TitleID]
 		if !visible {
 			continue
@@ -221,9 +268,9 @@ func (x *refs) search(q query, role string) searchResult {
 		ok := false
 		switch {
 		case f["character"] != "":
-			ok = has(c.Name, f["character"]) && matched[c.TitleID]
+			ok = x.has(c.Name, f["character"]) && matched[c.TitleID]
 		case q.Text != "":
-			ok = has(c.Name, q.Text)
+			ok = x.has(c.Name, q.Text)
 		case anyF:
 			ok = matched[c.TitleID]
 		}
@@ -231,26 +278,24 @@ func (x *refs) search(q query, role string) searchResult {
 			r.chars = append(r.chars, charHit{c, t})
 		}
 	}
-	slices.SortFunc(r.chars, func(a, b charHit) int {
-		return cmp.Or(cmp.Compare(a.C.Name, b.C.Name), cmp.Compare(a.C.Slug, b.C.Slug))
-	})
 
 	// studios: by name, or the studios of the matched titles
 	studioQ := cmp.Or(f["studio"], f["dub"], q.Text)
-	for _, s := range x.studios {
+	made := map[string]bool{}
+	for id := range matched {
+		made[x.credits[id].Studio] = true
+	}
+	for _, s := range x.studioList { // sorted by name
 		ok := !anyF && studioQ == ""
 		if studioQ != "" {
-			ok = has(s.Name, studioQ)
+			ok = x.has(s.Name, studioQ)
 		} else if anyF {
-			for id := range matched {
-				ok = ok || x.credits[id].Studio == s.Slug
-			}
+			ok = made[s.Slug]
 		}
 		if ok {
 			r.studios = append(r.studios, s)
 		}
 	}
-	slices.SortFunc(r.studios, func(a, b store.Studio) int { return cmp.Compare(a.Name, b.Name) })
 	return r
 }
 
@@ -356,7 +401,10 @@ func (s *Server) suggest(v *Viewer, raw string) ([]suggestGroup, []string) {
 	add("Произведения", it)
 	it = nil
 	for _, p := range res.people {
-		if has(p.Name, key) || has(p.Orig, key) {
+		if len(it) == 4 { // the lists are sorted: the first matches are the ones shown
+			break
+		}
+		if x.has(p.Name, key) || x.has(p.Orig, key) {
 			roles := make([]string, 0, len(p.Roles))
 			for _, rl := range p.Roles {
 				roles = append(roles, personRole[rl])
@@ -367,14 +415,20 @@ func (s *Server) suggest(v *Viewer, raw string) ([]suggestGroup, []string) {
 	add("Личности", capN(true, it, 4))
 	it = nil
 	for _, c := range res.chars {
-		if has(c.C.Name, key) {
+		if len(it) == 3 {
+			break
+		}
+		if x.has(c.C.Name, key) {
 			it = append(it, suggestItem{"/c/" + c.C.Slug, "/img/char/" + c.C.Slug + ".svg", c.C.Name, c.T.Title})
 		}
 	}
 	add("Персонажи", capN(true, it, 3))
 	it = nil
 	for _, st := range res.studios {
-		if has(st.Name, key) {
+		if len(it) == 3 {
+			break
+		}
+		if x.has(st.Name, key) {
 			it = append(it, suggestItem{"/studio/" + st.Slug, "/img/studio/" + st.Slug + ".svg", st.Name, studioKind[st.Kind]})
 		}
 	}

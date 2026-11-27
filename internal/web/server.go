@@ -40,7 +40,8 @@ type Server struct {
 	mailMu   sync.Mutex
 	mailLast map[string]time.Time // "uid|href" -> last episode e-mail (notify.go)
 
-	rk refKinds // reference edit kinds (refkinds.go)
+	rk refKinds  // reference edit kinds (refkinds.go)
+	rc refsCache // reference data per store sequence (people.go)
 
 	tc       transcoder // nil: video processing is off (video.go)
 	wake     chan struct{}
