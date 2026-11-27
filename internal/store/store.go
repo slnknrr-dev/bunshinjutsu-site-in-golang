@@ -158,6 +158,7 @@ type Store struct {
 	postsOfOwner map[string][]int64 // "p:<slug>" / "s:<slug>" -> page post IDs, oldest first
 	quotesOf     map[string][]int64 // person slug -> quote IDs, oldest first
 	awardsOf     map[int64][]string // user -> award IDs, oldest first
+	refsGen      int64              // see RefsGen
 
 	now func() time.Time
 }
@@ -536,6 +537,10 @@ func (s *Store) bump(kind string, id int64) {
 }
 
 func (s *Store) applyPut(op string, v any) {
+	switch v.(type) {
+	case *Title, *Person, *Studio, *Character, *Dub, *Credits, *Vote:
+		s.refsGen++
+	}
 	switch x := v.(type) {
 	case *User:
 		if old, ok := s.st.Users[x.ID]; ok {

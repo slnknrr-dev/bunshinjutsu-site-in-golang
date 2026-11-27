@@ -172,11 +172,13 @@ func (s *Store) Titles() []Title {
 	return out
 }
 
-// Seq is the number of the last event: any change to the base raises it (caches key on it).
-func (s *Store) Seq() int64 {
+// RefsGen grows with every change of titles, people, studios, characters, dubs,
+// credits and votes — what the site's reference cache is built from (BACKLOG §8).
+// Sessions, comments, watches and the like leave it alone.
+func (s *Store) RefsGen() int64 {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	return s.st.Seq
+	return s.refsGen
 }
 
 func (s *Store) TitleCount() int {

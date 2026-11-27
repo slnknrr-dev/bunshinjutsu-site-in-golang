@@ -61,7 +61,7 @@ type refs struct {
 	studioList []store.Studio    // by name
 }
 
-// refsCache keeps the base built for the last store sequence number.
+// refsCache keeps the base built for the store's last RefsGen.
 type refsCache struct {
 	mu   sync.Mutex
 	seq  int64
@@ -93,7 +93,7 @@ func (s *Server) refs(v *Viewer) *refs {
 }
 
 func (s *Server) refsBase() *refs {
-	seq := s.st.Seq() // read first: data read later can only be newer
+	seq := s.st.RefsGen() // read first: data read later can only be newer
 	s.rc.mu.Lock()
 	defer s.rc.mu.Unlock()
 	if s.rc.base != nil && s.rc.seq == seq {
