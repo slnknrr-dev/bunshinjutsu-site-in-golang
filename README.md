@@ -20,6 +20,8 @@ go run ./cmd/bunshinjutsu user role -login owner -role admin                   #
 
 While there is no active administrator, `serve` logs a warning with these commands on start.
 
+The name, the logo, the tab icon, the picture for links in messengers and the colors are changed by the administrator in "Admin → Site" — without a rebuild.
+
 While `smtp.host` is not set, e-mails (confirmation, password reset) are saved to `var/outbox/*.eml`; take the link from there.
 
 ## What is there
@@ -35,6 +37,7 @@ While `smtp.host` is not set, e-mails (confirmation, password reset) are saved t
 - Comments, admin panel, premoderation.
 - Own store: an event journal with fsync and a snapshot.
 - Video: uploads with premoderation, ffmpeg → HLS with 144–1080p qualities, dubs and subtitles, a player with the mockup's menus.
+- The look of the site from the admin panel: the name, the logo, the tab icon, the description and the picture for links (OpenGraph), accent colors, the default style and theme.
 - Achievements, icons next to the name, "continue from …" and timed achievements — for a moment watched without seeking.
 - Command-line modes: the `proxy` relay, the lazy file mirror `cache`, moving files with `merge`, the `watch` watcher.
 
