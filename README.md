@@ -30,7 +30,7 @@ While `smtp.host` is not set, e-mails (confirmation, password reset) are saved t
 - People, characters, studios, dubs; `key:"value"` search; editing them with history, premoderation and undo.
 - Scores and the site rating, reviews and critiques, collections, forum.
 - Follows, the feed, notifications on the site and by e-mail.
-- Posts and quotes on people and studio pages, the studio landing by eras.
+- Posts and quotes on people and studio pages with frames captured from the player; the studio landing by eras.
 - Comments, admin panel, premoderation.
 - Own store: an event journal with fsync and a snapshot.
 - Video: uploads with premoderation, ffmpeg → HLS with 144–1080p qualities, dubs and subtitles, a player with the mockup's menus.
