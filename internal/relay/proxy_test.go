@@ -145,3 +145,51 @@ func TestProxySignsClient(t *testing.T) {
 		t.Fatalf("signed client: %q", body)
 	}
 }
+
+// TestPublic: only a 200 marked public, without cookies, may be kept — the second guard after the anonymous fetch.
+func TestPublic(t *testing.T) {
+	mk := func(code int, cc string, cookie bool) *http.Response {
+		r := &http.Response{StatusCode: code, Header: http.Header{}}
+		r.Header.Set("Cache-Control", cc)
+		if cookie {
+			r.Header.Set("Set-Cookie", "csrf=1")
+		}
+		return r
+	}
+	if !public(mk(200, "public, max-age=3600", false)) {
+		t.Fatal("public refused")
+	}
+	for name, r := range map[string]*http.Response{
+		"private":  mk(200, "private, max-age=3600", false),
+		"no-store": mk(200, "public, no-store", false),
+		"none":     mk(200, "", false),
+		"cookie":   mk(200, "public", true),
+		"partial":  mk(206, "public", false),
+		"denied":   mk(403, "public", false),
+	} {
+		if public(r) {
+			t.Fatalf("%s kept", name)
+		}
+	}
+}
+
+// TestCacheFetchIsAnonymous: the download that fills the cache carries no visitor cookies and no Range.
+func TestCacheFetchIsAnonymous(t *testing.T) {
+	var cookie, rng string
+	o := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		cookie, rng = r.Header.Get("Cookie"), r.Header.Get("Range")
+		w.Header().Set("Cache-Control", "public")
+		io.WriteString(w, "file body")
+	}))
+	defer o.Close()
+	p, _ := NewProxy([]string{o.URL}, "")
+	if _, err := NewCache(p, t.TempDir()); err != nil {
+		t.Fatal(err)
+	}
+	ps := httptest.NewServer(p)
+	defer ps.Close()
+	code, body := get(t, &http.Client{}, ps.URL+"/media/a/film/video.mp4", "Cookie", "sid=secret", "Range", "bytes=0-3")
+	if code != 206 || body != "file" || cookie != "" || rng != "" {
+		t.Fatalf("%d %q cookie %q range %q", code, body, cookie, rng)
+	}
+}

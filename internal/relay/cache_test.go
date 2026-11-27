@@ -10,7 +10,9 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 
+	"bunshinjutsu/internal/auth"
 	"bunshinjutsu/internal/config"
 	"bunshinjutsu/internal/mail"
 	"bunshinjutsu/internal/relay"
@@ -138,6 +140,20 @@ func TestCacheKeepsPublicFiles(t *testing.T) {
 		if _, err := os.Stat(filepath.Join(dir, "media", x.Slug)); err == nil {
 			t.Fatalf("%s reached the disk", x.Slug)
 		}
+	}
+
+	// staff watch the draft through the mirror: they get it, the disk does not
+	boss, err := s.st.CreateUser(store.User{Login: "boss", Email: "boss@example.org", Role: "admin", Verified: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tok, hash := auth.NewToken()
+	s.st.PutSession(store.Session{Hash: hash, UserID: boss.ID, Expires: time.Now().Add(time.Hour)})
+	if res, body := fetch(t, ps.URL+"/media/"+draft.Slug+"/film/video.mp4", "Cookie", "sid="+tok); res.StatusCode != 200 || body != "draft" || res.Header.Get("X-Bunshin-Cache") != "" {
+		t.Fatalf("staff draft: %d %q", res.StatusCode, body)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "media", draft.Slug)); err == nil {
+		t.Fatal("a draft seen by staff reached the disk")
 	}
 
 	res, _ = fetch(t, ps.URL+"/poster/"+open.Slug+".svg?wide=1&f=3")
