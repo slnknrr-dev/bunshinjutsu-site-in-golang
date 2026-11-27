@@ -68,3 +68,71 @@ func (e *env) user(login string) store.User {
 	}
 	return u
 }
+
+// TestReviewFlow: premoderation by kind and e-mail status, the critique length with
+// the text kept on refusal, moderation, helpful marks and hiding (COMMUNITY_RND §3).
+func TestReviewFlow(t *testing.T) {
+	e := newEnv(t)
+	boss := e.admin("boss")
+	ti := e.titleWith("community")
+	page := titleURL(ti)
+	if _, body := e.client().get(page); !strings.Contains(body, `id="reviews"`) || strings.Contains(body, `action="`+page+`review"`) {
+		t.Fatal("guest: no reviews block or a review form")
+	}
+
+	fresh, _ := e.register("fresh", "fresh-password") // e-mail not confirmed
+	if code, body := fresh.post(page+"review", url.Values{"kind": {"review"}, "score": {"6"}, "text": {"Неплохо"}}); code != 200 || !strings.Contains(body, "на модерацию") {
+		t.Fatalf("unconfirmed review: %d", code)
+	}
+	if code, _ := fresh.post(page+"review", url.Values{"kind": {"critique"}, "score": {"6"}, "text": {strings.Repeat("я", 1600)}}); code != 403 {
+		t.Fatalf("unconfirmed critique: %d", code)
+	}
+
+	c := e.verified("critic")
+	if code, body := c.post(page+"review", url.Values{"kind": {"review"}, "score": {"8"}, "text": {"Смотрела <b>на одном</b> дыхании"}}); code != 200 || !strings.Contains(body, "Отзыв опубликован") || !strings.Contains(body, "&lt;b&gt;на одном") {
+		t.Fatalf("verified review: %d", code)
+	}
+	if _, body := e.client().get(page); !strings.Contains(body, "дыхании") || strings.Contains(body, "Неплохо") {
+		t.Fatal("guest must see the published review and not the pending one")
+	}
+	short := strings.Repeat("слово ", 100)
+	code, body := c.post(page+"review", url.Values{"kind": {"critique"}, "score": {"9"}, "text": {short}})
+	if code != 422 || !strings.Contains(body, "от 1500 знаков") || !strings.Contains(body, strings.TrimSpace(short)) {
+		t.Fatalf("short critique: %d, text kept: %v", code, strings.Contains(body, "слово слово"))
+	}
+	long := strings.Repeat("Рецензия по существу. ", 80)
+	if code, body := c.post(page+"review", url.Values{"kind": {"critique"}, "score": {"9"}, "text": {long}}); code != 200 || !strings.Contains(body, "на модерацию") {
+		t.Fatalf("critique: %d", code)
+	}
+	crit, _ := e.st.ReviewOf(e.user("critic").ID, ti.ID)
+	if crit.Kind != "critique" || crit.Status != "pending" || crit.Score != 9 {
+		t.Fatalf("the critique replaced the review: %+v", crit)
+	}
+
+	if _, body := boss.get("/admin/moderation"); !strings.Contains(body, "Рецензия по существу") {
+		t.Fatal("critique not in the moderation queue")
+	}
+	boss.post("/admin/reviews/"+itoa(crit.ID), url.Values{"action": {"approve"}})
+	if x, _ := e.st.ReviewByID(crit.ID); x.Status != "published" {
+		t.Fatalf("after approve: %s", x.Status)
+	}
+
+	if code, _ := c.post("/reviews/"+itoa(crit.ID)+"/helpful", url.Values{}); code != 409 {
+		t.Fatalf("own helpful: %d", code)
+	}
+	other := e.verified("reader")
+	other.post("/reviews/"+itoa(crit.ID)+"/helpful", url.Values{})
+	if x, _ := e.st.ReviewByID(crit.ID); len(x.Helpful) != 1 {
+		t.Fatalf("helpful = %v", x.Helpful)
+	}
+	if code, _ := other.post("/admin/reviews/"+itoa(crit.ID), url.Values{"action": {"hide"}}); code != 403 {
+		t.Fatalf("member hid a review: %d", code)
+	}
+	boss.post("/admin/reviews/"+itoa(crit.ID), url.Values{"action": {"hide"}, "back": {"1"}})
+	if _, body := e.client().get(page); strings.Contains(body, "Рецензия по существу") {
+		t.Fatal("hidden critique still public")
+	}
+	if _, body := c.get(page); !strings.Contains(body, "скрыт") {
+		t.Fatal("the author must see their hidden critique marked")
+	}
+}
