@@ -66,15 +66,16 @@ func New(cfg config.Config, st *store.Store, m mail.Mailer) (*Server, error) {
 	}
 	s.tpl = tpl
 	s.wake, s.prog = make(chan struct{}, 1), map[int64]float64{}
-	tools, err := media.Detect(cfg.FFmpeg)
-	switch {
-	case err == nil:
+	// video is required unless bypassed: a missing ffmpeg stops serve with advice (VIDEO_RND §9)
+	if cfg.FFmpeg != media.Bypass {
+		tools, err := media.Locate(cfg.FFmpeg)
+		if err != nil {
+			return nil, err
+		}
 		if cfg.Video.WebM && (tools.WebMVideo == "" || tools.WebMAudio == "") {
 			return nil, errors.New("-webm: в сборке ffmpeg нет кодировщика VP9 / VP8 или Opus")
 		}
 		s.tc = tools
-	case cfg.FFmpeg != "":
-		return nil, err // configured but unusable
 	}
 	return s, nil
 }

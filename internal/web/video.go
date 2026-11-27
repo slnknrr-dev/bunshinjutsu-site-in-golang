@@ -130,7 +130,7 @@ func (s *Server) uploadPage(w http.ResponseWriter, r *http.Request, t *store.Tit
 		d.Form = map[string]string{}
 	}
 	if s.tc == nil {
-		d.Off = "Обработка видео на этом сайте не настроена: администратор не указал ffmpeg."
+		d.Off = "Обработка видео на этом сайте не настроена: сайт запущен с -ffmpeg bypass."
 	}
 	var mine []store.Upload
 	for _, u := range s.st.Uploads("") {
@@ -487,7 +487,7 @@ func (s *Server) adminUploads(w http.ResponseWriter, r *http.Request) {
 	d := &adminData{Uploads: s.uploadRows(list[:min(len(list), 100)])}
 	d.Counts = map[string]int{"queued": len(s.st.Uploads(store.UpQueued)), "failed": len(s.st.Uploads(store.UpFailed))}
 	if s.tc == nil {
-		d.Error = "Обработка видео не настроена: запустите serve с -ffmpeg."
+		d.Error = "Обработка видео не настроена: serve запущен с -ffmpeg bypass."
 	}
 	s.adminPage(w, r, v, "uploads", "Загрузки", d)
 }

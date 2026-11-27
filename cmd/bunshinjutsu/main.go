@@ -1,7 +1,7 @@
 // Command bunshinjutsu runs the film-library site.
 //
 //	bunshinjutsu serve [-c .kujojotaro] [-addr :8080] [-r ./var] [--tls-cert f --tls-key f]
-//	                   [-ffmpeg PATH] [-min 144] [-max 1080] [-lazy] [-j [-k] [-webm]]
+//	                   [-ffmpeg PATH|bypass] [-min 144] [-max 1080] [-lazy] [-j [-k] [-webm]]
 //	bunshinjutsu user add -login NAME -email ADDR [-role admin] [-r ./var]
 //	bunshinjutsu user role -login NAME -role ROLE [-r ./var]
 //	bunshinjutsu compact [-r ./var]
@@ -30,6 +30,7 @@ import (
 	"bunshinjutsu/internal/auth"
 	"bunshinjutsu/internal/config"
 	"bunshinjutsu/internal/mail"
+	"bunshinjutsu/internal/media"
 	"bunshinjutsu/internal/perm"
 	"bunshinjutsu/internal/seed"
 	"bunshinjutsu/internal/store"
@@ -89,6 +90,12 @@ func serve(args []string) error {
 	if err != nil {
 		return err
 	}
+	// before the database is touched: a missing ffmpeg is the first and only message (VIDEO_RND §9)
+	if cfg.FFmpeg != media.Bypass {
+		if _, err := media.Locate(cfg.FFmpeg); err != nil {
+			return err
+		}
+	}
 	st, err := openBase(cfg.Root)
 	if err != nil {
 		return err
@@ -130,7 +137,7 @@ func serve(args []string) error {
 	if srv.VideoOn() {
 		go srv.RunWorker(ctx)
 	} else {
-		slog.Warn("no ffmpeg: video uploads are off", "flag", "-ffmpeg PATH")
+		slog.Info("video uploads are off", "ffmpeg", "bypass")
 	}
 	errc := make(chan error, 1)
 	go func() {

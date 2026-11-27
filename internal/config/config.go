@@ -11,7 +11,7 @@
 //	smtp.pass = secret            # or env BUNSHIN_SMTP_PASS
 //	smtp.from = BunshinJutsu <robot@example.org>
 //	smtp.tls  = starttls          # starttls | tls | none
-//	ffmpeg    = C:/tools/ffmpeg.exe  # video processing; ffprobe is looked up next to it
+//	ffmpeg    = C:/tools/ffmpeg.exe  # or bypass (no video); unset = searched (VIDEO_RND §9)
 //	video.min = 144                # -min / -max / -lazy / -j / -k / -webm (VIDEO_RND §4)
 //	upload_max_mb = 4096
 //	proxy_secret = …              # or env BUNSHIN_PROXY_SECRET: trust relays signed with it
@@ -82,7 +82,7 @@ func Load(args []string) (Config, error) {
 	cert := fs.String("tls-cert", "", "TLS certificate file")
 	key := fs.String("tls-key", "", "TLS key file")
 	noSeed := fs.Bool("no-seed", false, "do not load demo titles into an empty database")
-	ffmpeg := fs.String("ffmpeg", "", "path to ffmpeg for video uploads")
+	ffmpeg := fs.String("ffmpeg", "", "path to ffmpeg for video uploads (default: PATH and package manager places); bypass = no video")
 	vmin := fs.Int("min", 0, "lowest video quality, e.g. 144")
 	vmax := fs.Int("max", 0, "highest video quality, e.g. 1080")
 	lazy := fs.Bool("lazy", false, "make qualities above -min on the first view")
