@@ -6,8 +6,8 @@ Research and design live in `*_RND.md`. Overview and how to run: [README.md](REA
 
 Русская версия: [BACKLOG_RU.md](BACKLOG_RU.md).
 
-State as of 27 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9), editing reference data (§13), the administrator only from the command line (§3), scores, reviews, collections and the forum (§14), follows, the feed and notifications (§15), posts, quotes and the studio landing (§16), the command-line modes proxy / cache / merge / watch (§17);
-`go test ./...` — 72 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
+State as of 27 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9), editing reference data (§13), the administrator only from the command line (§3), scores, reviews, collections and the forum (§14), follows, the feed and notifications (§15), posts, quotes and the studio landing (§16), the command-line modes proxy / cache / merge / watch (§17), video uploads, the transcoder and the player (§18);
+`go test ./...` — 79 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
 
 ---
 
@@ -31,7 +31,7 @@ flowchart LR
 | 1 | P2 | LEADS | "Become a lead", application, appointment and removal by staff, stepping down; undoing edits — only for the lead of that setting. **Done** (§7) | — |
 | 2 | P2 | PEOPLE | people, characters, studios, dubs, setting makers; pages `/p` `/c` `/studio`; `key:"value"` search. **Done** (§8, §9, PEOPLE_RND) | [PEOPLE_RND.md](PEOPLE_RND.md) |
 | 3 | P2 | REFEDIT | editing, creation, history, undo and premoderation of people, studios, characters, dubs and setting makers — as for settings (§5). **Done** (§13, REFEDIT_RND). Deliberately absent: deleting records (breaks references) and changing a slug | [REFEDIT_RND.md](REFEDIT_RND.md) |
-| 4 | P2 | VIDEO | upload (`upload` right, premoderation) → ffmpeg → HLS fMP4 with a quality ladder (`-min/-max/-lazy`), separate `.m4a` for dubs, WebVTT; MSE player with dub, subtitle and quality menus, as in `mockup/public/player.js`. **Not started**: ffmpeg is not installed on the machine | — |
+| 4 | P2 | VIDEO | upload (`upload` right, premoderation) → ffmpeg → HLS fMP4 with a quality ladder (`-min/-max/-lazy`, `-j -k`, `-webm`), separate dub tracks, WebVTT; MSE player with dub, subtitle and quality menus, as in `mockup/public/player.js`. **Done** (§18, VIDEO_RND). `-webm` needs an ffmpeg with VP9 / VP8 | [VIDEO_RND.md](VIDEO_RND.md) |
 | 5 | P3 | COMMUNITY | scores and the site rating, reviews and critiques, collections, forum. **Done** (§14, COMMUNITY_RND). The rest of the mockup — epics 8–10 | [COMMUNITY_RND.md](COMMUNITY_RND.md) |
 | 6 | P3 | CLI | modes `proxy / cache / merge / watch` from `../a-lot-of.txt`. **Done** (§17, CLI_RND). `-webm`, `-j -k`, `-min/-max/-lazy` are the transcoder, epic 4; `-pwd -phc -l` are undescribed in the notes | [CLI_RND.md](CLI_RND.md) |
 | 7 | P1 | AUTH | the first administrator without "whoever registers first": `user add` / `user role` commands, last-admin protection, one process per base. **Done** (§3, §1, AUTH_RND) | [AUTH_RND.md](AUTH_RND.md) |
@@ -45,7 +45,7 @@ flowchart LR
 |---|---|---|
 | 1 | ~~Leads (§7) in a browser~~ **Checked** 27.11.2026 on a live server | a trusted member applied → staff appointed them in "Premoderation" → the setting's "Leads" block lists the member, who has "Stop leading" → stepped down, "Become a lead" again. Undoing edits by a lead — only by the test |
 | 2 | ~~Header at ~1000 px width sticks out~~ **Fixed** (`e90b3b3`): the mockup was the same — its header needs ~1120 px (strict) and ~1290 px (retro). Up to 1320 px the logo text hides, up to 1100 px the menu goes under the burger (`static/site.css`) | verified: 360–1440 px in steps of 40 in both styles, a long login, 5 pages — no horizontal scroll |
-| 3 | HLS in desktop Chrome and Firefox | without an MSE player only `video.mp4` plays there |
+| 3 | ~~HLS in desktop Chrome and Firefox~~ **Chrome checked** 27.11.2026: the MSE player (§18) | Firefox and Safari — not checked |
 | 4 | Search and people pages on large data | reference data is assembled per request (§8); ~4.5 ms on 48 titles, not measured on thousands |
 
 ---
@@ -72,7 +72,7 @@ flowchart TB
 `snapshot.json` and a truncated journal. On start: the snapshot, then the journal tail; a torn last line is dropped, a torn line elsewhere is an error.
 Event `x` writes a whole entity, `x-` deletes by key. A setting edit and its revision are one `edit` event.
 One process holds the base folder: an OS lock on `var/db/lock` (`flock` / `LockFileEx`), a second `Open` gets `ErrLocked`; commands refuse while `serve` runs.
-Entities: User, Title, Season, Session, Token, Comment, Revision, Lead (§7), Person, Studio, Character, Dub, Credits (§8), RefRev (§13), Vote, Review, Collection, ForumSection, Topic, Post (§14), Follow, Notification (§15), PagePost, Quote (§16).
+Entities: User, Title, Season, Session, Token, Comment, Revision, Lead (§7), Person, Studio, Character, Dub, Credits (§8), RefRev (§13), Vote, Review, Collection, ForumSection, Topic, Post (§14), Follow, Notification (§15), PagePost, Quote (§16), Upload (§18).
 
 ## §2. Roles and rights
 
@@ -128,7 +128,7 @@ Undoing edits: `edit_all`, or (`maintain` and the active lead of this setting). 
 
 ## §10. Video and `/media`
 
-`web/media.go`. `var/media/<slug>/film/…` and `…/s<N>e<M>/…`: `master.m3u8` or `video.mp4`. The access level is checked for every file,
+`web/media.go`. `var/media/<slug>/film/…` and `…/s<N>e<M>/…`: `master.m3u8`, `video.mp4` or `video.webm` (layout — §18). The access level is checked for every file,
 Range is supported, escaping the root (including via `\`) is refused. Without files — a placeholder.
 
 ## §11. Configuration and mail
@@ -191,3 +191,13 @@ Range is supported, escaping the root (including via `\`) is refused. Without fi
 - Mirror layout: `DIR/media/<slug>/…` as on the site, the rest — `DIR/x/<sha256>.<ext>`; writing is a temporary file and a rename; one download per file; serving is `ServeContent` with Range and `X-Bunshin-Cache: hit|miss`.
 - `merge FROM TO [-n] [-force]` moves only `media/`: `+` new, the same (size and SHA-256) — silently, `!` conflict, `~` replaced with `-force`; links and `.part-*` are skipped.
 - `/changes.json?after=<ns>` — the feed (§15) of a guest following everything: up to 100 events, newest first. `watch ORIGIN` prints the last 20 and then only what is new.
+
+## §18. Video uploads, the transcoder, the player
+
+`internal/media` (ffprobe / ffmpeg, the ladder, playlists, srt → vtt), `web/video.go` (uploads, the queue, the admin panel), `static/player.js`; `store/uploads.go`. In detail — VIDEO_RND.
+- `{setting}/upload`: a video, a dub track (for one of the title's Dub records) or subtitles (.vtt / .srt, a language) for a film or an episode. The `upload` right and access to the title's video; 1 — premoderation ("Premoderation" → "Uploads"), 2 and staff — straight to the queue.
+- The file is streamed to `var/uploads/.incoming-*`, then `var/uploads/<id>/`; the limit is `upload_max_mb`. The CSRF field comes first in the form: the middleware leaves multipart unparsed only at `/{kind}/{slug}/upload`.
+- `Upload`: pending → queued → working → done | failed, pending → rejected, `lazy` — waiting for the first view. One worker (`serve` starts it if ffmpeg is found), jobs by ID, `working` after a restart → `queued`. The source is removed after success and on rejection. The author gets notifications about the decision and the result (§15).
+- A part's layout: `video/<h>p/` (H.264 without sound), `audio/orig`, `audio/dub-<id>` (AAC), `subs/<lang>/` (WebVTT), all fMP4 in 6 s with matching boundaries; `master.m3u8` is written by Go: `CODECS` and the size from `avcC` in `init.mp4`, `BANDWIDTH` — the segments' peak; `meta.json` — a track's name and language.
+- `serve` flags: `-ffmpeg` (ffprobe next to it), `-min/-max`, `-lazy` (the lowest quality first, the rest after the first `master.m3u8`), `-j` (`video.mp4`), `-k` (with `-j` — HLS too), `-webm` (with `-j` — `video.webm`, needs VP9 / VP8). File keys: `ffmpeg`, `video.min`…, `upload_max_mb`.
+- `/media` serves `video.webm` too; the player is the mockup's markup on `<video>`: MSE (video and sound in separate SourceBuffers, 30 s ahead, up to 60 s behind), auto quality by measured throughput × 0.8, manual — from the next segment, dubs, subtitles in the mockup's box, speed, `?t=`; without MSE — native HLS or the single file. Events `hp:time` / `hp:play`.
