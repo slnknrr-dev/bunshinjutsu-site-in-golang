@@ -1,4 +1,4 @@
-// relay.go: the proxy and cache modes of the command line (CLI_RND §3–§4).
+// relay.go: the proxy, cache and merge modes of the command line (CLI_RND §3–§5).
 package main
 
 import (
@@ -12,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"bunshinjutsu/internal/merge"
 	"bunshinjutsu/internal/relay"
 )
 
@@ -101,4 +102,32 @@ func listen(addr string, h http.Handler, mode string, origins []string) error {
 	sctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	return hs.Shutdown(sctx)
+}
+
+func mergeCmd(args []string) error {
+	fs := flag.NewFlagSet("merge", flag.ContinueOnError)
+	dry := fs.Bool("n", false, "only report what would be copied")
+	force := fs.Bool("force", false, "replace files that differ")
+	fs.Usage = func() {
+		fmt.Fprintln(fs.Output(), "использование: bunshinjutsu merge FROM TO [-n] [-force]\n"+
+			"  FROM, TO — папка зеркала (cache -w) или корень сайта (-r); переносится только media/")
+		fs.PrintDefaults()
+	}
+	pos, err := parseMixed(fs, args)
+	if err != nil {
+		return err
+	}
+	if len(pos) != 2 {
+		fs.Usage()
+		return fmt.Errorf("нужны FROM и TO")
+	}
+	res, err := merge.Merge(pos[0], pos[1], merge.Options{Dry: *dry, Force: *force, Out: os.Stdout})
+	if err != nil {
+		return err
+	}
+	fmt.Println(res)
+	if res.Conflicts > 0 {
+		fmt.Println("конфликты не тронуты: -force заменит их файлами из FROM")
+	}
+	return nil
 }
