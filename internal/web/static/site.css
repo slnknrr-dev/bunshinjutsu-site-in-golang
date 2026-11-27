@@ -39,6 +39,10 @@
 .mod-act input { flex: 1 1 220px; }
 .badge.danger { background: #8b2b2b; color: #fff; }
 
+/* notifications (FEED_RND §4): .bell, .notifs, .notif come from the mockup (v3.css) */
+.umenu .bell { color: var(--hdr-text); }
+.dd-body a b, .sheet-list a b { background: var(--accent); color: var(--accent-ink); border-radius: 9px; padding: 0 6px; font-size: 11px; }
+
 /* feed (FEED_RND §3): .feed, .feed-it, .feed-body come from the mockup (v3.css) */
 .feed-h { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .feed-ico { width: 22px; text-align: center; }

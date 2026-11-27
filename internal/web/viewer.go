@@ -23,6 +23,7 @@ type Viewer struct {
 	Role    perm.Role
 	Session string // hash of the session token
 	CSRF    string
+	Unread  int // unread notifications (FEED_RND §4)
 }
 
 func (v *Viewer) Name() string {
@@ -74,6 +75,7 @@ func (s *Server) withViewer(next http.Handler) http.Handler {
 			if sess, ok := s.st.SessionByHash(h); ok {
 				if u, ok := s.st.UserByID(sess.UserID); ok && !u.Banned {
 					v.User, v.Role, v.Session = &u, roleOf(&u), h
+					v.Unread = s.st.Unread(u.ID)
 				}
 			}
 		}

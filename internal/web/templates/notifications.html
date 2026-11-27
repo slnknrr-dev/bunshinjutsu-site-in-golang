@@ -1,0 +1,8 @@
+{{define "content"}}{{$d := .Data}}{{$v := .V}}
+<div class="block-h"><h1>Уведомления</h1>
+  <form method="post" action="/notifications/read" class="inline"><input type="hidden" name="_csrf" value="{{$v.CSRF}}"><button class="btn ghost sm">✓ Прочитать все</button></form>
+  <a class="btn ghost sm" href="/account#notify">⚙ Настройки</a></div>
+<nav class="views stabs">{{range $d.Tabs}}<a href="?f={{.ID}}" class="{{if eq .ID $d.Tab}}on{{end}}">{{.Label}}</a>{{end}}</nav>
+{{if $d.Items}}<div class="notifs">{{range $d.Items}}<a class="notif {{if not .Read}}unread{{end}} k-{{.Kind}}" href="/notifications/{{.ID}}"><span class="notif-ico">{{.Icon}}</span><span><span>{{.Text}}</span><small class="muted">{{date .At}}</small></span></a>{{end}}</div>
+{{else}}<div class="empty"><p>Здесь пусто.</p></div>{{end}}
+{{end}}

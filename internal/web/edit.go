@@ -327,7 +327,7 @@ func (s *Server) editSave(w http.ResponseWriter, r *http.Request, cur *store.Tit
 	rev := store.Revision{TitleID: cur.ID, UserID: v.ID(), Kind: store.RevEdit, Summary: summary, Fields: keys, Before: *cur, BaseVersion: cur.Version}
 	if right.Premod {
 		rev.Status, rev.After = store.RevPending, next
-		if _, _, err := s.st.CommitEdit(nil, 0, rev, ""); err != nil {
+		if _, _, err := s.commitEdit(nil, 0, rev, ""); err != nil {
 			http.Error(w, "internal error", 500)
 			return
 		}
@@ -336,7 +336,7 @@ func (s *Server) editSave(w http.ResponseWriter, r *http.Request, cur *store.Tit
 	}
 	next.Version = cur.Version + 1
 	rev.Status, rev.After = store.RevApplied, next
-	if _, _, err := s.st.CommitEdit(&next, cur.Version, rev, ""); errors.Is(err, store.ErrStale) {
+	if _, _, err := s.commitEdit(&next, cur.Version, rev, ""); errors.Is(err, store.ErrStale) {
 		redirect(w, r, titleURL(*cur)+"edit") // lost a race of milliseconds; reload the form
 		return
 	} else if err != nil {
@@ -419,7 +419,7 @@ func (s *Server) undo(w http.ResponseWriter, r *http.Request, cur *store.Title, 
 		return
 	}
 	next.Version = cur.Version + 1
-	_, _, err := s.st.CommitEdit(&next, cur.Version, store.Revision{
+	_, _, err := s.commitEdit(&next, cur.Version, store.Revision{
 		UserID: v.ID(), Kind: store.RevUndo, Status: store.RevApplied, UndoOf: rv.ID,
 		Summary: "Откат правки #" + strconv.FormatInt(rv.ID, 10), Fields: keys, Before: *cur, After: next, BaseVersion: cur.Version,
 	}, "")
@@ -481,7 +481,7 @@ func (s *Server) newSetting(w http.ResponseWriter, r *http.Request) {
 		slugBase = "title"
 	}
 	rev.Fields = changed(&store.Title{}, &t)
-	created, _, err := s.st.CommitEdit(&t, 0, rev, slugBase)
+	created, _, err := s.commitEdit(&t, 0, rev, slugBase)
 	if err != nil {
 		http.Error(w, "internal error", 500)
 		return
@@ -560,7 +560,7 @@ func (s *Server) moderateRevision(v *Viewer, id int64, approve bool, note string
 	rv.ModBy, rv.ModAt, rv.ModNote = v.ID(), s.st.Now().UTC(), trim(note, maxSummary)
 	if !approve {
 		rv.Status = store.RevRejected
-		_, _, err := s.st.CommitEdit(nil, 0, rv, "")
+		_, _, err := s.commitEdit(nil, 0, rv, "")
 		return "", err
 	}
 	cur, ok := s.st.TitleByID(rv.TitleID)
@@ -583,6 +583,6 @@ func (s *Server) moderateRevision(v *Viewer, id int64, approve bool, note string
 	if rv.Kind != store.RevCreate {
 		rv.Fields = changed(&cur, &next)
 	}
-	_, _, err := s.st.CommitEdit(&next, cur.Version, rv, "")
+	_, _, err := s.commitEdit(&next, cur.Version, rv, "")
 	return "", err
 }

@@ -249,6 +249,8 @@ func (s *Server) reply(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Не удалось ответить: тема закрыта или удалена.", http.StatusConflict)
 		return
 	}
+	s.notify(v.ID(), t.UserID, store.NotifReply, v.Name()+" ответил(а) в теме «"+t.Title+"»: «"+clip(text, 80)+"»",
+		"/forum/t/"+strconv.FormatInt(t.ID, 10)+"#p"+strconv.FormatInt(p.ID, 10))
 	_, n := s.st.Posts(t.ID, v.ID(), v.Staff(), 0, 0)
 	page := (n + postsPerPage - 1) / postsPerPage
 	redirect(w, r, "/forum/t/"+strconv.FormatInt(t.ID, 10)+"?page="+strconv.Itoa(page)+"&m=replied#p"+strconv.FormatInt(p.ID, 10))

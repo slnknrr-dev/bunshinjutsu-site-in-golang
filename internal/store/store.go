@@ -61,6 +61,8 @@ type state struct {
 	Topics      map[int64]*Topic        `json:"topics"`
 	Posts       map[int64]*Post         `json:"posts"`
 	Follows     map[string]*Follow      `json:"follows"`
+	Notifs      map[int64]*Notification `json:"notifs"`
+	NotifReads  map[int64]*NotifRead    `json:"notif_reads"`
 }
 
 func newState() *state {
@@ -85,6 +87,8 @@ func newState() *state {
 		Topics:      map[int64]*Topic{},
 		Posts:       map[int64]*Post{},
 		Follows:     map[string]*Follow{},
+		Notifs:      map[int64]*Notification{},
+		NotifReads:  map[int64]*NotifRead{},
 	}
 }
 
@@ -135,6 +139,7 @@ type Store struct {
 	reviewBy  map[string]int64   // "uid:tid" -> review ID
 	postsOf   map[int64][]int64  // topic -> post IDs in order
 	followers map[string][]int64 // target -> member IDs (FEED_RND §2)
+	notifsOf  map[int64][]int64  // member -> notification IDs, oldest first (FEED_RND §4)
 
 	now func() time.Time
 }
@@ -152,7 +157,7 @@ func Open(dir string, o Options) (*Store, error) {
 	s := &Store{
 		dir: dir, sync: !o.NoSync, st: newState(),
 		byLogin: map[string]int64{}, byEmail: map[string]int64{}, bySlug: map[string]int64{}, maxID: map[string]int64{},
-		votes: map[int64]*voteAgg{}, reviewBy: map[string]int64{}, postsOf: map[int64][]int64{}, followers: map[string][]int64{},
+		votes: map[int64]*voteAgg{}, reviewBy: map[string]int64{}, postsOf: map[int64][]int64{}, followers: map[string][]int64{}, notifsOf: map[int64][]int64{},
 		now: o.Now,
 	}
 	if s.now == nil {
@@ -272,6 +277,12 @@ func (s *Store) loadSnapshot() error {
 	}
 	for _, x := range sortedFollows(st.Follows) {
 		s.applyPut(opFollow, x)
+	}
+	for _, x := range sortedNotifs(st.Notifs) {
+		s.applyPut(opNotif, x)
+	}
+	for uid, r := range st.NotifReads {
+		s.st.NotifReads[uid] = r
 	}
 	for _, l := range st.Leads {
 		s.applyPut(opLead, l)
@@ -416,6 +427,10 @@ func (s *Store) apply(ev event) error {
 		return decodePut[Follow](s, ev)
 	case opFollowDel:
 		return s.applyFollowDel(ev.Data)
+	case opNotif:
+		return decodePut[Notification](s, ev)
+	case opNotifRead:
+		return s.applyNotifRead(ev.Data)
 	case opEdit:
 		var v editEvent
 		if err := json.Unmarshal(ev.Data, &v); err != nil {
@@ -513,6 +528,8 @@ func (s *Store) applyPut(op string, v any) {
 		s.applyPost(x)
 	case *Follow:
 		s.applyFollow(x)
+	case *Notification:
+		s.applyNotif(x)
 	case *RefRev:
 		s.st.RefRevs[x.ID] = x
 		s.bump(opRefRev, x.ID)

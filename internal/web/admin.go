@@ -171,6 +171,11 @@ func (s *Server) adminModerate(w http.ResponseWriter, r *http.Request) {
 		s.notFound(w, r)
 		return
 	}
+	if c, ok := s.st.CommentByID(id); ok && status == store.CommentPublished {
+		if t, ok := s.threadTitle(c.Thread); ok {
+			s.notifyReply(c, s.threadURL(c.Thread, t))
+		}
+	}
 	redirect(w, r, "/admin/moderation?m=saved")
 }
 
@@ -180,7 +185,14 @@ func (s *Server) adminRevision(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
-	conflict, err := s.moderateRevision(v, id, r.PostFormValue("action") == "approve", r.PostFormValue("note"))
+	approve := r.PostFormValue("action") == "approve"
+	conflict, err := s.moderateRevision(v, id, approve, r.PostFormValue("note"))
+	if err == nil && conflict == "" {
+		if rv, ok := s.st.RevisionByID(id); ok {
+			t, _ := s.st.TitleByID(rv.TitleID)
+			s.notifyDecision(v.ID(), rv.UserID, approve, "Ваша правка «"+t.Title+"»", rv.ModNote, titleURL(t)+"history")
+		}
+	}
 	switch {
 	case errors.Is(err, store.ErrNotFound):
 		s.notFound(w, r)
@@ -200,7 +212,13 @@ func (s *Server) adminRefRev(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
-	conflict, err := s.moderateRef(v, id, r.PostFormValue("action") == "approve", r.PostFormValue("note"))
+	approve := r.PostFormValue("action") == "approve"
+	conflict, err := s.moderateRef(v, id, approve, r.PostFormValue("note"))
+	if err == nil && conflict == "" {
+		if rv, ok := s.st.RefRevByID(id); ok {
+			s.notifyDecision(v.ID(), rv.UserID, approve, "Ваша правка справочника ("+rv.Summary+")", rv.ModNote, s.refHref(rv))
+		}
+	}
 	switch {
 	case errors.Is(err, store.ErrNotFound):
 		s.notFound(w, r)

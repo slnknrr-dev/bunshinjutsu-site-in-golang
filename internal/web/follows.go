@@ -96,6 +96,3 @@ func (s *Server) postFollow(w http.ResponseWriter, r *http.Request) {
 	}
 	redirect(w, r, withMsg(safeBack(r.PostFormValue("back"), page), m))
 }
-
-// onFollow is the hook for "someone followed you" (notifications, step 3).
-func (s *Server) onFollow(v *Viewer, target string) {}

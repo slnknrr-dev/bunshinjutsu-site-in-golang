@@ -383,9 +383,13 @@ func (s *Server) postComment(w http.ResponseWriter, r *http.Request) {
 	if lvl < 2 {
 		status = store.CommentPending
 	}
-	if _, err := s.st.AddComment(store.Comment{Thread: thread, UserID: v.ID(), Parent: parent, Text: text, Status: status}); err != nil {
+	c, err := s.st.AddComment(store.Comment{Thread: thread, UserID: v.ID(), Parent: parent, Text: text, Status: status})
+	if err != nil {
 		http.Error(w, "Не удалось сохранить комментарий", http.StatusBadRequest)
 		return
+	}
+	if status == store.CommentPublished {
+		s.notifyReply(c, back)
 	}
 	m := "posted"
 	if status == store.CommentPending {

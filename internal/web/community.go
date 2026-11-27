@@ -242,6 +242,13 @@ func (s *Server) adminReview(w http.ResponseWriter, r *http.Request) {
 		s.notFound(w, r)
 		return
 	}
+	if t, ok := s.st.TitleByID(x.TitleID); ok && status != store.ReviewHidden {
+		what := "Ваш отзыв на «" + t.Title + "»"
+		if x.Kind == store.CritiqueKind {
+			what = "Ваша рецензия на «" + t.Title + "»"
+		}
+		s.notifyDecision(v.ID(), x.UserID, status == store.ReviewPublished, what, x.ModNote, titleURL(t)+"#rv"+strconv.FormatInt(x.ID, 10))
+	}
 	if back := r.PostFormValue("back"); back != "" {
 		t, _ := s.st.TitleByID(x.TitleID)
 		redirect(w, r, withMsg(titleURL(t)+"#reviews", "saved"))
