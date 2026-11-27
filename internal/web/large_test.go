@@ -133,6 +133,18 @@ func BenchmarkLarge(b *testing.B) {
 	} {
 		b.Run(c.name, func(b *testing.B) { get(b, c.path) })
 	}
+	b.Run("refs-rebuild", func(b *testing.B) { // once per change of titles, references or votes
+		for b.Loop() {
+			srv.buildRefs()
+		}
+	})
+	b.Run("vote-rebuild", func(b *testing.B) { // a vote moves only the ratings
+		t := st.Titles()[0]
+		for i := 0; b.Loop(); i++ {
+			st.SetVote(store.Vote{UserID: u.ID, TitleID: t.ID, Score: 1 + i%10})
+			srv.refsBase()
+		}
+	})
 	b.Run("award-check", func(b *testing.B) { // runs after every POST of a signed-in member
 		for b.Loop() {
 			srv.checkAwards(u.ID)

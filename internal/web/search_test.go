@@ -168,4 +168,18 @@ func TestRefsCacheFollowsChanges(t *testing.T) {
 	if _, body := guest.get(dq); strings.Contains(body, "Черновик Кэша") {
 		t.Fatal("the creator's view leaked into the shared cache")
 	}
+
+	// a vote refreshes the ratings and reuses the rest of the base
+	seen := e.srv.refsBase()
+	id := seen.list[0].ID
+	if err := e.st.SetVote(store.Vote{UserID: u.ID, TitleID: id, Score: 1}); err != nil {
+		t.Fatal(err)
+	}
+	now := e.srv.refsBase()
+	if now.titles[id].Ratings == seen.titles[id].Ratings {
+		t.Fatal("a vote did not reach the cached rating")
+	}
+	if &now.peopleList[0] != &seen.peopleList[0] {
+		t.Fatal("a vote rebuilt the whole reference set")
+	}
 }
