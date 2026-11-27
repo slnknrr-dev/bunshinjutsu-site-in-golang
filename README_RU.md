@@ -33,6 +33,7 @@ go run ./cmd/bunshinjutsu user role -login owner -role admin                   #
 - Посты и цитаты на страницах личностей и студий, лендинг студии по эпохам.
 - Комментарии, админка, премодерация.
 - Своё хранилище: журнал событий с fsync и снимок.
+- Видео: загрузка с премодерацией, ffmpeg → HLS с качествами 144–1080p, озвучками и субтитрами, плеер с меню как в мокапе.
 - Режимы командной строки: ретранслятор `proxy`, ленивое зеркало файлов `cache`, перенос файлов `merge`, наблюдатель `watch`.
 
 Подробности — Часть II [BACKLOG_RU.md](BACKLOG_RU.md); исследования — `*_RU_RND.md`.
@@ -67,10 +68,20 @@ bunshinjutsu watch https://example.org -every 60s                    # ново�
 
 ## Видео
 
-```
-var/media/<slug>/film/master.m3u8        фильм
-var/media/<slug>/s1e2/master.m3u8        1 сезон 2 серия
-var/media/<slug>/s1e2/video.mp4          запасной MP4
+Загрузка — кнопка «▲ Выложить видео» на странице сеттинга (право `upload`). Обработку делает ffmpeg — укажите его путь, ffprobe ищется рядом:
+
+```bash
+go run ./cmd/bunshinjutsu serve -ffmpeg /usr/bin/ffmpeg                 # HLS 144…1080p
+go run ./cmd/bunshinjutsu serve -ffmpeg ffmpeg -min 360 -max 720 -lazy  # сначала 360p, остальное — при первом просмотре
+go run ./cmd/bunshinjutsu serve -ffmpeg ffmpeg -j -k                    # плюс один файл video.mp4
 ```
 
-HLS нативно играют Safari, iOS и Android. В Chrome и Firefox на десктопе нужен MSE-плеер (эпик VIDEO); пока используется MP4.
+```
+var/media/<slug>/s1e2/master.m3u8              1 сезон 2 серия (film/ — фильм)
+var/media/<slug>/s1e2/video/720p/…             H.264, сегменты fMP4 по 6 с
+var/media/<slug>/s1e2/audio/orig|dub-<id>/…    звук и озвучки
+var/media/<slug>/s1e2/subs/ru/subs.vtt         субтитры
+var/media/<slug>/s1e2/video.mp4                с -j
+```
+
+Плеер играет HLS через Media Source Extensions (Chrome, Firefox, Edge), в Safari — нативно, иначе — `video.mp4`. Состояние очереди — «Админка → Загрузки».
