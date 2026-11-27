@@ -153,3 +153,26 @@ flowchart TB
 | команда установки — по первому найденному менеджеру: `winget install Gyan.FFmpeg`, `choco install ffmpeg`, `scoop install ffmpeg`; `sudo apt install ffmpeg`, `sudo dnf install ffmpeg-free`, `sudo pacman -S ffmpeg`, `sudo zypper install ffmpeg`, `sudo apk add ffmpeg`, `brew install ffmpeg`, `sudo port install ffmpeg`; нет менеджера — ссылка на ffmpeg.org | пользователь копирует одну строку |
 | ffmpeg в составе других программ (`%ProgramFiles%\*\bin\ffmpeg.exe`, например Krita) сам не берётся, но упоминается в ошибке с готовым `-ffmpeg "…"` | сборка чужой программы непредсказуема — решает человек |
 | поиск — функция с подменяемыми ОС, переменными, `LookPath` и файловой системой | все ветки проверяются тестами на одной машине |
+
+## 10. Проверки поиска ffmpeg (27.11.2026)
+
+Коммиты `99838a8` … `26d2328`.
+
+| что | как | результат |
+|---|---|---|
+| поиск | `go test ./internal/media -run FindFFmpeg` на подменённой машине | `PATH`; ссылка winget при необновлённом `PATH`; пакет winget `Gyan.FFmpeg…\bin`; Chocolatey; Scoop; Homebrew на macOS; snap; явный путь важнее найденного, неверный явный путь не подменяется поиском |
+| подсказка | `-run FFmpegAdvice` | winget раньше Chocolatey; Chocolatey, Scoop, apt, dnf (`ffmpeg-free`), pacman, apk, brew — по найденному менеджеру; без менеджера — ffmpeg.org; в каждой ошибке — где искали и `-ffmpeg bypass`; ffmpeg внутри Krita не берётся, но назван с готовым `-ffmpeg "…"` |
+| мутации | без места winget; любой `ffmpeg.exe` в `Program Files` считается чужим | первая ловится; вторая безвредна — список «в составе программ» только подсказка |
+| весь проект | `go test ./...`, `go vet ./...` | 85 тестов, все проходят; тестовые сайты запускаются с `-ffmpeg bypass` и подставляют поддельный транскодер, где он нужен |
+| вживую (Windows, ffmpeg только в Krita) | `serve` без `-ffmpeg`; с неверным путём; `-ffmpeg bypass`; с путём Krita | ошибка ниже, код выхода 1, папка базы не создана — поиск идёт до открытия базы; неверный путь — «ffmpeg не найден по пути …» с теми же советами; `bypass` — «video uploads are off», сайт работает; путь Krita — сайт работает с загрузками |
+
+```
+ошибка: ffmpeg не найден
+  искали: PATH, C:\Users\…\AppData\Local\Microsoft\WinGet\Links, C:\ProgramData\chocolatey\bin, C:\Users\…\scoop\shims, C:\ffmpeg\bin, C:\Program Files\ffmpeg\bin
+  установите: winget install Gyan.FFmpeg
+  или укажите путь: bunshinjutsu serve -ffmpeg "C:\ffmpeg\bin\ffmpeg.exe"  (или ffmpeg = … в .kujojotaro)
+  есть ffmpeg в составе другой программы: -ffmpeg "C:\Program Files\Krita (x64)\bin\ffmpeg.exe"
+  или без загрузки видео: bunshinjutsu serve -ffmpeg bypass
+```
+
+Найдено и исправлено до коммита: проверка сначала стояла в `web.New`, и ошибка печаталась после открытия и засева базы и предупреждений об администраторе — теперь `serve` ищет ffmpeg первым делом.
