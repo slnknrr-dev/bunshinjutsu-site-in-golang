@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/subtle"
 	"net/http"
+	"strings"
 	"time"
 
 	"bunshinjutsu/internal/auth"
@@ -82,12 +83,17 @@ func (s *Server) withViewer(next http.Handler) http.Handler {
 		// double-submit CSRF token, one per browser
 		if c, err := r.Cookie(csrfCookie); err == nil && len(c.Value) >= 32 {
 			v.CSRF = c.Value
-		} else {
+		} else if !isFile(r.URL.Path) {
+			// files render no forms; without a cookie their public answers can be kept by a cache (CLI_RND §4)
 			v.CSRF, _ = auth.NewToken()
 			http.SetCookie(w, &http.Cookie{Name: csrfCookie, Value: v.CSRF, Path: "/", HttpOnly: true, Secure: s.secure, SameSite: http.SameSiteLaxMode})
 		}
 		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), ctxKey{}, v)))
 	})
+}
+
+func isFile(p string) bool {
+	return strings.HasPrefix(p, "/static/") || strings.HasPrefix(p, "/poster/") || strings.HasPrefix(p, "/media/")
 }
 
 // csrf rejects state-changing requests whose form token does not match the cookie.
