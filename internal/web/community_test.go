@@ -136,3 +136,72 @@ func TestReviewFlow(t *testing.T) {
 		t.Fatal("the author must see their hidden critique marked")
 	}
 }
+
+// TestCollectionsFlow: personal and public collections by e-mail status, adding from a
+// setting page, privacy, ownership and deletion (COMMUNITY_RND §4).
+func TestCollectionsFlow(t *testing.T) {
+	e := newEnv(t)
+	boss := e.admin("boss")
+	ti := e.titleWith("open")
+	page := titleURL(ti)
+	if _, body := e.client().get(page); !strings.Contains(body, "чтобы собирать подборки") {
+		t.Fatal("guest: no sign-in hint in the collections box")
+	}
+	fresh, _ := e.register("fresh", "fresh-password")
+	if code, body := fresh.post("/collections/new", url.Values{"title": {"Публичная"}, "public": {"1"}}); code != 422 || !strings.Contains(body, "подтверждения почты") {
+		t.Fatalf("unconfirmed public collection: %d", code)
+	}
+	// "into a new collection" from the setting page: personal, with the title in it
+	if code, body := fresh.post("/collections/new", url.Values{"title": {"Посмотреть позже"}, "public": {"0"}, "title_id": {itoa(ti.ID)}}); code != 200 || !strings.Contains(body, "Подборка создана") || !strings.Contains(body, ti.Title) {
+		t.Fatalf("personal collection: %d", code)
+	}
+	later := e.st.Collections(e.user("fresh").ID)[0]
+	cu := "/collections/" + itoa(later.ID)
+	if code, _ := e.client().get(cu); code != 404 {
+		t.Fatalf("guest sees a personal collection: %d", code)
+	}
+	if code, _ := boss.get(cu); code != 200 {
+		t.Fatalf("staff cannot see a personal collection: %d", code)
+	}
+	if _, body := e.client().get("/collections/"); strings.Contains(body, "Посмотреть позже") {
+		t.Fatal("personal collection in the public list")
+	}
+
+	c := e.verified("curator")
+	c.post("/collections/new", url.Values{"title": {"Детективы"}, "desc": {"с двойным дном"}, "public": {"1"}})
+	det := e.st.Collections(e.user("curator").ID)[0]
+	if !det.Public {
+		t.Fatal("verified member's collection is not public")
+	}
+	if _, body := c.get(page); !strings.Contains(body, `action="`+page+`collect"`) || !strings.Contains(body, "Детективы") {
+		t.Fatal("no add form with own collections on the setting page")
+	}
+	for i := 0; i < 2; i++ { // twice: no repeat
+		if code, body := c.post(page+"collect", url.Values{"coll": {itoa(det.ID)}, "op": {"add"}, "title": {itoa(ti.ID)}, "back": {page + "#colls"}}); code != 200 || !strings.Contains(body, "Добавлено в подборку") {
+			t.Fatalf("add from the setting page: %d", code)
+		}
+	}
+	if got, _ := e.st.CollectionByID(det.ID); len(got.Items) != 1 {
+		t.Fatalf("items = %v", got.Items)
+	}
+	if _, body := e.client().get("/collections/"); !strings.Contains(body, "Детективы") {
+		t.Fatal("public collection not listed")
+	}
+	if code, _ := fresh.post(page+"collect", url.Values{"coll": {itoa(det.ID)}, "op": {"add"}, "title": {itoa(ti.ID)}}); code != 403 {
+		t.Fatalf("someone else's collection: %d", code)
+	}
+	if code, _ := boss.post("/collections/"+itoa(det.ID)+"/edit", url.Values{"title": {"x"}}); code != 403 {
+		t.Fatalf("staff edited a member's collection: %d", code)
+	}
+	c.post("/collections/"+itoa(det.ID)+"/items", url.Values{"op": {"remove"}, "title": {itoa(ti.ID)}})
+	if got, _ := e.st.CollectionByID(det.ID); len(got.Items) != 0 {
+		t.Fatalf("not removed: %v", got.Items)
+	}
+	if code, _ := c.post("/collections/"+itoa(det.ID)+"/delete", url.Values{}); code != 400 {
+		t.Fatalf("delete without confirmation: %d", code)
+	}
+	c.post("/collections/"+itoa(det.ID)+"/delete", url.Values{"confirm": {"1"}})
+	if _, ok := e.st.CollectionByID(det.ID); ok {
+		t.Fatal("not deleted")
+	}
+}
