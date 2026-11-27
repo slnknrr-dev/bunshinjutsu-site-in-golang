@@ -52,7 +52,28 @@ func Load(s *store.Store) (int, error) {
 			}
 		}
 	}
+	if len(s.TimedOf(0, 0, 0)) == 0 {
+		for _, x := range Timed {
+			if t, ok := s.TitleBySlug(x.Slug); ok {
+				x.T.TitleID = t.ID
+				if _, err := s.AddTimed(x.T); err != nil {
+					return n, err
+				}
+			}
+		}
+	}
 	return n, nil
+}
+
+// Timed are the timed achievements of the mockup (ACHIEVEMENTS_RND §4); titles by slug.
+var Timed = []struct {
+	Slug string
+	T    store.TimedAch
+}{
+	{"1-first-frost", store.TimedAch{S: 1, E: 2, T: 1380, Icon: "🌉", Title: "Разговор на мосту", Desc: "Досмотреть сцену на мосту без перемотки"}},
+	{"1-first-frost", store.TimedAch{S: 1, E: 1, T: 1900, Icon: "✉", Title: "Чужое письмо", Desc: "Увидеть, кто написал письмо"}},
+	{"13-noon-sun-blade", store.TimedAch{S: 1, E: 1, T: 1150, Icon: "⚔", Title: "Полуденный удар", Desc: "Первая дуэль — от начала до конца"}},
+	{"27-lighthouse-at-map-s-edge", store.TimedAch{T: 4200, Icon: "🗼", Title: "Луч маяка", Desc: "Финальный кадр фильма без перемотки"}},
 }
 
 // Sections are the forum sections of the mockup (COMMUNITY_RND §5).

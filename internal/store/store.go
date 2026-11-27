@@ -66,6 +66,9 @@ type state struct {
 	PagePosts   map[int64]*PagePost     `json:"page_posts"`
 	Quotes      map[int64]*Quote        `json:"quotes"`
 	Uploads     map[int64]*Upload       `json:"uploads"`
+	Awards      map[string]*Award       `json:"awards"`
+	Timed       map[int64]*TimedAch     `json:"timed"`
+	Watches     map[string]*Watch       `json:"watches"`
 }
 
 func newState() *state {
@@ -95,6 +98,9 @@ func newState() *state {
 		PagePosts:   map[int64]*PagePost{},
 		Quotes:      map[int64]*Quote{},
 		Uploads:     map[int64]*Upload{},
+		Awards:      map[string]*Award{},
+		Timed:       map[int64]*TimedAch{},
+		Watches:     map[string]*Watch{},
 	}
 }
 
@@ -148,6 +154,7 @@ type Store struct {
 	notifsOf     map[int64][]int64  // member -> notification IDs, oldest first (FEED_RND §4)
 	postsOfOwner map[string][]int64 // "p:<slug>" / "s:<slug>" -> page post IDs, oldest first
 	quotesOf     map[string][]int64 // person slug -> quote IDs, oldest first
+	awardsOf     map[int64][]string // user -> award IDs, oldest first
 
 	now func() time.Time
 }
@@ -165,7 +172,7 @@ func Open(dir string, o Options) (*Store, error) {
 	s := &Store{
 		dir: dir, sync: !o.NoSync, st: newState(),
 		byLogin: map[string]int64{}, byEmail: map[string]int64{}, bySlug: map[string]int64{}, maxID: map[string]int64{},
-		votes: map[int64]*voteAgg{}, reviewBy: map[string]int64{}, postsOf: map[int64][]int64{}, followers: map[string][]int64{}, notifsOf: map[int64][]int64{}, postsOfOwner: map[string][]int64{}, quotesOf: map[string][]int64{},
+		votes: map[int64]*voteAgg{}, reviewBy: map[string]int64{}, postsOf: map[int64][]int64{}, followers: map[string][]int64{}, notifsOf: map[int64][]int64{}, postsOfOwner: map[string][]int64{}, quotesOf: map[string][]int64{}, awardsOf: map[int64][]string{},
 		now: o.Now,
 	}
 	if s.now == nil {
@@ -300,6 +307,15 @@ func (s *Store) loadSnapshot() error {
 	}
 	for _, x := range sortedUploads(st.Uploads) {
 		s.applyPut(opUpload, x)
+	}
+	for _, x := range sortedAwards(st.Awards) { // by time, so a member's list keeps it
+		s.applyPut(opAward, x)
+	}
+	for _, x := range sortedTimed(st.Timed) {
+		s.applyPut(opTimed, x)
+	}
+	for _, x := range st.Watches {
+		s.applyPut(opWatch, x)
 	}
 	for _, l := range st.Leads {
 		s.applyPut(opLead, l)
@@ -454,6 +470,16 @@ func (s *Store) apply(ev event) error {
 		return decodePut[Quote](s, ev)
 	case opUpload:
 		return decodePut[Upload](s, ev)
+	case opAward:
+		return decodePut[Award](s, ev)
+	case opAwardDel:
+		return s.applyAwardDel(ev.Data)
+	case opTimed:
+		return decodePut[TimedAch](s, ev)
+	case opTimedDel:
+		return s.applyTimedDel(ev.Data)
+	case opWatch:
+		return decodePut[Watch](s, ev)
 	case opEdit:
 		var v editEvent
 		if err := json.Unmarshal(ev.Data, &v); err != nil {
@@ -559,6 +585,12 @@ func (s *Store) applyPut(op string, v any) {
 		s.applyQuote(x)
 	case *Upload:
 		s.applyUpload(x)
+	case *Award:
+		s.applyAward(x)
+	case *TimedAch:
+		s.applyTimed(x)
+	case *Watch:
+		s.applyWatch(x)
 	case *RefRev:
 		s.st.RefRevs[x.ID] = x
 		s.bump(opRefRev, x.ID)
