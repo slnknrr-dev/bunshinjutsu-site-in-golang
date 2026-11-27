@@ -122,3 +122,50 @@ func TestSearchPage(t *testing.T) {
 		t.Errorf("no studios in suggestions: %s", body)
 	}
 }
+
+// TestHasFold: has matches what fold + Contains matched (case, ё, any position).
+func TestHasFold(t *testing.T) {
+	for _, s := range []string{"Ёжик в тумане", "ЁЛКА", "Spirited Away", "Сэйю: Мэгуми Хаясибара", "", "ё", "аааб"} {
+		for _, sub := range []string{"еж", "ёж", "елка", "away", "AWAY", "мэгуми", "е", "ааб", "туманы", "x"} {
+			sub := fold(sub)
+			if got, want := has(s, sub), sub != "" && strings.Contains(fold(s), sub); got != want {
+				t.Fatalf("has(%q, %q) = %v, want %v", s, sub, got, want)
+			}
+		}
+	}
+}
+
+// TestRefsCacheFollowsChanges: the cached reference set is rebuilt after any write,
+// and a draft reaches only the viewers who may see it (BACKLOG §8).
+func TestRefsCacheFollowsChanges(t *testing.T) {
+	e := newEnv(t)
+	guest := e.client()
+	q := "/search?q=" + url.QueryEscape("Кэшева")
+	if _, body := guest.get(q); strings.Contains(body, "Анна Кэшева") {
+		t.Fatal("not created yet")
+	}
+	if err := e.st.PutPerson(store.Person{Slug: "anna-kesheva", Name: "Анна Кэшева", Roles: []string{store.RoleActor}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, body := guest.get(q); !strings.Contains(body, "Анна Кэшева") {
+		t.Fatal("a new person is not found: stale cache")
+	}
+
+	alice := e.verified("alice")
+	u, _ := e.st.UserByLogin("alice")
+	base := e.st.Titles()[0]
+	base.ID, base.Slug, base.Title, base.Draft, base.CreatedBy, base.Version = 0, "cache-draft", "Черновик Кэша", true, u.ID, 0
+	if _, err := e.st.PutTitle(base); err != nil {
+		t.Fatal(err)
+	}
+	dq := "/search?q=" + url.QueryEscape("черновик кэша")
+	if _, body := guest.get(dq); strings.Contains(body, "Черновик Кэша") {
+		t.Fatal("a guest sees a draft")
+	}
+	if _, body := alice.get(dq); !strings.Contains(body, "Черновик Кэша") {
+		t.Fatal("the creator does not see her draft")
+	}
+	if _, body := guest.get(dq); strings.Contains(body, "Черновик Кэша") {
+		t.Fatal("the creator's view leaked into the shared cache")
+	}
+}
