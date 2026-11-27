@@ -126,6 +126,14 @@ func (s *Server) feedItems(v *Viewer, follows []store.Follow) ([]feedItem, []fol
 				items = append(items, feedItem{At: x.Created, Kind: "post", Icon: "✦", Who: name, WhoHref: href,
 					Text: postKindLabel(x.Kind) + ": " + clip(x.Text, 200), Href: href + "#pp" + strconv.FormatInt(x.ID, 10), key: "pp" + strconv.FormatInt(x.ID, 10)})
 			}
+			if kind == "p" {
+				for _, q := range s.st.Quotes(key, 0, false) {
+					if at := s.momentView(v, &q.At); at != nil {
+						items = append(items, feedItem{At: q.Created, Kind: "quote", Icon: "❝", Who: name, WhoHref: href,
+							Text: "цитата: «" + clip(q.Text, 160) + "» — " + at.Label, Href: href + "#q" + strconv.FormatInt(q.ID, 10), key: "q" + strconv.FormatInt(q.ID, 10)})
+					}
+				}
+			}
 			for _, x := range s.st.RefRevsOf(entity, key) {
 				if x.Status != store.RevApplied {
 					continue

@@ -93,6 +93,8 @@ func (s *Server) Handler() http.Handler {
 	h("POST /pposts", s.postPagePost)
 	h("POST /pposts/{id}/like", s.likePagePost)
 	h("POST /admin/pposts/{id}", s.adminPagePost)
+	h("POST /quotes", s.postQuote)
+	h("POST /admin/quotes/{id}", s.adminQuote)
 	h("GET /feed", s.feedPage)
 	h("GET /notifications", s.notificationsPage)
 	h("GET /notifications/{id}", s.openNotification)

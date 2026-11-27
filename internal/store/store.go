@@ -64,6 +64,7 @@ type state struct {
 	Notifs      map[int64]*Notification `json:"notifs"`
 	NotifReads  map[int64]*NotifRead    `json:"notif_reads"`
 	PagePosts   map[int64]*PagePost     `json:"page_posts"`
+	Quotes      map[int64]*Quote        `json:"quotes"`
 }
 
 func newState() *state {
@@ -91,6 +92,7 @@ func newState() *state {
 		Notifs:      map[int64]*Notification{},
 		NotifReads:  map[int64]*NotifRead{},
 		PagePosts:   map[int64]*PagePost{},
+		Quotes:      map[int64]*Quote{},
 	}
 }
 
@@ -143,6 +145,7 @@ type Store struct {
 	followers    map[string][]int64 // target -> member IDs (FEED_RND §2)
 	notifsOf     map[int64][]int64  // member -> notification IDs, oldest first (FEED_RND §4)
 	postsOfOwner map[string][]int64 // "p:<slug>" / "s:<slug>" -> page post IDs, oldest first
+	quotesOf     map[string][]int64 // person slug -> quote IDs, oldest first
 
 	now func() time.Time
 }
@@ -160,7 +163,7 @@ func Open(dir string, o Options) (*Store, error) {
 	s := &Store{
 		dir: dir, sync: !o.NoSync, st: newState(),
 		byLogin: map[string]int64{}, byEmail: map[string]int64{}, bySlug: map[string]int64{}, maxID: map[string]int64{},
-		votes: map[int64]*voteAgg{}, reviewBy: map[string]int64{}, postsOf: map[int64][]int64{}, followers: map[string][]int64{}, notifsOf: map[int64][]int64{}, postsOfOwner: map[string][]int64{},
+		votes: map[int64]*voteAgg{}, reviewBy: map[string]int64{}, postsOf: map[int64][]int64{}, followers: map[string][]int64{}, notifsOf: map[int64][]int64{}, postsOfOwner: map[string][]int64{}, quotesOf: map[string][]int64{},
 		now: o.Now,
 	}
 	if s.now == nil {
@@ -289,6 +292,9 @@ func (s *Store) loadSnapshot() error {
 	}
 	for _, x := range sortedPagePosts(st.PagePosts) {
 		s.applyPut(opPagePost, x)
+	}
+	for _, x := range sortedQuotes(st.Quotes) {
+		s.applyPut(opQuote, x)
 	}
 	for _, l := range st.Leads {
 		s.applyPut(opLead, l)
@@ -439,6 +445,8 @@ func (s *Store) apply(ev event) error {
 		return s.applyNotifRead(ev.Data)
 	case opPagePost:
 		return decodePut[PagePost](s, ev)
+	case opQuote:
+		return decodePut[Quote](s, ev)
 	case opEdit:
 		var v editEvent
 		if err := json.Unmarshal(ev.Data, &v); err != nil {
@@ -540,6 +548,8 @@ func (s *Store) applyPut(op string, v any) {
 		s.applyNotif(x)
 	case *PagePost:
 		s.applyPagePost(x)
+	case *Quote:
+		s.applyQuote(x)
 	case *RefRev:
 		s.st.RefRevs[x.ID] = x
 		s.bump(opRefRev, x.ID)

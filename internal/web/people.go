@@ -148,6 +148,7 @@ type roleTab struct {
 type personData struct {
 	Follow   followInfo
 	Posts    *postsBox
+	Quotes   *quotesBox
 	P        store.Person
 	Roles    []roleTab
 	Active   string
@@ -246,6 +247,7 @@ func (s *Server) personPage(w http.ResponseWriter, r *http.Request) {
 	slices.SortFunc(d.Studios, func(a, b store.Studio) int { return cmp.Compare(a.Name, b.Name) })
 	d.Follow = s.follow(v, "p:"+p.Slug, "/p/"+p.Slug)
 	d.Posts = s.postsBox(v, "p:"+p.Slug, "/p/"+p.Slug)
+	d.Quotes = s.quotesBox(r, v, p.Slug, d.Posts.Titles)
 	s.render(w, r, ownerStatus(r, "p:"+p.Slug, d.Posts), "person", Page{Title: p.Name, Crumbs: []Crumb{{"Личности", "/search?type=people"}, {Label: p.Name}}, Data: d})
 }
 

@@ -92,6 +92,17 @@
       <button class="btn sm ghost danger" name="action" value="reject">✗ Отклонить</button>
     </form>
   </div>{{else}}<p class="muted">Постов на проверке нет.</p>{{end}}</div>
+  <h2>Цитаты <span class="muted">{{len $d.Quotes}}</span></h2>
+  <div class="revs">{{range $d.Quotes}}<div class="mod-rev">
+    <div class="mod-rev-h"><b><a href="{{.Href}}">{{.Person}}</a></b></div>
+    {{template "quote" dict "Q" .View "B" (dict "CSRF" $v.CSRF)}}
+    <form method="post" action="/admin/quotes/{{.View.ID}}" class="mod-act">
+      <input type="hidden" name="_csrf" value="{{$v.CSRF}}">
+      <input name="note" maxlength="200" placeholder="Комментарий автору (необязательно)">
+      <button class="btn sm" name="action" value="approve">✓ Принять</button>
+      <button class="btn sm ghost danger" name="action" value="reject">✗ Отклонить</button>
+    </form>
+  </div>{{else}}<p class="muted">Цитат на проверке нет.</p>{{end}}</div>
   <h2>Заявки на ведение <span class="muted">{{len $d.Leads}}</span></h2>
   <div class="queue">{{range $d.Leads}}<div class="q-item box">
     <span class="badge staff">Ведущий</span>

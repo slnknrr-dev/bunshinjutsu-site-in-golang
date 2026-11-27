@@ -20,6 +20,7 @@
   {{else}}<p class="muted">Нет работ в этой роли.</p>{{end}}
 </section>
 {{template "pposts" dict "B" $d.Posts "Title" "Посты" "Who" $p.Name}}
+{{template "quotes" $d.Quotes}}
 </div>
 <aside class="side">
   <section class="box"><h3>Справочник</h3><a class="btn ghost block" href="/p/{{$p.Slug}}/edit" rel="nofollow">✎ Править</a><a class="btn ghost block" href="/p/{{$p.Slug}}/history">⟲ История правок</a></section>

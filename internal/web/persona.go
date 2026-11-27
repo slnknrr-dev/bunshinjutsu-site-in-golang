@@ -315,17 +315,25 @@ type pageErrKey struct{}
 // ownerStatus applies a refused form to a page's box and returns the HTTP status.
 func ownerStatus(r *http.Request, owner string, b *postsBox) int {
 	pe, _ := r.Context().Value(pageErrKey{}).(*pageErr)
-	if pe == nil || pe.owner != owner {
+	if pe == nil {
 		return http.StatusOK
 	}
-	b.Error, b.Draft = pe.msg, pe.draft
-	return pe.status
+	if pe.owner == owner {
+		b.Error, b.Draft = pe.msg, pe.draft
+	}
+	if pe.owner == owner || pe.owner == "q:"+strings.TrimPrefix(owner, "p:") {
+		return pe.status
+	}
+	return http.StatusOK
 }
 
 // renderOwnerWith shows a person or studio page again with a form error and the posted values.
 func (s *Server) renderOwnerWith(w http.ResponseWriter, r *http.Request, owner string, status int, msg string, form map[string][]string) {
 	typ, key, _ := strings.Cut(owner, ":")
 	r.SetPathValue("slug", key)
+	if typ == "q" {
+		typ = "p"
+	}
 	draft := map[string]string{}
 	for k, vs := range form {
 		if len(vs) > 0 && k != "_csrf" {
@@ -412,4 +420,143 @@ func (s *Server) ownerName(owner string) string {
 		return x.Name
 	}
 	return key
+}
+
+// ---------- quotes (PERSONA_RND §4) ----------
+
+const maxQuote = 500
+
+type quoteView struct {
+	store.Quote
+	Login string
+	At    *momentView
+	Own   bool
+}
+
+type quotesBox struct {
+	Person string
+	Items  []quoteView
+	Can    bool
+	Premod bool
+	Staff  bool
+	Signed bool
+	CSRF   string
+	Titles []store.Title
+	Error  string
+	Draft  map[string]string
+}
+
+func (s *Server) quoteView(v *Viewer, q store.Quote) (quoteView, bool) {
+	at := s.momentView(v, &q.At)
+	if at == nil {
+		return quoteView{}, false // its title is not visible to the viewer
+	}
+	u, _ := s.st.UserByID(q.UserID)
+	return quoteView{Quote: q, Login: u.Login, At: at, Own: v.User != nil && q.UserID == v.ID()}, true
+}
+
+func (s *Server) quotesBox(r *http.Request, v *Viewer, person string, titles []store.Title) *quotesBox {
+	c := v.Perm(perm.Contribute)
+	b := &quotesBox{Person: person, Can: v.User != nil && c >= 1, Premod: c < 2 && !v.Staff(), Staff: v.Staff(), Signed: v.User != nil, CSRF: v.CSRF, Titles: titles, Draft: map[string]string{}}
+	for _, q := range s.st.Quotes(person, v.ID(), v.Staff()) {
+		if qv, ok := s.quoteView(v, q); ok {
+			b.Items = append(b.Items, qv)
+		}
+	}
+	if pe, _ := r.Context().Value(pageErrKey{}).(*pageErr); pe != nil && pe.owner == "q:"+person {
+		b.Error, b.Draft = pe.msg, pe.draft
+	}
+	return b
+}
+
+// postQuote handles POST /quotes: person, text, q_title, q_s, q_e, q_t.
+func (s *Server) postQuote(w http.ResponseWriter, r *http.Request) {
+	v := viewerOf(r)
+	c := v.Perm(perm.Contribute)
+	if v.User == nil || c < 1 {
+		s.forbidden(w, r, "Добавлять цитаты могут участники с подтверждённой почтой.")
+		return
+	}
+	person := r.PostFormValue("person")
+	if _, ok := s.st.Person(person); !ok {
+		http.Error(w, "unknown person", http.StatusBadRequest)
+		return
+	}
+	q := store.Quote{Person: person, UserID: v.ID(), Text: strings.TrimSpace(strings.ReplaceAll(r.PostFormValue("text"), "\r\n", "\n"))}
+	var errs []string
+	if n := utf8.RuneCountInString(q.Text); n == 0 || n > maxQuote || !utf8.ValidString(q.Text) {
+		errs = append(errs, "Цитата: от 1 до "+strconv.Itoa(maxQuote)+" знаков.")
+	}
+	m, merr := s.readMoment(r, v, "q_")
+	switch {
+	case merr != "":
+		errs = append(errs, "Момент: "+merr)
+	case m == nil:
+		errs = append(errs, "Выберите сеттинг, из которого цитата.")
+	default:
+		q.At = *m
+	}
+	if len(errs) > 0 {
+		s.renderOwnerWith(w, r, "q:"+person, http.StatusUnprocessableEntity, strings.Join(errs, " "), r.PostForm)
+		return
+	}
+	if !s.postLimit.Allow("c" + strconv.FormatInt(v.ID(), 10)) {
+		http.Error(w, "Слишком часто. Подождите минуту.", http.StatusTooManyRequests)
+		return
+	}
+	q.Status = store.PubPublished
+	if c < 2 && !v.Staff() {
+		q.Status = store.PubPending
+	}
+	if _, err := s.st.AddQuote(q); err != nil {
+		http.Error(w, "internal error", 500)
+		return
+	}
+	msg := "quote-posted"
+	if q.Status == store.PubPending {
+		msg = "quote-pending"
+	}
+	redirect(w, r, withMsg("/p/"+person+"#quotes", msg))
+}
+
+// adminQuote handles POST /admin/quotes/{id}: approve, reject or hide.
+func (s *Server) adminQuote(w http.ResponseWriter, r *http.Request) {
+	v := s.requireStaff(w, r)
+	if v == nil {
+		return
+	}
+	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	status := map[string]string{"approve": store.PubPublished, "reject": store.PubRejected, "hide": store.PubHidden}[r.PostFormValue("action")]
+	if status == "" {
+		http.Error(w, "bad action", http.StatusBadRequest)
+		return
+	}
+	q, err := s.st.SetQuoteStatus(id, status, v.ID(), strings.TrimSpace(r.PostFormValue("note")))
+	if err != nil {
+		s.notFound(w, r)
+		return
+	}
+	if status != store.PubHidden {
+		s.notifyDecision(v.ID(), q.UserID, status == store.PubPublished, "Ваша цитата («"+clip(q.Text, 40)+"»)", q.ModNote, "/p/"+q.Person+"#quotes")
+	}
+	if r.PostFormValue("back") != "" {
+		redirect(w, r, withMsg("/p/"+q.Person+"#quotes", "saved"))
+		return
+	}
+	redirect(w, r, "/admin/moderation?m=saved")
+}
+
+type modQuote struct {
+	View         quoteView
+	Person, Href string
+}
+
+func (s *Server) pendingQuotes(v *Viewer) []modQuote {
+	var out []modQuote
+	for _, q := range s.st.PendingQuotes() {
+		if qv, ok := s.quoteView(v, q); ok {
+			out = append(out, modQuote{qv, s.ownerName("p:" + q.Person), "/p/" + q.Person})
+		}
+	}
+	return out
 }

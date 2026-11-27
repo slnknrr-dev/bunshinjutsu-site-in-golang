@@ -90,6 +90,27 @@
   <div class="thread">{{range $b.Items}}{{template "ppost" dict "P" . "B" $b "Who" $.Who}}{{else}}<p class="muted">Постов пока нет.</p>{{end}}</div>
 </section>{{end}}
 
+{{define "quote"}}{{$q := .Q}}<figure class="quote{{if ne $q.Status "published"}} st-{{$q.Status}}{{end}}" id="q{{$q.ID}}">
+  {{with $q.At}}<a href="{{.Href}}"><img class="quote-frame" src="{{.Src}}" alt="" loading="lazy"></a>{{end}}
+  <blockquote>{{$q.Text}}</blockquote>
+  <figcaption>{{with $q.At}}<a href="{{.Href}}">{{.Label}}</a>{{end}} · добавил(а) <a href="/u/{{$q.Login}}">{{$q.Login}}</a>
+    {{if eq $q.Status "pending"}}<span class="badge warn">на модерации</span>{{else if eq $q.Status "rejected"}}<span class="badge danger">отклонена</span>{{else if eq $q.Status "hidden"}}<span class="badge danger">скрыта</span>{{end}}</figcaption>
+  {{if and .B.Staff (eq $q.Status "published")}}<form method="post" action="/admin/quotes/{{$q.ID}}" class="quote-act"><input type="hidden" name="_csrf" value="{{.B.CSRF}}"><input type="hidden" name="back" value="1"><button class="btn ghost sm" name="action" value="hide">Скрыть</button></form>{{end}}
+</figure>{{end}}
+
+{{define "quotes"}}{{$b := .}}<section class="block" id="quotes"><div class="block-h"><h2>Цитаты</h2><span class="muted">{{len $b.Items}}</span></div>
+  {{if $b.Items}}<div class="quotes">{{range $b.Items}}{{template "quote" dict "Q" . "B" $b}}{{end}}</div>{{else}}<p class="muted">Цитат пока нет.</p>{{end}}
+  {{if $b.Can}}<form method="post" action="/quotes" class="form-grid quote-form">
+    <input type="hidden" name="_csrf" value="{{$b.CSRF}}"><input type="hidden" name="person" value="{{$b.Person}}">
+    <h3 class="span2">Новая цитата</h3>
+    {{with $b.Error}}<div class="span2 note warn">{{.}}</div>{{end}}
+    <label class="span2">Текст<textarea name="text" rows="2" maxlength="500" required>{{index $b.Draft "text"}}</textarea></label>
+    <label>Сеттинг<select class="sel" name="q_title" required><option value="">—</option>{{range $b.Titles}}<option value="{{.ID}}"{{if eq (index $b.Draft "q_title") (printf "%d" .ID)}} selected{{end}}>{{.Title}}</option>{{end}}</select></label>
+    <div class="row-gap"><label>Сезон<input name="q_s" value="{{index $b.Draft "q_s"}}" inputmode="numeric" size="4"></label><label>Серия<input name="q_e" value="{{index $b.Draft "q_e"}}" inputmode="numeric" size="4"></label><label>Время<input name="q_t" value="{{index $b.Draft "q_t"}}" placeholder="мм:сс" size="6"></label></div>
+    <div class="span2"><button class="btn">Добавить</button>{{if $b.Premod}} <span class="muted small">Цитата появится после проверки. Момент из плеера можно будет захватить, когда появится видео.</span>{{end}}</div>
+  </form>{{end}}
+</section>{{end}}
+
 {{define "follow"}}{{if .Can}}<form method="post" action="/follow" class="follow-f"><input type="hidden" name="_csrf" value="{{.CSRF}}"><input type="hidden" name="target" value="{{.Target}}"><input type="hidden" name="back" value="{{.Back}}">
   <button class="btn sm{{if .On}} ghost{{end}}">{{if .On}}✓ {{if eq .Label "Отслеживать"}}Отслеживается{{else}}Вы подписаны{{end}}{{else}}＋ {{.Label}}{{end}}</button>{{if .Count}} <small class="muted">{{.Count}} {{plural .Count "подписчик" "подписчика" "подписчиков"}}</small>{{end}}</form>
 {{else if .Guest}}<a class="btn sm ghost follow-f" href="/login">＋ {{.Label}}</a>{{else if .Count}}<small class="muted follow-f">{{.Count}} {{plural .Count "подписчик" "подписчика" "подписчиков"}}</small>{{end}}{{end}}
