@@ -128,3 +128,51 @@ Found and fixed: on Windows ffmpeg did not put `init.mp4` next to the playlist w
 Accepted limitations: one worker per process; a job cut off by a restart starts over; a dub goes only onto finished video; `-webm` is unavailable with this ffmpeg.
 
 Not checked: Firefox and Safari (native HLS — a code branch without a check); with screenshots (the application pane is hidden); video longer than 30 s and with a real scene; timed achievements — epic 8.
+
+## 9. Finding ffmpeg and `-ffmpeg bypass` (an addition, 27.11.2026)
+
+Before, without ffmpeg `serve` quietly started with uploads off — this was found out only in the admin panel. Now video is required by default: ffmpeg not found — `serve` does not start and explains what to do.
+
+```mermaid
+flowchart TB
+    F{"-ffmpeg / ffmpeg ="} -->|"bypass"| B["uploads off,<br/>one line in the log"]
+    F -->|"a path"| D["this file"]
+    F -->|"not set"| S["PATH → package manager places<br/>(winget, Chocolatey, Scoop / apt, brew, snap…)"]
+    D & S -->|"ffmpeg and ffprobe present,<br/>H.264 and AAC"| OK["uploads on"]
+    D & S -->|"missing or unusable"| E["an error: where we looked,<br/>the install command for the manager found,<br/>-ffmpeg PATH, -ffmpeg bypass"]
+```
+
+| decision | why |
+|---|---|
+| without ffmpeg `serve` exits with an error; `-ffmpeg bypass` (or `ffmpeg = bypass` in `.kujojotaro`) — knowingly without video | a clear error at start is better than uploads that quietly do not work; a site without uploads (a demo, a node behind `proxy`) — one word |
+| only `serve` needs ffmpeg; `user`, `compact`, `proxy`, `cache`, `merge`, `watch` do not look for it | they do not need video |
+| search order: `-ffmpeg`, `.kujojotaro`, `PATH`, then known places | the first one found and usable |
+| Windows: `%LOCALAPPDATA%\Microsoft\WinGet\Links`, winget packages `…\WinGet\Packages\*FFmpeg*\…\bin`, Chocolatey `%ChocolateyInstall%\bin`, Scoop `%SCOOP%\shims` (or `~\scoop\shims`), `C:\ffmpeg\bin`, `%ProgramFiles%\ffmpeg\bin` | after `winget install` ffmpeg is not on the `PATH` of an already open console — without these places the error would stay after installing |
+| Linux and macOS: `/usr/bin`, `/usr/local/bin`, `/snap/bin`, `/opt/homebrew/bin`, `/home/linuxbrew/.linuxbrew/bin`, `~/.linuxbrew/bin`, `/opt/local/bin` | packages, snap, Homebrew, MacPorts |
+| ffprobe — next to the ffmpeg found, else from `PATH`; a build without H.264 or AAC is an error too | found ≠ usable |
+| the install command follows the first manager found: `winget install Gyan.FFmpeg`, `choco install ffmpeg`, `scoop install ffmpeg`; `sudo apt install ffmpeg`, `sudo dnf install ffmpeg-free`, `sudo pacman -S ffmpeg`, `sudo zypper install ffmpeg`, `sudo apk add ffmpeg`, `brew install ffmpeg`, `sudo port install ffmpeg`; no manager — a link to ffmpeg.org | the user copies one line |
+| ffmpeg inside other programs (`%ProgramFiles%\*\bin\ffmpeg.exe`, e.g. Krita) is not taken by itself but named in the error with a ready `-ffmpeg "…"` | another program's build is unpredictable — a human decides |
+| the search is a function with the OS, variables, `LookPath` and the file system replaceable | every branch is tested on one machine |
+
+## 10. Checks of finding ffmpeg (27.11.2026)
+
+Commits `99838a8` … `26d2328`.
+
+| what | how | result |
+|---|---|---|
+| search | `go test ./internal/media -run FindFFmpeg` on a replaced machine | `PATH`; the winget link with a stale `PATH`; the winget package `Gyan.FFmpeg…\bin`; Chocolatey; Scoop; Homebrew on macOS; snap; an explicit path wins over the found one, a wrong explicit path is not replaced by the search |
+| advice | `-run FFmpegAdvice` | winget before Chocolatey; Chocolatey, Scoop, apt, dnf (`ffmpeg-free`), pacman, apk, brew — by the manager found; no manager — ffmpeg.org; every error has where we looked and `-ffmpeg bypass`; ffmpeg inside Krita is not taken but named with a ready `-ffmpeg "…"` |
+| mutations | without the winget place; any `ffmpeg.exe` in `Program Files` counted as bundled | the first is caught; the second is harmless — the "inside programs" list is only a hint |
+| whole project | `go test ./...`, `go vet ./...` | 85 tests, all pass; test sites run with `-ffmpeg bypass` and put in a fake transcoder where needed |
+| live (Windows, ffmpeg only in Krita) | `serve` without `-ffmpeg`; with a wrong path; `-ffmpeg bypass`; with the Krita path | the error below (in Russian, as the site), exit code 1, no database folder created — the search runs before the database is opened; a wrong path — "ffmpeg not found at …" with the same advice; `bypass` — "video uploads are off", the site runs; the Krita path — the site runs with uploads |
+
+```
+ошибка: ffmpeg не найден
+  искали: PATH, C:\Users\…\AppData\Local\Microsoft\WinGet\Links, C:\ProgramData\chocolatey\bin, C:\Users\…\scoop\shims, C:\ffmpeg\bin, C:\Program Files\ffmpeg\bin
+  установите: winget install Gyan.FFmpeg
+  или укажите путь: bunshinjutsu serve -ffmpeg "C:\ffmpeg\bin\ffmpeg.exe"  (или ffmpeg = … в .kujojotaro)
+  есть ffmpeg в составе другой программы: -ffmpeg "C:\Program Files\Krita (x64)\bin\ffmpeg.exe"
+  или без загрузки видео: bunshinjutsu serve -ffmpeg bypass
+```
+
+Found and fixed before committing: the check first sat in `web.New`, and the error was printed after the database was opened and seeded and after the administrator warnings — now `serve` looks for ffmpeg first of all.
