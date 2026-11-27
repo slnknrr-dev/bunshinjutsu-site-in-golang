@@ -19,7 +19,7 @@ func (e *env) setRole(login, role string) {
 
 func TestLeadsAndUndoRight(t *testing.T) {
 	e := newEnv(t)
-	boss, _ := e.register("boss", "boss-password") // first account = admin
+	boss := e.admin("boss")
 	kenji := e.verified("kenji")
 	sakura := e.verified("sakura")
 	ti := e.titleWith("open")

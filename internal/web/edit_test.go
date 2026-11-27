@@ -57,7 +57,7 @@ func (e *env) title(id int64) store.Title {
 
 func TestEditPremoderationAndMerge(t *testing.T) {
 	e := newEnv(t)
-	boss, _ := e.register("boss", "boss-password")
+	boss := e.admin("boss")
 	sakura := e.verified("sakura")
 	ti := e.titleWith("open") // verified users edit "open" settings through premoderation
 	url0 := titleURL(ti)
@@ -129,7 +129,7 @@ func TestEditPremoderationAndMerge(t *testing.T) {
 
 func TestEditPermissionsAndValidation(t *testing.T) {
 	e := newEnv(t)
-	boss, _ := e.register("boss", "boss-password")
+	boss := e.admin("boss")
 	sakura := e.verified("sakura")
 	staffOnly := e.titleWith("staff")
 	if code, _ := sakura.get(titleURL(staffOnly) + "edit"); code != 403 {
@@ -198,7 +198,7 @@ func TestEditPermissionsAndValidation(t *testing.T) {
 
 func TestConcurrentDirectEdits(t *testing.T) {
 	e := newEnv(t)
-	boss, _ := e.register("boss", "boss-password")
+	boss := e.admin("boss")
 	ti := e.titleWith("staff")
 	stale := form(ti) // form opened at version 0
 
@@ -230,7 +230,7 @@ func TestConcurrentDirectEdits(t *testing.T) {
 
 func TestUndo(t *testing.T) {
 	e := newEnv(t)
-	boss, _ := e.register("boss", "boss-password")
+	boss := e.admin("boss")
 	sakura := e.verified("sakura")
 	ti := e.titleWith("staff")
 	orig := ti.Director
@@ -269,7 +269,7 @@ func TestUndo(t *testing.T) {
 
 func TestCreateDraftAndApprove(t *testing.T) {
 	e := newEnv(t)
-	boss, _ := e.register("boss", "boss-password")
+	boss := e.admin("boss")
 	sakura := e.verified("sakura")
 	if code, _ := sakura.get("/settings/new"); code != 403 {
 		t.Fatalf("verified user may not create settings: %d", code)

@@ -10,7 +10,7 @@ import (
 
 func TestRefModeration(t *testing.T) {
 	e := newEnv(t)
-	boss, _ := e.register("boss", "boss-password")
+	boss := e.admin("boss")
 	sakura := e.verified("sakura")
 	p := e.st.People()[0]
 

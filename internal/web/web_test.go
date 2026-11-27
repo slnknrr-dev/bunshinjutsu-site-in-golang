@@ -130,6 +130,19 @@ func (e *env) register(login, pw string) (*client, mail.Message) {
 	return c, e.nextMail()
 }
 
+// admin registers an account and grants it the admin role in the store,
+// as "bunshinjutsu user role" does: the web form never grants it.
+func (e *env) admin(login string) *client {
+	e.t.Helper()
+	c, _ := e.register(login, login+"-password")
+	u, _ := e.st.UserByLogin(login)
+	u.Role = "admin"
+	if err := e.st.PutUser(u); err != nil {
+		e.t.Fatal(err)
+	}
+	return c
+}
+
 func TestCataloguePages(t *testing.T) {
 	e := newEnv(t)
 	c := e.client()
@@ -182,7 +195,7 @@ func TestFilter(t *testing.T) {
 
 func TestAccountFlowAndModeration(t *testing.T) {
 	e := newEnv(t)
-	boss, _ := e.register("boss", "boss-password") // first account becomes admin
+	boss := e.admin("boss")
 	sakura, confirmMail := e.register("sakura", "sakura-pass")
 	ep := "/dorama/1-first-frost/season-1/episode-2"
 
@@ -303,7 +316,7 @@ func TestMediaAccessLevel(t *testing.T) {
 	if _, page := guest.get(titleURL(locked) + "season-1/episode-1"); !strings.Contains(page, "Требуется уровень допуска 2") || strings.Contains(page, "<video") {
 		t.Fatal("locked player not shown")
 	}
-	admin, _ := e.register("root", "root-password")
+	admin := e.admin("root")
 	if code, body := admin.get("/media/" + locked.Slug + "/s1e1/video.mp4"); code != 200 || body != "not really a video" {
 		t.Fatalf("admin media: %d", code)
 	}

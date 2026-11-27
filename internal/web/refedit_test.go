@@ -25,7 +25,7 @@ func (e *env) person(slug string) store.Person {
 
 func TestRefEditPerson(t *testing.T) {
 	e := newEnv(t)
-	boss, _ := e.register("boss", "boss-password")
+	boss := e.admin("boss")
 	sakura := e.verified("sakura")
 	guest := e.client()
 	p := e.st.People()[0]
@@ -115,7 +115,7 @@ func TestRefEditPerson(t *testing.T) {
 
 func TestRefEditTitleBound(t *testing.T) {
 	e := newEnv(t)
-	boss, _ := e.register("boss", "boss-password")
+	boss := e.admin("boss")
 	sakura := e.verified("sakura")
 	kenji := e.verified("kenji")
 	e.setRole("kenji", "trusted")

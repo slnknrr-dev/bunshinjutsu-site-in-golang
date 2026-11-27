@@ -84,7 +84,7 @@ func TestPeopleHideDrafts(t *testing.T) {
 	if _, body := c.get("/p/" + dir + "?role=director"); strings.Contains(body, titleURL(draft)) {
 		t.Fatal("filmography lists a draft")
 	}
-	boss, _ := e.register("boss", "boss-password")
+	boss := e.admin("boss")
 	if code, _ := boss.get("/c/" + ch.Slug); code != 200 {
 		t.Fatalf("staff does not see the draft's character: %d", code)
 	}

@@ -84,11 +84,8 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "internal error", 500)
 		return
 	}
-	role := perm.User
-	if s.st.UserCount() == 0 { // the very first account administers the site
-		role = perm.Admin
-	}
-	u, err := s.st.CreateUser(store.User{Login: f.Login, Email: f.Email, PassHash: hash, Role: string(role)})
+	// the web form never grants a role: administrators come from the command line (AUTH_RND)
+	u, err := s.st.CreateUser(store.User{Login: f.Login, Email: f.Email, PassHash: hash, Role: string(perm.User)})
 	if errors.Is(err, store.ErrConflict) {
 		f.Errors = append(f.Errors, "Логин или почта уже заняты.")
 		s.authPage(w, r, http.StatusConflict, "register", "Регистрация", f)
