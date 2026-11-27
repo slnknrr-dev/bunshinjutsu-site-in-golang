@@ -34,6 +34,7 @@ While `smtp.host` is not set, e-mails (confirmation, password reset) are saved t
 - Comments, admin panel, premoderation.
 - Own store: an event journal with fsync and a snapshot.
 - Video: uploads with premoderation, ffmpeg → HLS with 144–1080p qualities, dubs and subtitles, a player with the mockup's menus.
+- Achievements, icons next to the name, "continue from …" and timed achievements — for a moment watched without seeking.
 - Command-line modes: the `proxy` relay, the lazy file mirror `cache`, moving files with `merge`, the `watch` watcher.
 
 Details — Part II of [BACKLOG.md](BACKLOG.md); research — `*_RND.md`.
