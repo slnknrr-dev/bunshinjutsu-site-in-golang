@@ -3,6 +3,7 @@
 package web
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"net/http"
@@ -559,4 +560,134 @@ func (s *Server) pendingQuotes(v *Viewer) []modQuote {
 		}
 	}
 	return out
+}
+
+// ---------- the studio landing (PERSONA_RND §5) ----------
+
+type ldVersion struct {
+	ID, Label, Years, Icon string
+	On                     bool
+}
+
+type ldScreen struct {
+	ID, Kicker, Heading, Sub, Text, Frame, Href, Watch string
+	Moments                                            []string
+	Right                                              bool
+}
+
+type landing struct {
+	Versions []ldVersion
+	Active   *ldVersion
+	Screens  []ldScreen
+	Dots     []ldScreen // intro, screens, works: ID and Heading only
+}
+
+var eraLabels = []string{"Ранние годы", "Становление", "Зрелость"}
+
+// studioLanding builds the versions of a studio's landing from its works: three
+// eras by year and the two best-rated works; nothing is stored.
+func (s *Server) studioLanding(x *refs, works []store.Title, name, pick string) *landing {
+	asc := slices.Clone(works)
+	slices.SortStableFunc(asc, func(a, b store.Title) int { return a.Year - b.Year })
+	type version struct {
+		v      ldVersion
+		titles []store.Title
+		work   bool
+	}
+	var vs []version
+	if n := len(asc); n > 0 {
+		part := max(1, (n+2)/3)
+		for k := 0; k < 3 && k*part < n; k++ {
+			w := asc[k*part : min(n, (k+1)*part)]
+			years := strconv.Itoa(w[0].Year)
+			if w[len(w)-1].Year != w[0].Year {
+				years += "–" + strconv.Itoa(w[len(w)-1].Year)
+			}
+			vs = append(vs, version{ldVersion{ID: "era-" + strconv.Itoa(k+1), Label: eraLabels[k], Years: years, Icon: "⌛"}, w[:min(4, len(w))], false})
+		}
+		best := slices.Clone(asc)
+		slices.SortStableFunc(best, func(a, b store.Title) int { return cmp.Compare(b.Ratings.Site, a.Ratings.Site) })
+		for _, t := range best[:min(2, len(best))] {
+			vs = append(vs, version{ldVersion{ID: "work-" + t.Slug, Label: "Эпоха «" + t.Title + "»", Years: strconv.Itoa(t.Year), Icon: "★"}, []store.Title{t}, true})
+		}
+	}
+	l := &landing{}
+	act := -1
+	for i, v := range vs {
+		if v.v.ID == pick {
+			act = i
+		}
+	}
+	if act < 0 && len(vs) > 0 {
+		act = 0
+	}
+	for i := range vs {
+		vs[i].v.On = i == act
+		l.Versions = append(l.Versions, vs[i].v)
+	}
+	if act >= 0 {
+		a := vs[act]
+		l.Active = &l.Versions[act]
+		if a.work {
+			l.Screens = s.workScreens(x, a.titles[0])
+		} else {
+			for k, t := range a.titles {
+				l.Screens = append(l.Screens, s.titleScreen(t, k))
+			}
+		}
+	}
+	l.Dots = append(l.Dots, ldScreen{ID: "scr-0", Heading: name})
+	for i := range l.Screens {
+		l.Screens[i].ID = "scr-" + strconv.Itoa(i+1)
+		l.Screens[i].Kicker = strconv.Itoa(i+1) + " / " + strconv.Itoa(len(l.Screens)) + " · " + l.Screens[i].Kicker
+		l.Screens[i].Right = i%2 == 1
+		l.Dots = append(l.Dots, ldScreen{ID: l.Screens[i].ID, Heading: l.Screens[i].Heading})
+	}
+	l.Dots = append(l.Dots, ldScreen{ID: "works", Heading: "Работы"})
+	return l
+}
+
+func titleFacts(t store.Title) []string {
+	m := []string{strconv.Itoa(t.Year) + ": премьера", "★ " + strconv.FormatFloat(t.Ratings.Site, 'f', 1, 64) + " на сайте"}
+	if aired, _ := t.AiredEpisodes(); len(t.Seasons) > 0 {
+		m = append(m, strconv.Itoa(aired)+" "+Plural(aired, "серия", "серии", "серий"))
+	} else if t.Duration > 0 {
+		m = append(m, strconv.Itoa(t.Duration)+" мин")
+	}
+	return m
+}
+
+func (s *Server) titleScreen(t store.Title, k int) ldScreen {
+	at := 300 + k*211
+	return ldScreen{Kicker: strconv.Itoa(t.Year), Heading: t.Title, Sub: t.Orig, Text: clip(t.Description, 320), Moments: titleFacts(t),
+		Frame: frameURL(t, at), Href: titleURL(t), Watch: "▶ Смотреть"}
+}
+
+// workScreens: the work itself, how it was made (its makers), what it left (reviews).
+func (s *Server) workScreens(x *refs, t store.Title) []ldScreen {
+	first := s.titleScreen(t, 0)
+	cr := x.credits[t.ID]
+	name := func(slug string) string {
+		if p, ok := x.people[slug]; ok {
+			return p.Name
+		}
+		return ""
+	}
+	var made []string
+	for _, m := range []struct{ label, slug string }{{"Режиссёр", cr.Director}, {"Сценарий", cr.Writer}, {"Музыка", cr.Composer}, {"Продюсер", cr.Producer}, {"Первоисточник", cr.Author}} {
+		if n := name(m.slug); n != "" {
+			made = append(made, m.label+": "+n)
+		}
+	}
+	how := ldScreen{Kicker: strconv.Itoa(t.Year), Heading: "Как это снято", Sub: t.Title, Moments: made,
+		Text: "Жанры: " + strings.Join(t.Genres, ", ") + ". " + strings.Join(t.Countries, ", ") + ".", Frame: frameURL(t, 600), Href: titleURL(t) + "#credits", Watch: "Создатели →"}
+	revs := s.st.Reviews(t.ID, 0, false)
+	after := ldScreen{Kicker: strconv.Itoa(t.Year), Heading: "Что осталось после", Sub: t.Title, Frame: frameURL(t, 1000), Href: titleURL(t) + "#reviews", Watch: "Отзывы →",
+		Moments: []string{strconv.Itoa(len(revs)) + " " + Plural(len(revs), "отзыв", "отзыва", "отзывов"), "★ " + strconv.FormatFloat(t.Ratings.Site, 'f', 1, 64) + " на сайте"}}
+	if len(revs) > 0 {
+		after.Text = "«" + clip(revs[0].Text, 280) + "»"
+	} else {
+		after.Text = "Отзывов пока нет — можно стать первым."
+	}
+	return []ldScreen{first, how, after}
 }

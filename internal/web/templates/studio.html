@@ -1,15 +1,30 @@
 {{define "content"}}{{$d := .Data}}{{$v := .V}}{{$s := $d.S}}
-<div class="ps-hero" style="background:linear-gradient(135deg,hsl({{$s.Hue}},50%,35%),hsl({{add $s.Hue 70}},45%,12%))">
-  <img class="ps-photo" src="/img/studio/{{$s.Slug}}.svg" alt="" style="border-radius:24px">
-  <div class="ps-head">
-    <div class="ps-kind">{{$d.Kind}}{{with $s.Country}} · {{.}}{{end}}{{if $s.Founded}} · с {{$s.Founded}}{{end}}</div>
-    <h1>{{$s.Name}}</h1>
-    <div class="ps-tagline">{{$s.Desc}}</div>
-    <div class="ps-stats">{{len $d.Works}} {{plural (len $d.Works) "работа" "работы" "работ"}}{{with $d.Members}} · {{len .}} {{plural (len .) "голос" "голоса" "голосов"}}{{end}}</div>
-    {{template "follow" $d.Follow}}
-  </div>
+<div class="landing" style="--sh:{{$s.Hue}}">
+  {{with $d.Land.Versions}}<nav class="ld-versions" aria-label="Версии"><span class="muted">Версия:</span>{{range .}}<a href="?v={{.ID}}#scr-0" class="{{if .On}}on{{end}}" title="{{.Years}}">{{.Icon}} {{.Label}}</a>{{end}}</nav>{{end}}
+  <nav class="ld-dots" aria-label="Экраны">{{range $d.Land.Dots}}<a href="#{{.ID}}" title="{{.Heading}}"></a>{{end}}</nav>
+  <section class="ld-screen ld-intro" id="scr-0" style="background-image:linear-gradient(135deg,hsl({{$s.Hue}},50%,30%),hsl({{add $s.Hue 70}},45%,10%))">
+    <div class="ld-text center">
+      <img class="ld-logo" src="/img/studio/{{$s.Slug}}.svg" alt="">
+      <div class="ps-kind">{{$d.Kind}}{{with $s.Country}} · {{.}}{{end}}{{if $s.Founded}} · с {{$s.Founded}}{{end}}</div>
+      <h1>{{$s.Name}}</h1>
+      {{with $s.Desc}}<p class="ld-lead">{{.}}</p>{{end}}
+      <p class="muted">{{len $d.Works}} {{plural (len $d.Works) "работа" "работы" "работ"}}{{with $d.Members}} · {{len .}} {{plural (len .) "голос" "голоса" "голосов"}}{{end}}{{with $d.Land.Active}} · {{if eq .Icon "⌛"}}эпоха{{else}}версия по работе{{end}}: <b>{{.Label}}</b>, {{.Years}}{{end}}</p>
+      {{template "follow" $d.Follow}}
+      {{if $d.Land.Screens}}<div class="ld-hint">Листайте ↓ эволюцию студии</div>{{end}}
+    </div>
+  </section>
+  {{range $d.Land.Screens}}<section class="ld-screen{{if .Right}} right{{end}}" id="{{.ID}}" style="background-image:linear-gradient({{if .Right}}270deg{{else}}90deg{{end}},rgba(0,0,0,.85) 0%,rgba(0,0,0,.35) 55%,rgba(0,0,0,.1)),url('{{.Frame}}')">
+    <div class="ld-text">
+      <div class="ps-kind">{{.Kicker}}</div>
+      <h2>{{.Heading}}</h2>{{if and .Sub (ne .Sub .Heading)}}<div class="muted">{{.Sub}}</div>{{end}}
+      <p>{{.Text}}</p>
+      {{with .Moments}}<ul class="ld-moments">{{range .}}<li>{{.}}</li>{{end}}</ul>{{end}}
+      <a class="btn" href="{{.Href}}">{{.Watch}}</a>
+    </div>
+  </section>{{end}}
 </div>
 
+<div id="works">
 <section class="block" style="margin-top:20px"><div class="block-h"><h2>Работы</h2><span class="muted">{{len $d.Works}}</span>
   <span class="sub-r small"><a href="/studio/{{$s.Slug}}/edit" rel="nofollow">✎ править</a> · <a href="/studio/{{$s.Slug}}/history">⟲ история</a> · <a href="/search?q={{printf "студия:%q" $s.Name}}">искать →</a></span></div>
   {{if $d.Works}}<div class="grid small">{{range $d.Works}}{{template "tile" dict "T" . "V" $v}}{{end}}</div>{{else}}<p class="muted">Работ пока нет.</p>{{end}}
@@ -18,4 +33,5 @@
   <div class="people">{{range .}}<a class="person-card" href="/p/{{.Slug}}?role=dubber"><img src="/img/person/{{.Slug}}.svg" alt=""><b>{{.Name}}</b><small>Актёр озвучки</small></a>{{end}}</div>
 </section>{{end}}
 {{template "pposts" dict "B" $d.Posts "Title" "Посты студии" "Who" $s.Name}}
+</div>
 {{end}}
