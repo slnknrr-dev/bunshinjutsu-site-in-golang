@@ -6,7 +6,8 @@
 English version: [README.md](README.md). Бэклог и устройство: [BACKLOG_RU.md](BACKLOG_RU.md).
 
 ```bash
-go run ./cmd/bunshinjutsu serve            # http://localhost:8080, данные в ./var
+go run ./cmd/bunshinjutsu serve            # http://localhost:8080, данные в ./var; нужен ffmpeg (ниже)
+go run ./cmd/bunshinjutsu serve -ffmpeg bypass   # без загрузки видео
 go test ./...
 ```
 
@@ -69,7 +70,7 @@ bunshinjutsu watch https://example.org -every 60s                    # ново�
 
 ## Видео
 
-Загрузка — кнопка «▲ Выложить видео» на странице сеттинга (право `upload`). Обработку делает ffmpeg — укажите его путь, ffprobe ищется рядом:
+Загрузка — кнопка «▲ Выложить видео» на странице сеттинга (право `upload`). Обработку делает ffmpeg, без него `serve` не стартует. Он ищется в `PATH` и в местах менеджеров пакетов (winget, Chocolatey, Scoop, apt и другие, snap, Homebrew); ffprobe — рядом. Если не найден, `serve` пишет, где искал, и команду установки для вашей системы. Путь можно задать `-ffmpeg` или `ffmpeg = …` в `.kujojotaro`; `-ffmpeg bypass` — сайт без загрузок видео:
 
 ```bash
 go run ./cmd/bunshinjutsu serve -ffmpeg /usr/bin/ffmpeg                 # HLS 144…1080p
