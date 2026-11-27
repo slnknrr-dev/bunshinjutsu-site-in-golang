@@ -81,6 +81,47 @@
     };
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     const fire = (name, detail) => root.dispatchEvent(new CustomEvent(name, { bubbles: true, detail }));
+    const post = (url, data) => fetch(url, { method: "POST", credentials: "same-origin", body: new URLSearchParams({ ...data, _csrf: cfg.csrf }) });
+
+    // ---------- watching and timed moments (ACHIEVEMENTS_RND §4) ----------
+    const part = { title: cfg.tid, s: cfg.s || 0, e: cfg.e || 0 };
+    let sentAt = 0, segStart = cfg.start || 0;
+    const sendWatch = () => {
+      if (!cfg.user || !(video.duration > 0)) return;
+      sentAt = Date.now();
+      post("/watch", { ...part, pos: video.currentTime.toFixed(1), dur: video.duration.toFixed(1) }).catch(() => {});
+    };
+    const got = new Set((cfg.timed || []).filter((a) => a.got).map((a) => a.id));
+    const marks = $(".hp-marks");
+    const drawMarks = () => {
+      if (!marks || !(video.duration > 0)) return;
+      marks.innerHTML = (cfg.timed || []).filter((a) => got.has(a.id))
+        .map((a) => `<i style="left:${(a.t / video.duration) * 100}%" title="${esc(a.title)}">${esc(a.icon)}</i>`).join("");
+    };
+    const claiming = new Set();
+    const checkTimed = () => {
+      const t = video.currentTime, margin = (video.duration || 0) * 0.03;
+      for (const a of cfg.timed || []) {
+        if (got.has(a.id) || claiming.has(a.id) || !(t >= a.t + margin && segStart <= a.t - margin)) continue;
+        if (!cfg.user) { claiming.add(a.id); toast(`<span class="hp-ach-ico">${esc(a.icon)}</span><span>Войдите, чтобы получить ачивку «${esc(a.title)}»</span>`, 4000); continue; }
+        claiming.add(a.id);
+        post("/achievements/timed/" + a.id, {}).then((r) => {
+          if (!r.ok) return;
+          got.add(a.id); drawMarks();
+          toast(`<span class="hp-ach-ico">${esc(a.icon)}</span><span><b>Ачивка: ${esc(a.title)}</b><br><small>${esc(a.desc)} · без перемотки ±3%</small></span>`, 5000);
+          fire("hp:achievement", a);
+        }).catch(() => claiming.delete(a.id));
+      }
+    };
+    video.addEventListener("seeked", () => { segStart = video.currentTime; });
+    video.addEventListener("timeupdate", () => {
+      if (video.paused) return;
+      checkTimed();
+      if (Date.now() - sentAt >= 30000) sendWatch();
+    });
+    video.addEventListener("pause", sendWatch);
+    video.addEventListener("ended", sendWatch);
+    video.addEventListener("durationchange", drawMarks);
 
     // ---------- controls ----------
     const render = () => {
@@ -280,7 +321,7 @@
       if (cfg.start) video.addEventListener("loadedmetadata", () => (video.currentTime = cfg.start), { once: true });
       video.load();
     };
-    start().then(() => { if (cfg.start) toast(`▶ С ${fmt(cfg.start)}`); });
+    start().then(() => { if (cfg.start) toast(cfg.resumed ? `▶ Продолжаем с ${fmt(cfg.start)}` : `▶ С ${fmt(cfg.start)}`); });
     render();
     root.hp = { seek, play: () => video.play(), pause: () => video.pause(), cfg, get t() { return video.currentTime; } };
   }
