@@ -155,6 +155,7 @@ func TestNotificationsFlow(t *testing.T) {
 	a := e.verified("alice")
 	b := e.verified("bob")
 	aliceID := e.user("alice").ID
+	e.st.MarkAllRead(aliceID) // "Получена ачивка «Почта подтверждена»" (ACHIEVEMENTS_RND §2)
 	unread := func() int { return e.st.Unread(aliceID) }
 
 	// a reply to alice's comment
