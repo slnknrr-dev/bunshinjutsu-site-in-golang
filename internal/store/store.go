@@ -54,27 +54,29 @@ type state struct {
 	Credits    map[int64]*Credits    `json:"credits"`
 	RefRevs    map[int64]*RefRev     `json:"ref_revs"`
 
-	Votes   map[string]*Vote  `json:"votes"`
-	Reviews map[int64]*Review `json:"reviews"`
+	Votes       map[string]*Vote      `json:"votes"`
+	Reviews     map[int64]*Review     `json:"reviews"`
+	Collections map[int64]*Collection `json:"collections"`
 }
 
 func newState() *state {
 	return &state{
-		Users:      map[int64]*User{},
-		Titles:     map[int64]*Title{},
-		Sessions:   map[string]*Session{},
-		Tokens:     map[string]*Token{},
-		Comments:   map[int64]*Comment{},
-		Revisions:  map[int64]*Revision{},
-		Leads:      map[int64]*Lead{},
-		People:     map[string]*Person{},
-		Studios:    map[string]*Studio{},
-		Characters: map[string]*Character{},
-		Dubs:       map[int64]*Dub{},
-		Credits:    map[int64]*Credits{},
-		RefRevs:    map[int64]*RefRev{},
-		Votes:      map[string]*Vote{},
-		Reviews:    map[int64]*Review{},
+		Users:       map[int64]*User{},
+		Titles:      map[int64]*Title{},
+		Sessions:    map[string]*Session{},
+		Tokens:      map[string]*Token{},
+		Comments:    map[int64]*Comment{},
+		Revisions:   map[int64]*Revision{},
+		Leads:       map[int64]*Lead{},
+		People:      map[string]*Person{},
+		Studios:     map[string]*Studio{},
+		Characters:  map[string]*Character{},
+		Dubs:        map[int64]*Dub{},
+		Credits:     map[int64]*Credits{},
+		RefRevs:     map[int64]*RefRev{},
+		Votes:       map[string]*Vote{},
+		Reviews:     map[int64]*Review{},
+		Collections: map[int64]*Collection{},
 	}
 }
 
@@ -246,6 +248,9 @@ func (s *Store) loadSnapshot() error {
 	for _, x := range st.Reviews {
 		s.applyPut(opReview, x)
 	}
+	for _, x := range st.Collections {
+		s.applyPut(opCollection, x)
+	}
 	for _, l := range st.Leads {
 		s.applyPut(opLead, l)
 	}
@@ -373,6 +378,10 @@ func (s *Store) apply(ev event) error {
 		return decodePut[Review](s, ev)
 	case opReviewVote:
 		return s.applyReviewVote(ev.Data)
+	case opCollection:
+		return decodePut[Collection](s, ev)
+	case opCollectionDel:
+		return s.applyCollectionDel(ev.Data)
 	case opEdit:
 		var v editEvent
 		if err := json.Unmarshal(ev.Data, &v); err != nil {
@@ -458,6 +467,9 @@ func (s *Store) applyPut(op string, v any) {
 		s.applyVote(x)
 	case *Review:
 		s.applyReview(x)
+	case *Collection:
+		s.st.Collections[x.ID] = x
+		s.bump(opCollection, x.ID)
 	case *RefRev:
 		s.st.RefRevs[x.ID] = x
 		s.bump(opRefRev, x.ID)

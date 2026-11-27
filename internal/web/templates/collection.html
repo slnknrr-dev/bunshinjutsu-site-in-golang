@@ -1,0 +1,8 @@
+{{define "content"}}{{$c := .Data}}{{$v := .V}}
+<div class="coll-head"><div><h1>{{$c.Title}}</h1>{{with $c.Desc}}<p class="cmt-text">{{.}}</p>{{end}}
+  <p class="muted">Автор <a href="/u/{{$c.Owner}}">{{$c.Owner}}</a> · {{$c.Count}} {{plural $c.Count "сеттинг" "сеттинга" "сеттингов"}} · {{if $c.Public}}публичная{{else}}🔒 личная{{end}}</p></div>
+  {{if $c.Mine}}<div><a class="btn ghost" href="/collections/{{$c.ID}}/edit">✎ Изменить</a></div>{{end}}</div>
+{{if $c.Shown}}<div class="grid">{{range $c.Shown}}<div class="coll-item">{{template "tile" dict "T" . "V" $v}}
+  {{if $c.Mine}}<form method="post" action="/collections/{{$c.ID}}/items" class="inline"><input type="hidden" name="_csrf" value="{{$v.CSRF}}"><input type="hidden" name="op" value="remove"><input type="hidden" name="title" value="{{.ID}}"><button class="btn sm ghost">✕ Убрать</button></form>{{end}}</div>{{end}}</div>
+{{else}}<div class="empty"><p>В подборке пока пусто.{{if $c.Mine}} Добавлять сеттинги можно с их страниц — блок «В подборки».{{end}}</p></div>{{end}}
+{{end}}

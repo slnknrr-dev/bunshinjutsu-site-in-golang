@@ -1,0 +1,19 @@
+{{define "content"}}{{$f := .Data}}{{$v := .V}}
+<h1>{{.Title}}</h1>
+{{template "errors" $f.Errors}}
+<form method="post" action="{{$f.Action}}" class="form-grid">
+  <input type="hidden" name="_csrf" value="{{$v.CSRF}}">
+  <label class="span2">Название<input name="title" value="{{$f.Title}}" required maxlength="100"></label>
+  <label class="span2">Описание<textarea name="desc" rows="3" maxlength="1000">{{$f.Desc}}</textarea></label>
+  <label>Видимость<select class="sel" name="public"><option value="0">Личная — видна только вам</option><option value="1"{{if $f.Public}} selected{{end}}{{if and (not $f.CanShare) (not $f.Public)}} disabled{{end}}>Публичная{{if not $f.CanShare}} — нужна подтверждённая почта{{end}}</option></select></label>
+  <div class="span2"><button class="btn">{{if $f.ID}}Сохранить{{else}}Создать{{end}}</button>{{if $f.ID}} <a class="btn ghost" href="/collections/{{$f.ID}}">Отмена</a>{{end}}</div>
+</form>
+{{if $f.ID}}
+  {{if $f.Items}}<h2>Состав · {{len $f.Items}}</h2><p class="muted small">Убрать сеттинг можно на странице подборки, добавить — на странице сеттинга.</p>{{end}}
+  <form method="post" action="/collections/{{$f.ID}}/delete" class="box">
+    <input type="hidden" name="_csrf" value="{{$v.CSRF}}">
+    <label class="check"><input type="checkbox" name="confirm" value="1" required> Удалить подборку насовсем</label>
+    <button class="btn sm ghost danger">Удалить</button>
+  </form>
+{{end}}
+{{end}}

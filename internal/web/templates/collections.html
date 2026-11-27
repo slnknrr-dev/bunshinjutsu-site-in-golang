@@ -1,0 +1,7 @@
+{{define "content"}}{{$d := .Data}}{{$v := .V}}
+<div class="block-h"><h1>{{.Title}}</h1>
+  <div class="views"><a href="/collections/" class="{{if not $d.Mine}}on{{end}}">Все</a>{{if $v.User}}<a href="/collections/?mine=1" class="{{if $d.Mine}}on{{end}}">Мои</a>{{end}}</div>
+  {{if $d.Perm}}<a class="btn" href="/collections/new">＋ Создать подборку</a>{{end}}</div>
+{{if $d.Items}}<div class="colls">{{range $d.Items}}{{template "collcard" .}}{{end}}</div>
+{{else}}<div class="empty"><p>{{if $d.Mine}}У вас пока нет подборок.{{else}}Публичных подборок пока нет.{{end}}</p></div>{{end}}
+{{end}}

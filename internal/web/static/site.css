@@ -39,6 +39,11 @@
 .mod-act input { flex: 1 1 220px; }
 .badge.danger { background: #8b2b2b; color: #fff; }
 
+/* collections (COMMUNITY_RND §4) */
+.coll-item { display: flex; flex-direction: column; gap: 6px; }
+#colls form + form { margin-top: 8px; }
+#colls .row-between { gap: 8px; }
+
 /* reviews (COMMUNITY_RND §3) */
 .review .cmt-act { display: flex; gap: 10px; align-items: center; }
 .review .cmt-act button.on { color: var(--accent); font-weight: 700; }

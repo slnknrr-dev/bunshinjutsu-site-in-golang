@@ -60,6 +60,11 @@
   {{range $d.Items}}{{template "comment" dict "C" . "Child" false "D" $d "V" $.V}}{{else}}<p class="muted">Комментариев пока нет — будьте первым.</p>{{end}}
 </section>{{end}}
 
+{{define "collcard"}}<a class="coll" href="/collections/{{.ID}}">
+  <div class="coll-stack">{{range .Stack}}{{template "poster" dict "T" .}}{{end}}</div>
+  <b>{{.Title}}</b><small>{{.Owner}} · {{.Count}} {{plural .Count "сеттинг" "сеттинга" "сеттингов"}}{{if not .Public}} · 🔒 личная{{end}}</small>
+</a>{{end}}
+
 {{define "review"}}{{$x := .R}}<article class="review {{$x.Kind}}" id="rv{{$x.ID}}">
   <div class="review-h"><a href="/u/{{$x.Login}}">{{$x.Login}}</a>{{if eq $x.Kind "critique"}}<span class="badge crit">Рецензия</span>{{else}}<span class="badge">Отзыв</span>{{end}}
     {{if eq $x.Status "pending"}}<span class="badge warn">на модерации</span>{{else if eq $x.Status "rejected"}}<span class="badge danger">отклонён</span>{{else if eq $x.Status "hidden"}}<span class="badge danger">скрыт</span>{{end}}

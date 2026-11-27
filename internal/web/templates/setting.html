@@ -100,6 +100,14 @@
 </div>
 
 <aside class="side">
+  {{with $d.Colls}}<section class="box" id="colls"><h3>В подборки</h3>
+    {{if .Can}}{{range .In}}<form method="post" action="/collections/{{.ID}}/items" class="row-between small"><input type="hidden" name="_csrf" value="{{$v.CSRF}}"><input type="hidden" name="op" value="remove"><input type="hidden" name="title" value="{{$t.ID}}"><input type="hidden" name="back" value="{{$d.Colls.Back}}#colls"><a href="/collections/{{.ID}}">✓ {{.Title}}</a><button class="linkbtn" aria-label="Убрать из подборки">✕</button></form>{{end}}
+      {{if .Out}}<form method="post" action="{{titleURL $t}}collect" class="stack"><input type="hidden" name="_csrf" value="{{$v.CSRF}}"><input type="hidden" name="op" value="add"><input type="hidden" name="title" value="{{$t.ID}}"><input type="hidden" name="back" value="{{$d.Colls.Back}}#colls">
+        <select class="sel" name="coll" aria-label="Подборка">{{range .Out}}<option value="{{.ID}}">{{.Title}}</option>{{end}}</select><button class="btn ghost block sm">＋ Добавить</button></form>{{end}}
+      <form method="post" action="/collections/new" class="stack"><input type="hidden" name="_csrf" value="{{$v.CSRF}}"><input type="hidden" name="title_id" value="{{$t.ID}}"><input type="hidden" name="public" value="0">
+        <input name="title" maxlength="100" required placeholder="Новая подборка" aria-label="Название новой подборки"><button class="btn ghost block sm">＋ В новую подборку</button></form>
+    {{else}}<p class="small muted"><a href="/login">Войдите</a>, чтобы собирать подборки.</p>{{end}}
+  </section>{{end}}
   <section class="box"><h3>Сеттинг</h3>
     <p class="small">Редактируют: <b>{{if eq $d.Preset.Who "any"}}любой уровень{{else if eq $d.Preset.Who "staff"}}только сотрудники{{else}}уровни {{range $i, $l := $d.Preset.Levels}}{{if $i}}, {{end}}{{$l}}{{end}}{{end}}</b> · премодерация <b>{{if $d.Preset.Premod}}вкл{{else}}выкл{{end}}</b></p>
     {{if $d.Edit.OK}}<a class="btn block" href="{{titleURL $t}}edit" rel="nofollow">✎ {{if $d.Edit.Premod}}Предложить правку{{else}}Редактировать{{end}}</a>{{if $d.Edit.Premod}}<p class="small muted">Правки проходят премодерацию.</p>{{end}}

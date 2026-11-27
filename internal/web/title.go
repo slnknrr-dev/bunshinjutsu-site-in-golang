@@ -112,6 +112,7 @@ type settingData struct {
 	Comments *commentsData
 	Vote     voteInfo
 	Reviews  *reviewsData
+	Colls    *collBox
 }
 
 func (s *Server) settingPage(w http.ResponseWriter, r *http.Request, t *store.Title) {
@@ -128,6 +129,8 @@ func (s *Server) settingPageWith(w http.ResponseWriter, r *http.Request, t *stor
 	d.Credits = s.creditsView(v, t)
 	d.Vote = s.voteInfo(v, t)
 	d.Reviews = s.reviews(v, t)
+	cb := s.collBox(v, t)
+	d.Colls = &cb
 	if d.Alt {
 		d.Vote.Back += "?layout=alt"
 	}
@@ -403,6 +406,10 @@ func (s *Server) titlePost(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case len(parts) == 2 && parts[1] == "vote":
 		s.vote(w, r, &t)
+	case len(parts) == 2 && parts[1] == "collect":
+		// the collection is picked in a select: route it to /collections/{id}/items
+		r.SetPathValue("id", r.PostFormValue("coll"))
+		s.collectionItems(w, r)
 	case len(parts) == 2 && parts[1] == "review":
 		s.postReview(w, r, &t)
 	case len(parts) == 2 && parts[1] == "lead":
