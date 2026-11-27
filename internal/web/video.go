@@ -54,7 +54,7 @@ func partURL(t store.Title, sn, en int) string {
 	if sn == 0 {
 		return titleURL(t)
 	}
-	return titleURL(t) + "season-" + strconv.Itoa(sn) + "/episode-" + strconv.Itoa(en) + "/"
+	return titleURL(t) + "season-" + strconv.Itoa(sn) + "/episode-" + strconv.Itoa(en)
 }
 
 func (s *Server) partDir(t store.Title, sn, en int) string {

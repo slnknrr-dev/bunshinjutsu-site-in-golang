@@ -185,6 +185,9 @@ func TestUploadsFlow(t *testing.T) {
 	for _, n := range e.st.Notifications(e.user("uploader").ID) {
 		texts = append(texts, n.Text)
 	}
+	if n := e.st.Notifications(e.user("uploader").ID); n[0].Href != titleURL(ti)+"season-1/episode-1" {
+		t.Fatalf("notification link %q", n[0].Href)
+	}
 	if all := strings.Join(texts, " | "); !strings.Contains(all, "Загрузка «"+ti.Title+"», 1 сезон 1 серия: принято") || !strings.Contains(all, "Видео «"+ti.Title+"», 1 сезон 1 серия: готово") {
 		t.Fatalf("notifications: %s", all)
 	}
