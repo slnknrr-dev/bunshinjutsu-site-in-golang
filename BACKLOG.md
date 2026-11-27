@@ -6,8 +6,8 @@ Research and design live in `*_RND.md`. Overview and how to run: [README.md](REA
 
 Русская версия: [BACKLOG_RU.md](BACKLOG_RU.md).
 
-State as of 27 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9), editing reference data (§13), the administrator only from the command line (§3), scores, reviews, collections and the forum (§14), follows, the feed and notifications (§15), posts, quotes and the studio landing (§16), the command-line modes proxy / cache / merge / watch (§17), video uploads, the transcoder and the player (§18);
-`go test ./...` — 79 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
+State as of 27 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9), editing reference data (§13), the administrator only from the command line (§3), scores, reviews, collections and the forum (§14), follows, the feed and notifications (§15), posts, quotes and the studio landing (§16), the command-line modes proxy / cache / merge / watch (§17), video uploads, the transcoder and the player (§18), achievements, name icons and timed achievements (§19);
+`go test ./...` — 82 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
 
 ---
 
@@ -35,7 +35,7 @@ flowchart LR
 | 5 | P3 | COMMUNITY | scores and the site rating, reviews and critiques, collections, forum. **Done** (§14, COMMUNITY_RND). The rest of the mockup — epics 8–10 | [COMMUNITY_RND.md](COMMUNITY_RND.md) |
 | 6 | P3 | CLI | modes `proxy / cache / merge / watch` from `../a-lot-of.txt`. **Done** (§17, CLI_RND). `-webm`, `-j -k`, `-min/-max/-lazy` are the transcoder, epic 4; `-pwd -phc -l` are undescribed in the notes | [CLI_RND.md](CLI_RND.md) |
 | 7 | P1 | AUTH | the first administrator without "whoever registers first": `user add` / `user role` commands, last-admin protection, one process per base. **Done** (§3, §1, AUTH_RND) | [AUTH_RND.md](AUTH_RND.md) |
-| 8 | P3 | ACHIEVEMENTS | achievements, icons next to the name, timing achievements; they need player events (epic 4) | — |
+| 8 | P3 | ACHIEVEMENTS | achievements, icons next to the name, timing achievements. **Done** (§19, ACHIEVEMENTS_RND). "Keeper" and "Curator" not checked live | [ACHIEVEMENTS_RND.md](ACHIEVEMENTS_RND.md) |
 | 9 | P3 | FEED | following members, people, studios, collections and settings; the feed; notifications on the site and by e-mail. **Done** (§15, FEED_RND) | [FEED_RND.md](FEED_RND.md) |
 | 10 | P3 | PERSONA | posts and quotes on people and studio pages, the studio landing by eras. **Done** (§16, PERSONA_RND). Waiting for epic VIDEO: "📸 Capture the moment" from the player, real frames; outside the epic — members' own pages and widgets | [PERSONA_RND.md](PERSONA_RND.md) |
 
@@ -72,7 +72,7 @@ flowchart TB
 `snapshot.json` and a truncated journal. On start: the snapshot, then the journal tail; a torn last line is dropped, a torn line elsewhere is an error.
 Event `x` writes a whole entity, `x-` deletes by key. A setting edit and its revision are one `edit` event.
 One process holds the base folder: an OS lock on `var/db/lock` (`flock` / `LockFileEx`), a second `Open` gets `ErrLocked`; commands refuse while `serve` runs.
-Entities: User, Title, Season, Session, Token, Comment, Revision, Lead (§7), Person, Studio, Character, Dub, Credits (§8), RefRev (§13), Vote, Review, Collection, ForumSection, Topic, Post (§14), Follow, Notification (§15), PagePost, Quote (§16), Upload (§18).
+Entities: User, Title, Season, Session, Token, Comment, Revision, Lead (§7), Person, Studio, Character, Dub, Credits (§8), RefRev (§13), Vote, Review, Collection, ForumSection, Topic, Post (§14), Follow, Notification (§15), PagePost, Quote (§16), Upload (§18), Award, TimedAch, Watch (§19).
 
 ## §2. Roles and rights
 
@@ -201,3 +201,12 @@ Range is supported, escaping the root (including via `\`) is refused. Without fi
 - A part's layout: `video/<h>p/` (H.264 without sound), `audio/orig`, `audio/dub-<id>` (AAC), `subs/<lang>/` (WebVTT), all fMP4 in 6 s with matching boundaries; `master.m3u8` is written by Go: `CODECS` and the size from `avcC` in `init.mp4`, `BANDWIDTH` — the segments' peak; `meta.json` — a track's name and language.
 - `serve` flags: `-ffmpeg` (ffprobe next to it), `-min/-max`, `-lazy` (the lowest quality first, the rest after the first `master.m3u8`), `-j` (`video.mp4`), `-k` (with `-j` — HLS too), `-webm` (with `-j` — `video.webm`, needs VP9 / VP8). File keys: `ffmpeg`, `video.min`…, `upload_max_mb`.
 - `/media` serves `video.webm` too; the player is the mockup's markup on `<video>`: MSE (video and sound in separate SourceBuffers, 30 s ahead, up to 60 s behind), auto quality by measured throughput × 0.8, manual — from the next segment, dubs, subtitles in the mockup's box, speed, `?t=`; without MSE — native HLS or the single file. Events `hp:time` / `hp:play`.
+
+## §19. Achievements, icons, watching
+
+`web/achievements.go`, `store/achievements.go`, `static/player.js`. In detail — ACHIEVEMENTS_RND.
+- The mockup's 11 achievements; rules over the member's statistics (`Store.Stats`: reviews, critiques, accepted edits of settings and reference data, forum posts, processed videos, episodes watched through in 30 days, followers of the best collection, the start of leading) and over User (e-mail, age). "I am a connoisseur" is granted and revoked by staff: `POST /u/{login}/award`.
+- The check is a middleware after every POST of a signed-in member, `notifyDecision` (accepted — for the author), the end of an upload's processing, opening a profile and `/achievements`. `Award{UserID, ID, At, By}` is the `award` event; not taken away (except the "connoisseur"). A notification of kind `award` — its own tab and its own e-mail checkbox (no e-mail by default).
+- Icons next to the name: up to three newest achievements with an icon (the mockup's `ICONS`) — in `ulink`, in a review's header, in the profile's heading; the template function `icons` belongs to each server (`loadTemplates(…, extra)`).
+- `POST /watch` {title, s, e, pos, dur}: `Watch` per "member × part", written at most every 30 s (the end of an episode — always), "watched through" from 90 %. Without `?t=` the player continues from a position below 95 %.
+- `TimedAch` moments — "Admin → Timed achievements" (`/admin/timed`), the seed has 4 from the mockup. The player counts a moment if since the last seek the stretch covers it with a margin of 3 % of the duration, and sends `POST /achievements/timed/{id}`; the site checks sign-in, visibility, the access level and that the part has video, and grants `t:<id>`. Marks on the timeline, a toast, the line "an achievement is hidden".
