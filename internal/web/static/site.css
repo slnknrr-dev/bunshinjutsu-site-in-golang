@@ -39,6 +39,12 @@
 .mod-act input { flex: 1 1 220px; }
 .badge.danger { background: #8b2b2b; color: #fff; }
 
+/* feed (FEED_RND §3): .feed, .feed-it, .feed-body come from the mockup (v3.css) */
+.feed-h { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.feed-ico { width: 22px; text-align: center; }
+.feed-it.k-review { border-left: 3px solid var(--gold); }
+.feed-body p { margin: 0; overflow-wrap: anywhere; }
+
 /* follows (FEED_RND §2) */
 .follow-f { display: inline-flex; gap: 8px; align-items: center; margin: 6px 0 0; }
 .actions .follow-f { margin: 0 0 0 8px; }

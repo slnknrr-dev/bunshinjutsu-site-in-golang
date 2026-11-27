@@ -1,0 +1,15 @@
+{{define "content"}}{{$d := .Data}}
+<div class="cols2"><div class="col-main">
+  <h1>Лента подписок</h1>
+  {{if $d.Items}}<div class="feed">{{range $d.Items}}<article class="feed-it k-{{.Kind}}">
+    <div class="feed-h"><span class="feed-ico" aria-hidden="true">{{.Icon}}</span><a class="post-who" href="{{.WhoHref}}"><b>{{.Who}}</b></a><span class="muted small">{{date .At}}</span></div>
+    <a class="feed-body" href="{{.Href}}"><p>{{.Text}}</p></a>
+  </article>{{end}}</div>
+  {{with $d.Next}}<nav class="pager"><a href="?before={{.}}">Дальше →</a></nav>{{end}}
+  {{else if $d.Follows}}<div class="empty"><p>У ваших подписок пока ничего нового.</p></div>
+  {{else}}<div class="empty"><p>Вы ещё ни на кого не подписаны. Кнопка «＋ Подписаться» есть на страницах участников, личностей, студий и подборок, «＋ Отслеживать» — на страницах сеттингов.</p></div>{{end}}
+</div>
+<aside class="side"><section class="box"><h3>Подписки · {{len $d.Follows}}</h3>
+  {{range $d.Follows}}<a class="mini" href="{{.Href}}"><span><b>{{.Label}}</b><small>{{.Kind}}</small></span></a>{{else}}<p class="small muted">Пока пусто.</p>{{end}}
+</section></aside></div>
+{{end}}

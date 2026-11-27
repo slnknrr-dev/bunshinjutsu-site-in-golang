@@ -41,6 +41,7 @@
       <div class="dd-body">
         <div class="dd-head">{{$v.Name}}<small>{{$v.RoleLabel}} · допуск {{$v.Level}}</small></div>
         <a href="/u/{{$v.Name}}">Профиль</a>
+        <a href="/feed">✦ Лента подписок</a>
         <a href="/collections/?mine=1">Мои подборки</a>
         <a href="/account">Настройки аккаунта</a>
         {{if $v.Can "create_setting"}}<a href="/settings/new">＋ Создать сеттинг</a>{{end}}
@@ -105,7 +106,7 @@
   {{if $v.User}}
   <a class="sheet-user" href="/u/{{$v.Name}}">{{template "ava" dict "Name" $v.Name "Size" 44}}<span><b>{{$v.Name}}</b><small>{{$v.RoleLabel}} · допуск {{$v.Level}}</small></span></a>
   <div class="sheet-list">
-    <a href="/u/{{$v.Name}}">★ Профиль</a><a href="/collections/?mine=1">☰ Мои подборки</a><a href="/account">⚙ Настройки аккаунта</a>
+    <a href="/u/{{$v.Name}}">★ Профиль</a><a href="/feed">✦ Лента подписок</a><a href="/collections/?mine=1">☰ Мои подборки</a><a href="/account">⚙ Настройки аккаунта</a>
     {{if $v.Can "create_setting"}}<a href="/settings/new">＋ Создать сеттинг</a>{{end}}
     {{if $v.Can "admin_panel"}}<a href="/admin/">⚙ Админ-панель</a>{{end}}
     <form method="post" action="/logout"><input type="hidden" name="_csrf" value="{{$v.CSRF}}"><button class="linkbtn">⎋ Выйти</button></form>

@@ -270,3 +270,17 @@ func sortedPosts(m map[int64]*Post) []*Post {
 	slices.SortFunc(out, func(a, b *Post) int { return int(a.ID - b.ID) })
 	return out
 }
+
+// TopicsBy lists the topics a member started, newest first.
+func (s *Store) TopicsBy(uid int64) []Topic {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	var out []Topic
+	for _, t := range s.st.Topics {
+		if t.UserID == uid {
+			out = append(out, *t)
+		}
+	}
+	slices.SortFunc(out, func(a, b Topic) int { return int(b.ID - a.ID) })
+	return out
+}
