@@ -205,3 +205,78 @@ func TestCollectionsFlow(t *testing.T) {
 		t.Fatal("not deleted")
 	}
 }
+
+// TestForumFlow: sections by level, reading as a guest, replies and topics by the
+// forum right, staff-only announcements, closing, hiding and pages (COMMUNITY_RND §5).
+func TestForumFlow(t *testing.T) {
+	e := newEnv(t)
+	boss := e.admin("boss")
+	secs := e.st.Sections()
+	if len(secs) != 6 {
+		t.Fatalf("seed sections: %d", len(secs))
+	}
+	news, talk, club := secs[0], secs[1], secs[4]
+	guest := e.client()
+	if _, body := guest.get("/forum/"); !strings.Contains(body, "Требуется уровень допуска 2") || !strings.Contains(body, `href="/forum/`+itoa(talk.ID)+`"`) {
+		t.Fatal("forum index: no lock or no open section link")
+	}
+	if code, _ := guest.get("/forum/" + itoa(club.ID)); code != 403 {
+		t.Fatalf("guest in the closed club: %d", code)
+	}
+	fresh, _ := e.register("fresh", "fresh-password")
+	if code, _ := fresh.post("/forum/"+itoa(talk.ID)+"/new", url.Values{"title": {"Тема"}, "text": {"x"}}); code != 403 {
+		t.Fatalf("unconfirmed member started a topic: %d", code)
+	}
+	c := e.verified("talker")
+	if code, _ := c.post("/forum/"+itoa(news.ID)+"/new", url.Values{"title": {"Новость"}, "text": {"x"}}); code != 403 {
+		t.Fatalf("member posted an announcement: %d", code)
+	}
+	if code, body := c.post("/forum/"+itoa(talk.ID)+"/new", url.Values{"title": {"ab"}, "text": {"Короткий заголовок"}}); code != 422 || !strings.Contains(body, "Короткий заголовок") {
+		t.Fatalf("short title: %d, text kept?", code)
+	}
+	if code, body := c.post("/forum/"+itoa(talk.ID)+"/new", url.Values{"title": {"«Первый мороз» без спойлеров"}, "text": {"Создаю тему <i>для</i> обсуждения"}}); code != 200 || !strings.Contains(body, "Тема создана") || !strings.Contains(body, "&lt;i&gt;для") {
+		t.Fatalf("new topic: %d", code)
+	}
+	top := e.st.Topics(talk.ID)[0]
+	tu := "/forum/t/" + itoa(top.ID)
+	if _, body := guest.get(tu); !strings.Contains(body, "Создаю тему") || strings.Contains(body, `action="`+tu+`/reply"`) {
+		t.Fatal("guest: cannot read the topic or got a reply form")
+	}
+	if code, _ := guest.post(tu+"/reply", url.Values{"text": {"x"}}); code != 403 {
+		t.Fatalf("guest reply: %d", code)
+	}
+	if code, body := fresh.post(tu+"/reply", url.Values{"text": {"Ответ без подтверждённой почты"}}); code != 200 || !strings.Contains(body, "Ответ опубликован") {
+		t.Fatalf("member reply: %d", code)
+	}
+	if code, _ := boss.post("/forum/"+itoa(news.ID)+"/new", url.Values{"title": {"Правила форума"}, "text": {"Будьте вежливы."}}); code != 200 {
+		t.Fatalf("staff announcement: %d", code)
+	}
+
+	posts, _ := e.st.Posts(top.ID, 0, true, 0, 10)
+	if code, _ := c.post("/forum/p/"+itoa(posts[1].ID)+"/mod", url.Values{"action": {"hide"}}); code != 403 {
+		t.Fatalf("member hid a post: %d", code)
+	}
+	boss.post("/forum/p/"+itoa(posts[1].ID)+"/mod", url.Values{"action": {"hide"}})
+	if _, body := guest.get(tu); strings.Contains(body, "без подтверждённой почты") {
+		t.Fatal("hidden post visible to a guest")
+	}
+	if _, body := fresh.get(tu); !strings.Contains(body, "скрыто") {
+		t.Fatal("the author does not see their hidden post marked")
+	}
+	if code, _ := c.post(tu+"/mod", url.Values{"action": {"close"}}); code != 403 {
+		t.Fatalf("member closed a topic: %d", code)
+	}
+	boss.post(tu+"/mod", url.Values{"action": {"close"}})
+	if code, _ := c.post(tu+"/reply", url.Values{"text": {"поздно"}}); code != 403 {
+		t.Fatalf("reply to a closed topic: %d", code)
+	}
+	boss.post(tu+"/mod", url.Values{"action": {"open"}})
+	for i := 0; i < postsPerPage; i++ {
+		if _, err := e.st.AddPost(store.Post{TopicID: top.ID, UserID: e.user("talker").ID, Text: "ответ " + itoa(int64(i))}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, body := guest.get(tu + "?page=2"); !strings.Contains(body, `class="pager"`) || !strings.Contains(body, "ответ 29") || strings.Contains(body, "Создаю тему") {
+		t.Fatal("second page")
+	}
+}
