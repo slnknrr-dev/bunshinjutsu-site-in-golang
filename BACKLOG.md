@@ -7,7 +7,7 @@ Research and design live in `*_RND.md`. Overview and how to run: [README.md](REA
 Русская версия: [BACKLOG_RU.md](BACKLOG_RU.md).
 
 State as of 27 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9), editing reference data (§13), the administrator only from the command line (§3), scores, reviews, collections and the forum (§14), follows, the feed and notifications (§15), posts, quotes and the studio landing (§16), the command-line modes proxy / cache / merge / watch (§17), video uploads, the transcoder and the player (§18), achievements, name icons and timed achievements (§19);
-`go test ./...` — 87 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
+`go test ./...` — 90 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
 
 ---
 
@@ -47,7 +47,7 @@ flowchart LR
 | 1 | ~~Leads (§7) in a browser~~ **Checked** 27.11.2026 on a live server | a trusted member applied → staff appointed them in "Premoderation" → the setting's "Leads" block lists the member, who has "Stop leading" → stepped down, "Become a lead" again. Undoing edits by a lead — only by the test |
 | 2 | ~~Header at ~1000 px width sticks out~~ **Fixed** (`e90b3b3`): the mockup was the same — its header needs ~1120 px (strict) and ~1290 px (retro). Up to 1320 px the logo text hides, up to 1100 px the menu goes under the burger (`static/site.css`) | verified: 360–1440 px in steps of 40 in both styles, a long login, 5 pages — no horizontal scroll |
 | 3 | ~~HLS in desktop Chrome and Firefox~~ **Chrome checked** 27.11.2026: the MSE player (§18) | Firefox and Safari — not checked |
-| 4 | Search and people pages on large data | reference data is assembled per request (§8); ~4.5 ms on 48 titles, not measured on thousands |
+| 4 | ~~Search and people pages on large data~~ **Measured and sped up** 27.11.2026 (PEOPLE_RND §5): the reference set is cached (§8) | on 5000 settings: suggestions 189 → 17 ms, search 87 → 7, person 59 → 7, home 49 → 16. Linear: on 20 000 suggestions ~100 ms. The achievement check after a POST — ~30 ms on 200 000 watches |
 
 ---
 
@@ -119,7 +119,8 @@ Undoing edits: `edit_all`, or (`maintain` and the active lead of this setting). 
 
 `store/people.go`, `web/people.go`, `seed/people.json`. Details — PEOPLE_RND §1–§4.
 - Person, Studio, Character are keyed by slug (it is also the address); Dub — by ID; Credits — by setting ID. References are checked on write.
-- A filmography and a studio's works are not stored; they are derived from Credits, Character.Original and Dub casts on every request.
+- A filmography and a studio's works are not stored; they are derived from Credits, Character.Original and Dub casts.
+- The reference set (`refs`) is built once and lives until a change: `Store.RefsGen` — two counters, references and votes; a vote rebuilds only the settings. Names are folded (`fold`) and sorted when it is built. While a rebuild runs, other requests get the previous cache. Drafts are not in the shared cache: a viewer who sees them gets a copy of the settings map (PEOPLE_RND §5).
 - The seed also loads the reference data into an existing database (if it has no people).
 - Editing, creation and history — §13.
 
