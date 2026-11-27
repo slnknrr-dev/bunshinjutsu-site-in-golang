@@ -54,9 +54,10 @@
 .review .cmt-act button.on { color: var(--accent); font-weight: 700; }
 .review-form .f-row { flex-wrap: wrap; }
 
-/* header between the mobile layout (900px) and full width: the mockup header needs ~1120px (strict) / ~1290px (retro) */
+/* header between the mobile layout (900px) and full width: with eight menu items the
+   mockup header needs ~1400px (strict) / ~1600px (retro: uppercase serif) */
 .umenu summary .hide-sm { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (min-width: 901px) and (max-width: 1320px) {
+@media (min-width: 901px) and (max-width: 1400px) {
   .hdr-top { gap: 10px; }
   .logo-text { display: none; }
   .mainnav a, :root[data-skin="retro"] .mainnav a { padding: 0 8px; font-size: 15px; }
@@ -68,4 +69,17 @@
   .mainnav a, :root[data-skin="retro"] .mainnav a { padding: 10px 16px; }
   .burger { display: block; }
   .search { max-width: none; }
+}
+@media (min-width: 1401px) and (max-width: 1640px) {
+  :root[data-skin="retro"] .hdr-top { gap: 10px; }
+  :root[data-skin="retro"] .logo-text { display: none; }
+  :root[data-skin="retro"] .mainnav a { padding: 0 8px; font-size: 15px; }
+  :root[data-skin="retro"] .search { min-width: 140px; }
+}
+@media (min-width: 1101px) and (max-width: 1240px) {
+  :root[data-skin="retro"] .mainnav { display: none; position: absolute; top: 52px; left: 0; right: 0; flex-direction: column; background: var(--hdr); height: auto; padding: 6px 0; }
+  :root[data-skin="retro"] .mainnav.open { display: flex; }
+  :root[data-skin="retro"] .mainnav a { padding: 10px 16px; }
+  :root[data-skin="retro"] .burger { display: block; }
+  :root[data-skin="retro"] .search { max-width: none; }
 }
