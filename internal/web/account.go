@@ -6,6 +6,7 @@ import (
 	"net/http"
 	netmail "net/mail"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -411,6 +412,7 @@ type profileData struct {
 	Latest   []commentLink
 	Reviews  []modReview
 	Colls    []collCard
+	Follow   followInfo
 }
 
 type commentLink struct {
@@ -447,6 +449,7 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 			d.Colls = append(d.Colls, s.collCard(v, c))
 		}
 	}
+	d.Follow = s.follow(v, "u:"+strconv.FormatInt(u.ID, 10), "/u/"+u.Login)
 	s.render(w, r, 200, "profile", Page{Title: u.Login, Crumbs: []Crumb{{Label: u.Login}}, Data: d})
 }
 

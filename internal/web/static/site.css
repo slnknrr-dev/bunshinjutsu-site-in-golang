@@ -39,6 +39,10 @@
 .mod-act input { flex: 1 1 220px; }
 .badge.danger { background: #8b2b2b; color: #fff; }
 
+/* follows (FEED_RND §2) */
+.follow-f { display: inline-flex; gap: 8px; align-items: center; margin: 6px 0 0; }
+.actions .follow-f { margin: 0 0 0 8px; }
+
 /* forum (COMMUNITY_RND §5) */
 .forum td small { display: block; color: var(--muted); }
 .post.hidden-post { opacity: .6; }

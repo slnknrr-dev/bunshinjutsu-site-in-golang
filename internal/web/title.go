@@ -113,6 +113,7 @@ type settingData struct {
 	Vote     voteInfo
 	Reviews  *reviewsData
 	Colls    *collBox
+	Follow   followInfo
 }
 
 func (s *Server) settingPage(w http.ResponseWriter, r *http.Request, t *store.Title) {
@@ -129,6 +130,7 @@ func (s *Server) settingPageWith(w http.ResponseWriter, r *http.Request, t *stor
 	d.Credits = s.creditsView(v, t)
 	d.Vote = s.voteInfo(v, t)
 	d.Reviews = s.reviews(v, t)
+	d.Follow = s.follow(v, "t:"+strconv.FormatInt(t.ID, 10), titleURL(*t))
 	cb := s.collBox(v, t)
 	d.Colls = &cb
 	if d.Alt {

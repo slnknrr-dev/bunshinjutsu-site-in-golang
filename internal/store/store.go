@@ -60,6 +60,7 @@ type state struct {
 	Sections    map[int64]*ForumSection `json:"sections"`
 	Topics      map[int64]*Topic        `json:"topics"`
 	Posts       map[int64]*Post         `json:"posts"`
+	Follows     map[string]*Follow      `json:"follows"`
 }
 
 func newState() *state {
@@ -83,6 +84,7 @@ func newState() *state {
 		Sections:    map[int64]*ForumSection{},
 		Topics:      map[int64]*Topic{},
 		Posts:       map[int64]*Post{},
+		Follows:     map[string]*Follow{},
 	}
 }
 
@@ -125,13 +127,14 @@ type Store struct {
 	pending int      // events in journal since last snapshot
 
 	// indexes, rebuilt incrementally in apply
-	byLogin  map[string]int64
-	byEmail  map[string]int64
-	bySlug   map[string]int64
-	maxID    map[string]int64
-	votes    map[int64]*voteAgg // per title, derived (COMMUNITY_RND §2)
-	reviewBy map[string]int64   // "uid:tid" -> review ID
-	postsOf  map[int64][]int64  // topic -> post IDs in order
+	byLogin   map[string]int64
+	byEmail   map[string]int64
+	bySlug    map[string]int64
+	maxID     map[string]int64
+	votes     map[int64]*voteAgg // per title, derived (COMMUNITY_RND §2)
+	reviewBy  map[string]int64   // "uid:tid" -> review ID
+	postsOf   map[int64][]int64  // topic -> post IDs in order
+	followers map[string][]int64 // target -> member IDs (FEED_RND §2)
 
 	now func() time.Time
 }
@@ -149,7 +152,7 @@ func Open(dir string, o Options) (*Store, error) {
 	s := &Store{
 		dir: dir, sync: !o.NoSync, st: newState(),
 		byLogin: map[string]int64{}, byEmail: map[string]int64{}, bySlug: map[string]int64{}, maxID: map[string]int64{},
-		votes: map[int64]*voteAgg{}, reviewBy: map[string]int64{}, postsOf: map[int64][]int64{},
+		votes: map[int64]*voteAgg{}, reviewBy: map[string]int64{}, postsOf: map[int64][]int64{}, followers: map[string][]int64{},
 		now: o.Now,
 	}
 	if s.now == nil {
@@ -266,6 +269,9 @@ func (s *Store) loadSnapshot() error {
 	}
 	for _, x := range sortedPosts(st.Posts) { // in ID order, so post lists keep it
 		s.applyPut(opPost, x)
+	}
+	for _, x := range sortedFollows(st.Follows) {
+		s.applyPut(opFollow, x)
 	}
 	for _, l := range st.Leads {
 		s.applyPut(opLead, l)
@@ -406,6 +412,10 @@ func (s *Store) apply(ev event) error {
 		return decodePut[Post](s, ev)
 	case opTopicNew:
 		return s.applyTopicNew(ev.Data)
+	case opFollow:
+		return decodePut[Follow](s, ev)
+	case opFollowDel:
+		return s.applyFollowDel(ev.Data)
 	case opEdit:
 		var v editEvent
 		if err := json.Unmarshal(ev.Data, &v); err != nil {
@@ -501,6 +511,8 @@ func (s *Store) applyPut(op string, v any) {
 		s.applyTopic(x)
 	case *Post:
 		s.applyPost(x)
+	case *Follow:
+		s.applyFollow(x)
 	case *RefRev:
 		s.st.RefRevs[x.ID] = x
 		s.bump(opRefRev, x.ID)

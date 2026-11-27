@@ -21,7 +21,8 @@ type collCard struct {
 	Stack  []store.Title // first four, for the poster stack
 	Count  int
 	Mine   bool
-	CanAdd bool // on a setting page: the title is not in it yet
+	CanAdd bool       // on a setting page: the title is not in it yet
+	Follow followInfo // on its own page, public ones only
 }
 
 func (s *Server) collCard(v *Viewer, c store.Collection) collCard {
@@ -82,6 +83,9 @@ func (s *Server) collectionPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	cc := s.collCard(v, c)
+	if c.Public {
+		cc.Follow = s.follow(v, "c:"+strconv.FormatInt(c.ID, 10), "/collections/"+strconv.FormatInt(c.ID, 10))
+	}
 	s.render(w, r, http.StatusOK, "collection", Page{Title: c.Title, Active: "collections",
 		Crumbs: []Crumb{{"Подборки", "/collections/"}, {Label: c.Title}}, Data: &cc})
 }

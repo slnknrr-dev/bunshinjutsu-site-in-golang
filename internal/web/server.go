@@ -85,6 +85,7 @@ func (s *Server) Handler() http.Handler {
 	h("POST /forum/t/{id}/reply", s.reply)
 	h("POST /forum/t/{id}/mod", s.topicMod)
 	h("POST /forum/p/{id}/mod", s.postMod)
+	h("POST /follow", s.postFollow)
 	h("GET /settings/new", s.newSettingForm)
 	h("POST /settings/new", s.newSetting)
 

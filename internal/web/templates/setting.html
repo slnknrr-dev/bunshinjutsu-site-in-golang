@@ -62,6 +62,7 @@
 </div>
 <div class="actions">
   {{if $t.Seasons}}{{with index $t.Seasons 0}}{{if .Aired}}<a class="btn" href="{{titleURL $t}}season-1/episode-1">▷ Смотреть с 1 серии</a>{{end}}{{end}}{{else}}<a class="btn" href="#watch">▷ Смотреть</a>{{end}}
+  {{template "follow" $d.Follow}}
 </div>
 <section class="block desc"><h2 class="center">О чём {{lower (kindLabel $t.Kind)}} «{{$t.Title}}»</h2><p>{{$t.Description}}</p>
   <div class="frames">{{range seq 0 3}}<img src="/poster/{{$t.Slug}}.svg?wide=1&amp;f={{.}}" alt="Кадр {{add . 1}}" loading="lazy">{{end}}</div>

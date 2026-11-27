@@ -6,6 +6,7 @@
     <h1>{{$s.Name}}</h1>
     <div class="ps-tagline">{{$s.Desc}}</div>
     <div class="ps-stats">{{len $d.Works}} {{plural (len $d.Works) "работа" "работы" "работ"}}{{with $d.Members}} · {{len .}} {{plural (len .) "голос" "голоса" "голосов"}}{{end}}</div>
+    {{template "follow" $d.Follow}}
   </div>
 </div>
 

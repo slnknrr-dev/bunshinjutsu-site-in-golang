@@ -60,6 +60,10 @@
   {{range $d.Items}}{{template "comment" dict "C" . "Child" false "D" $d "V" $.V}}{{else}}<p class="muted">Комментариев пока нет — будьте первым.</p>{{end}}
 </section>{{end}}
 
+{{define "follow"}}{{if .Can}}<form method="post" action="/follow" class="follow-f"><input type="hidden" name="_csrf" value="{{.CSRF}}"><input type="hidden" name="target" value="{{.Target}}"><input type="hidden" name="back" value="{{.Back}}">
+  <button class="btn sm{{if .On}} ghost{{end}}">{{if .On}}✓ {{if eq .Label "Отслеживать"}}Отслеживается{{else}}Вы подписаны{{end}}{{else}}＋ {{.Label}}{{end}}</button>{{if .Count}} <small class="muted">{{.Count}} {{plural .Count "подписчик" "подписчика" "подписчиков"}}</small>{{end}}</form>
+{{else if .Guest}}<a class="btn sm ghost follow-f" href="/login">＋ {{.Label}}</a>{{else if .Count}}<small class="muted follow-f">{{.Count}} {{plural .Count "подписчик" "подписчика" "подписчиков"}}</small>{{end}}{{end}}
+
 {{define "collcard"}}<a class="coll" href="/collections/{{.ID}}">
   <div class="coll-stack">{{range .Stack}}{{template "poster" dict "T" .}}{{end}}</div>
   <b>{{.Title}}</b><small>{{.Owner}} · {{.Count}} {{plural .Count "сеттинг" "сеттинга" "сеттингов"}}{{if not .Public}} · 🔒 личная{{end}}</small>
