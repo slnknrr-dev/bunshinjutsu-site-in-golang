@@ -2,6 +2,7 @@ package web
 
 import (
 	"regexp"
+	"strconv"
 
 	"bunshinjutsu/internal/store"
 	"net/url"
@@ -144,3 +145,102 @@ func TestFeed(t *testing.T) {
 }
 
 var regexpBefore = regexp.MustCompile(`\?before=([^"]+)"`)
+
+// TestNotificationsFlow: replies, moderation decisions, followers and new episodes
+// reach the right member once; the bell counts; opening and "read all" (FEED_RND §4).
+func TestNotificationsFlow(t *testing.T) {
+	e := newEnv(t)
+	boss := e.admin("boss")
+	a := e.verified("alice")
+	b := e.verified("bob")
+	aliceID := e.user("alice").ID
+	unread := func() int { return e.st.Unread(aliceID) }
+
+	// a reply to alice's comment
+	ti := e.titleWith("open")
+	page := titleURL(ti)
+	a.post("/comment", url.Values{"thread": {store.ThreadKey(ti.ID, 0, 0)}, "back": {page}, "text": {"Мой комментарий"}})
+	parent := e.st.Thread(store.ThreadKey(ti.ID, 0, 0), 0, false)
+	b.post("/comment", url.Values{"thread": {store.ThreadKey(ti.ID, 0, 0)}, "back": {page}, "text": {"Согласен!"}, "parent": {itoa(parent[len(parent)-1].ID)}})
+	a.post("/comment", url.Values{"thread": {store.ThreadKey(ti.ID, 0, 0)}, "back": {page}, "text": {"Отвечаю себе"}, "parent": {itoa(parent[len(parent)-1].ID)}})
+	if unread() != 1 {
+		t.Fatalf("after a reply: %d unread (own replies must not count)", unread())
+	}
+	if _, body := a.get("/"); !strings.Contains(body, `class="bell"`) || !strings.Contains(body, "<b>1</b>") {
+		t.Fatal("the bell does not show 1")
+	}
+	ns := e.st.Notifications(aliceID)
+	if !strings.Contains(ns[0].Text, "bob ответил(а) на ваш комментарий") || !strings.HasPrefix(ns[0].Href, page+"#c") {
+		t.Fatalf("reply notification: %+v", ns[0])
+	}
+	if code, body := a.get("/notifications/" + itoa(ns[0].ID)); code != 200 || !strings.Contains(body, "Согласен!") || unread() != 0 {
+		t.Fatalf("opening: %d, unread %d", code, unread())
+	}
+	if code, _ := b.get("/notifications/" + itoa(ns[0].ID)); code != 404 {
+		t.Fatalf("someone else's notification: %d", code)
+	}
+
+	// a follower, once a day even after unfollow and follow again
+	for i := 0; i < 3; i++ {
+		b.post("/follow", url.Values{"target": {"u:" + itoa(aliceID)}})
+	}
+	if unread() != 1 || !strings.Contains(e.st.Notifications(aliceID)[0].Text, "bob подписался(ась)") {
+		t.Fatalf("follow notifications: %d", unread())
+	}
+
+	// a critique decision
+	a.post(page+"review", url.Values{"kind": {"critique"}, "score": {"7"}, "text": {strings.Repeat("Рецензия. ", 160)}})
+	rv, _ := e.st.ReviewOf(aliceID, ti.ID)
+	boss.post("/admin/reviews/"+itoa(rv.ID), url.Values{"action": {"reject"}, "note": {"мало по существу"}})
+	if n := e.st.Notifications(aliceID)[0]; n.Kind != "moderation" || !strings.Contains(n.Text, "отклонено — мало по существу") {
+		t.Fatalf("decision: %+v", n)
+	}
+
+	// forum: a reply in alice's topic
+	sec := e.st.Sections()[1]
+	a.post("/forum/"+itoa(sec.ID)+"/new", url.Values{"title": {"Тема Алисы"}, "text": {"x"}})
+	top := e.st.TopicsBy(aliceID)[0]
+	b.post("/forum/t/"+itoa(top.ID)+"/reply", url.Values{"text": {"Ответ Боба"}})
+	if n := e.st.Notifications(aliceID)[0]; !strings.Contains(n.Text, "в теме «Тема Алисы»") {
+		t.Fatalf("forum reply: %+v", n)
+	}
+
+	// a new episode: bob suggests it on a community title, boss accepts; alice tracks the title
+	var tt store.Title
+	for _, x := range e.st.Titles() {
+		if aired, n := x.AiredEpisodes(); !x.Draft && x.Access == 0 && aired < n && len(x.Seasons) > 0 {
+			tt = x
+			break
+		}
+	}
+	tt.EditPreset = "open" // verified members suggest with premoderation, staff accept
+	tt, _ = e.st.PutTitle(tt)
+	a.post("/follow", url.Values{"target": {"t:" + itoa(tt.ID)}})
+	f := form(tt)
+	for i := range tt.Seasons {
+		if tt.Seasons[i].Aired < tt.Seasons[i].Episodes {
+			f["s_aired"][i] = strconv.Itoa(tt.Seasons[i].Aired + 1)
+			break
+		}
+	}
+	f.Set("summary", "новая серия")
+	if code, _ := b.post(titleURL(tt)+"edit", f); code != 200 {
+		t.Fatalf("suggest: %d", code)
+	}
+	revs := e.st.PendingRevisions()
+	boss.post("/admin/revisions/"+itoa(revs[len(revs)-1].ID), url.Values{"action": {"approve"}})
+	if n := e.st.Notifications(aliceID)[0]; n.Kind != "episode" || !strings.Contains(n.Text, "вышла 1 новая серия") {
+		t.Fatalf("episode: %+v", n)
+	}
+	if n := e.st.Notifications(e.user("bob").ID)[0]; n.Kind != "moderation" || !strings.Contains(n.Text, "принято") {
+		t.Fatalf("bob's edit decision: %+v", n)
+	}
+
+	if _, body := a.get("/notifications?f=episode"); !strings.Contains(body, "новая серия") || strings.Contains(body, "подписался") {
+		t.Fatal("the episode tab")
+	}
+	a.post("/notifications/read", url.Values{})
+	if unread() != 0 {
+		t.Fatalf("after read all: %d", unread())
+	}
+}
