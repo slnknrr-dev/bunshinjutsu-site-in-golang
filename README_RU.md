@@ -33,6 +33,7 @@ go run ./cmd/bunshinjutsu user role -login owner -role admin                   #
 - Посты и цитаты на страницах личностей и студий, лендинг студии по эпохам.
 - Комментарии, админка, премодерация.
 - Своё хранилище: журнал событий с fsync и снимок.
+- Режимы командной строки: ретранслятор `proxy`, ленивое зеркало файлов `cache`, перенос файлов `merge`, наблюдатель `watch`.
 
 Подробности — Часть II [BACKLOG_RU.md](BACKLOG_RU.md); исследования — `*_RU_RND.md`.
 
@@ -52,6 +53,17 @@ smtp.from = BunshinJutsu <robot@example.org>
 smtp.tls  = starttls      # starttls | tls | none
 # пароль лучше через переменную BUNSHIN_SMTP_PASS
 ```
+
+## Ретранслятор, зеркало, наблюдатель
+
+```bash
+bunshinjutsu proxy site-a:8080 site-b:8080 -addr :8081 -s SECRET   # по кругу, липкий узел, подписанный адрес
+bunshinjutsu cache https://example.org -w ./mirror -addr :8081    # хранит общедоступные файлы, отдаёт с Range
+bunshinjutsu merge ./mirror ./var                                   # файлы media/ из зеркала на свой сайт (-n — только отчёт)
+bunshinjutsu watch https://example.org -every 60s                    # новое на сайте — строкой в stdout
+```
+
+Сайту за `proxy -s` нужен тот же секрет: `proxy_secret` в `.kujojotaro` или `BUNSHIN_PROXY_SECRET` — иначе адрес из заголовков не принимается.
 
 ## Видео
 
