@@ -33,6 +33,7 @@ type env struct {
 	st   *store.Store
 	mail chanMailer
 	root string
+	srv  *Server
 }
 
 func newEnv(t *testing.T) *env {
@@ -56,7 +57,7 @@ func newEnv(t *testing.T) *env {
 	ts := httptest.NewServer(srv.Handler())
 	srv.cfg.BaseURL = ts.URL
 	t.Cleanup(func() { ts.Close(); st.Close() })
-	return &env{t: t, ts: ts, st: st, mail: m, root: root}
+	return &env{t: t, ts: ts, st: st, mail: m, root: root, srv: srv}
 }
 
 type client struct {

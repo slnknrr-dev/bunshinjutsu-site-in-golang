@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 )
 
 // TestFollowButtons: guests get a sign-in link, nobody follows themselves, the button
@@ -243,4 +244,59 @@ func TestNotificationsFlow(t *testing.T) {
 	if unread() != 0 {
 		t.Fatalf("after read all: %d", unread())
 	}
+}
+
+// noMail fails if a message arrives within d.
+func (e *env) noMail(d time.Duration) {
+	e.t.Helper()
+	select {
+	case m := <-e.mail:
+		e.t.Fatalf("unexpected mail to %s: %s", m.To, m.Subject)
+	case <-time.After(d):
+	}
+}
+
+// TestNotificationMail: defaults, opting out, unconfirmed addresses and the
+// one-an-hour limit for new episodes of a title (FEED_RND §4).
+func TestNotificationMail(t *testing.T) {
+	e := newEnv(t)
+	a := e.verified("alice")
+	b := e.verified("bob")
+	aliceID, bobID := e.user("alice").ID, e.user("bob").ID
+	ti := e.titleWith("open")
+	key := store.ThreadKey(ti.ID, 0, 0)
+	a.post("/comment", url.Values{"thread": {key}, "back": {titleURL(ti)}, "text": {"Вопрос"}})
+	th := e.st.Thread(key, 0, false)
+	b.post("/comment", url.Values{"thread": {key}, "back": {titleURL(ti)}, "text": {"Ответ"}, "parent": {itoa(th[len(th)-1].ID)}})
+	m := e.nextMail()
+	if m.To != "alice@example.org" || !strings.Contains(m.Subject, "Вам ответили") || !strings.Contains(m.Text, "bob ответил(а)") || !strings.Contains(m.Text, "/account#notify") {
+		t.Fatalf("reply mail: %+v", m)
+	}
+	b.post("/follow", url.Values{"target": {"u:" + itoa(aliceID)}}) // follow mails are off by default
+	e.noMail(150 * time.Millisecond)
+
+	if _, body := a.get("/account"); !strings.Contains(body, `name="mail_reply" value="1" checked`) {
+		t.Fatal("the reply default is not shown checked")
+	}
+	a.post("/account/notify", url.Values{"mail_follow": {"1"}}) // reply off, follow on
+	b.post("/comment", url.Values{"thread": {key}, "back": {titleURL(ti)}, "text": {"Ещё ответ"}, "parent": {itoa(th[len(th)-1].ID)}})
+	e.noMail(150 * time.Millisecond)
+
+	fresh, _ := e.register("fresh", "fresh-password") // unconfirmed: never mailed, even when asked for
+	fresh.post("/account/notify", url.Values{"mail_follow": {"1"}})
+	b.post("/follow", url.Values{"target": {"u:" + itoa(e.user("fresh").ID)}})
+	e.noMail(150 * time.Millisecond)
+
+	// two episode notifications of one title within an hour: one mail
+	e.st.ToggleFollow(bobID, "t:"+itoa(ti.ID))
+	srvNotify := func() {
+		n, _ := e.st.Notify(store.Notification{UserID: bobID, Kind: store.NotifEpisode, Text: "серия", Href: titleURL(ti)})
+		e.srv.mailNotif(n)
+	}
+	srvNotify()
+	if m := e.nextMail(); m.To != "bob@example.org" || !strings.Contains(m.Subject, "Новая серия") {
+		t.Fatalf("episode mail: %+v", m)
+	}
+	srvNotify()
+	e.noMail(150 * time.Millisecond)
 }
