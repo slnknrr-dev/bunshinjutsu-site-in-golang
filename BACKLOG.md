@@ -6,8 +6,8 @@ Research and design live in `*_RND.md`. Overview and how to run: [README.md](REA
 
 Русская версия: [BACKLOG_RU.md](BACKLOG_RU.md).
 
-State as of 27 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9), editing reference data (§13), the administrator only from the command line (§3), scores, reviews, collections and the forum (§14);
-`go test ./...` — 47 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
+State as of 27 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9), editing reference data (§13), the administrator only from the command line (§3), scores, reviews, collections and the forum (§14), follows, the feed and notifications (§15);
+`go test ./...` — 53 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
 
 ---
 
@@ -36,7 +36,7 @@ flowchart LR
 | 6 | P3 | CLI | modes `proxy / cache / merge / watch`, `-webm`, `-j -k`, `-min/-max/-lazy` from `../a-lot-of.txt`; they currently answer "not implemented" | — |
 | 7 | P1 | AUTH | the first administrator without "whoever registers first": `user add` / `user role` commands, last-admin protection, one process per base. **Done** (§3, §1, AUTH_RND) | [AUTH_RND.md](AUTH_RND.md) |
 | 8 | P3 | ACHIEVEMENTS | achievements, icons next to the name, timing achievements; they need player events (epic 4) | — |
-| 9 | P3 | FEED | following collections, people and studios; the feed; notifications on the site and by e-mail | — |
+| 9 | P3 | FEED | following members, people, studios, collections and settings; the feed; notifications on the site and by e-mail. **Done** (§15, FEED_RND) | [FEED_RND.md](FEED_RND.md) |
 | 10 | P3 | PERSONA | posts and quotes on people pages, "Capture the moment", the studio landing by eras | — |
 
 ## Not verified
@@ -71,7 +71,7 @@ flowchart TB
 `snapshot.json` and a truncated journal. On start: the snapshot, then the journal tail; a torn last line is dropped, a torn line elsewhere is an error.
 Event `x` writes a whole entity, `x-` deletes by key. A setting edit and its revision are one `edit` event.
 One process holds the base folder: an OS lock on `var/db/lock` (`flock` / `LockFileEx`), a second `Open` gets `ErrLocked`; commands refuse while `serve` runs.
-Entities: User, Title, Season, Session, Token, Comment, Revision, Lead (§7), Person, Studio, Character, Dub, Credits (§8), RefRev (§13), Vote, Review, Collection, ForumSection, Topic, Post (§14).
+Entities: User, Title, Season, Session, Token, Comment, Revision, Lead (§7), Person, Studio, Character, Dub, Credits (§8), RefRev (§13), Vote, Review, Collection, ForumSection, Topic, Post (§14), Follow, Notification (§15).
 
 ## §2. Roles and rights
 
@@ -159,3 +159,14 @@ Range is supported, escaping the root (including via `\`) is refused. Without fi
 - A collection: `collections` = 1 — personal, 2 — public. Limits: 100 collections, 500 settings. Settings the viewer cannot see are not shown in a collection.
 - Forum: sections from the seed with a minimum access level (`StaffNew` — topics from staff only); `forum` = 1 reading, 2 replies, 3 topics.
   A topic and its first post are one event (`topicnew`); the last-post time and post lists are built in `apply`. Staff pin, close, hide.
+
+## §15. Follows, the feed, notifications
+
+`web/follows.go`, `web/feed.go`, `web/notify.go`; `store/follows.go`, `notifications.go`. Details — FEED_RND.
+- A follow is `Follow{UserID, Target}`, the target `u:` / `p:` / `s:` / `c:` / `t:`; one form `POST /follow` toggles. The target is checked for existence and visibility; not oneself.
+- The feed `/feed` is not stored: it is built on request from reviews, collections, topics, accepted reference and setting edits; a "new episode" is an accepted edit that raised `Aired`.
+  Every item passes the same visibility check as its page. Pages of 50, `before` is Unix nanoseconds.
+- Notifications: replies (comments, forum topics), moderation decisions, followers (once a day from one), new episodes (through the `commitEdit` wrapper — all setting edits go through it).
+  Never to oneself. 🔔 in the header, "read" is an event "everything up to an ID" or one ID; the last 300 are kept.
+- E-mails: per kind in the account (replies and episodes by default), only to a confirmed address; about episodes of one setting — at most once an hour.
+- The signed-in header with 🔔: compact up to 1460 px, in retro up to 1700 px (`static/site.css`).
