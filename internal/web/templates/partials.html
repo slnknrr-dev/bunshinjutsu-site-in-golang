@@ -29,6 +29,7 @@
   <video controls preload="metadata" playsinline poster="{{$p.Video.Poster}}" data-hls="{{$p.Video.HLS}}">
     {{if $p.Video.HLS}}<source src="{{$p.Video.HLS}}" type="application/vnd.apple.mpegurl">{{end}}
     {{if $p.Video.MP4}}<source src="{{$p.Video.MP4}}" type="video/mp4">{{end}}
+    {{if $p.Video.WebM}}<source src="{{$p.Video.WebM}}" type="video/webm">{{end}}
   </video>
   <div class="vplayer-cap">{{$p.Label}}</div>
 </div>
@@ -162,3 +163,18 @@
   <table class="diff-t">{{range $r.Diff}}<tr><th>{{.Label}}</th>{{if eq $r.Kind "create"}}<td colspan="2"><ins>{{.After}}</ins></td>{{else}}<td><del>{{.Before}}</del></td><td><ins>{{.After}}</ins></td>{{end}}</tr>{{end}}</table>
   {{if $r.CanUndo}}<form method="post" action="{{$r.UndoURL}}" class="inline"><input type="hidden" name="_csrf" value="{{.V.CSRF}}"><button class="btn sm ghost">↶ Откатить эту правку</button></form>{{end}}
 </article>{{end}}
+
+{{define "uploadrows"}}<div class="tbl-scroll"><table class="tbl uploads">
+  <tr><th>№</th><th>Часть</th><th>Что</th><th>Кто</th><th>Размер</th><th>Статус</th>{{if .Admin}}<th></th>{{end}}</tr>
+  {{range .Rows}}<tr id="up{{.ID}}">
+    <td>{{.ID}}</td>
+    <td><a href="{{.Href}}">{{if $.Admin}}{{.Title}}, {{end}}{{.Part}}</a></td>
+    <td>{{if eq .Kind "video"}}видео{{else if eq .Kind "dub"}}озвучка{{else}}субтитры {{.Lang}}{{end}}</td>
+    <td><a href="/u/{{.Who}}">{{.Who}}</a></td>
+    <td class="muted">{{mb .Size}}</td>
+    <td>{{if eq .Status "pending"}}<span class="badge warn">на проверке</span>{{else if eq .Status "queued"}}<span class="badge">в очереди</span>{{else if eq .Status "working"}}<span class="badge staff">обработка {{.Progress}}</span>{{else if eq .Status "done"}}<span class="badge ok">готово</span>{{else if eq .Status "lazy"}}<span class="badge ok">готово</span> <small class="muted">качества {{range $i, $h := .Pending}}{{if $i}}, {{end}}{{$h}}p{{end}} — при первом просмотре</small>{{else if eq .Status "failed"}}<span class="badge warn">ошибка</span> <small class="muted">{{.Error}}</small>{{else}}<span class="badge">отклонено</span>{{end}}</td>
+    {{if $.Admin}}<td>{{if eq .Status "pending"}}<form method="post" action="/admin/uploads/{{.ID}}" class="inline"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="back" value="{{$.Back}}">
+        <button class="btn sm" name="action" value="approve">✓ Принять</button> <button class="btn sm ghost danger" name="action" value="reject">✗ Отклонить</button></form>
+      {{else if eq .Status "failed"}}<form method="post" action="/admin/uploads/{{.ID}}" class="inline"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><button class="btn sm ghost" name="action" value="retry">↻ Повторить</button></form>{{end}}</td>{{end}}
+  </tr>{{end}}
+</table></div>{{end}}

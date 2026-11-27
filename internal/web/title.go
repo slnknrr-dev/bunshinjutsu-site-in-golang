@@ -56,6 +56,8 @@ func (s *Server) titleRoutes(w http.ResponseWriter, r *http.Request) {
 		s.settingPage(w, r, &t)
 	case len(parts) == 2 && parts[1] == "edit":
 		s.editForm(w, r, &t)
+	case len(parts) == 2 && parts[1] == "upload":
+		s.uploadPage(w, r, &t, http.StatusOK, "", nil)
 	case len(parts) == 2 && parts[1] == "history":
 		s.history(w, r, &t, "")
 	case len(parts) == 2 || len(parts) == 3:
@@ -422,6 +424,8 @@ func (s *Server) titlePost(w http.ResponseWriter, r *http.Request) {
 		s.leadApply(w, r, &t)
 	case len(parts) == 3 && parts[1] == "lead" && parts[2] == "leave":
 		s.leadLeave(w, r, &t)
+	case len(parts) == 2 && parts[1] == "upload":
+		s.uploadPost(w, r, &t)
 	case len(parts) == 2 && parts[1] == "edit":
 		s.editSave(w, r, &t)
 	case len(parts) == 4 && parts[1] == "history" && parts[3] == "undo":

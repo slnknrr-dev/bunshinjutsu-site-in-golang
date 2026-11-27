@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/subtle"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 
@@ -92,6 +93,9 @@ func (s *Server) withViewer(next http.Handler) http.Handler {
 	})
 }
 
+// uploadPath is the only address whose POST is checked by its handler (uploadPost).
+var uploadPath = regexp.MustCompile(`^/[a-z-]+/[^/]+/upload$`)
+
 func isFile(p string) bool {
 	return strings.HasPrefix(p, "/static/") || strings.HasPrefix(p, "/poster/") || strings.HasPrefix(p, "/media/")
 }
@@ -99,7 +103,8 @@ func isFile(p string) bool {
 // csrf rejects state-changing requests whose form token does not match the cookie.
 func (s *Server) csrf(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method == http.MethodPost {
+		// an upload is streamed: its handler checks the token as the first field (video.go)
+		if r.Method == http.MethodPost && !(uploadPath.MatchString(r.URL.Path) && strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/form-data")) {
 			c, err := r.Cookie(csrfCookie)
 			got := r.PostFormValue(csrfField)
 			if err != nil || got == "" || subtle.ConstantTimeCompare([]byte(c.Value), []byte(got)) != 1 {

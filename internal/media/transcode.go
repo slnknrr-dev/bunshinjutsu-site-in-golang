@@ -205,6 +205,11 @@ func (t Tools) Video(ctx context.Context, src, part string, o Options, progress 
 
 // Fill makes the qualities deferred by -lazy from the kept source, rewriting master.m3u8 after each.
 func (t Tools) Fill(ctx context.Context, src, part string, heights []int, duration float64, progress func(float64)) error {
+	if duration == 0 {
+		if in, err := t.Probe(ctx, src); err == nil {
+			duration = in.Duration
+		}
+	}
 	for i, h := range heights {
 		if err := t.Rendition(ctx, src, part, h, func(sec float64) {
 			if progress != nil && duration > 0 {

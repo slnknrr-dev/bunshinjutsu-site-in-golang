@@ -65,6 +65,7 @@ type state struct {
 	NotifReads  map[int64]*NotifRead    `json:"notif_reads"`
 	PagePosts   map[int64]*PagePost     `json:"page_posts"`
 	Quotes      map[int64]*Quote        `json:"quotes"`
+	Uploads     map[int64]*Upload       `json:"uploads"`
 }
 
 func newState() *state {
@@ -93,6 +94,7 @@ func newState() *state {
 		NotifReads:  map[int64]*NotifRead{},
 		PagePosts:   map[int64]*PagePost{},
 		Quotes:      map[int64]*Quote{},
+		Uploads:     map[int64]*Upload{},
 	}
 }
 
@@ -296,6 +298,9 @@ func (s *Store) loadSnapshot() error {
 	for _, x := range sortedQuotes(st.Quotes) {
 		s.applyPut(opQuote, x)
 	}
+	for _, x := range sortedUploads(st.Uploads) {
+		s.applyPut(opUpload, x)
+	}
 	for _, l := range st.Leads {
 		s.applyPut(opLead, l)
 	}
@@ -447,6 +452,8 @@ func (s *Store) apply(ev event) error {
 		return decodePut[PagePost](s, ev)
 	case opQuote:
 		return decodePut[Quote](s, ev)
+	case opUpload:
+		return decodePut[Upload](s, ev)
 	case opEdit:
 		var v editEvent
 		if err := json.Unmarshal(ev.Data, &v); err != nil {
@@ -550,6 +557,8 @@ func (s *Store) applyPut(op string, v any) {
 		s.applyPagePost(x)
 	case *Quote:
 		s.applyQuote(x)
+	case *Upload:
+		s.applyUpload(x)
 	case *RefRev:
 		s.st.RefRevs[x.ID] = x
 		s.bump(opRefRev, x.ID)

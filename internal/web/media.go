@@ -117,6 +117,9 @@ func (s *Server) serveMedia(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
+	if part, file, ok := strings.Cut(strings.TrimPrefix(rel, "/"), "/"); ok && file == "master.m3u8" {
+		s.lazyFill(t, part) // the first view makes the deferred qualities (VIDEO_RND §4)
+	}
 	full := filepath.Join(s.media, t.Slug, filepath.FromSlash(rel))
 	f, err := os.Open(full)
 	if err != nil {
@@ -148,7 +151,7 @@ func mediaPart(season, episode int) string {
 }
 
 type videoSrc struct {
-	HLS, MP4, Poster string
+	HLS, MP4, WebM, Poster string
 }
 
 // findVideo reports which files exist for a title part.
@@ -161,6 +164,9 @@ func (s *Server) findVideo(slug string, season, episode int) (v videoSrc, ok boo
 	}
 	if _, err := os.Stat(filepath.Join(dir, "video.mp4")); err == nil {
 		v.MP4, ok = base+"video.mp4", true
+	}
+	if _, err := os.Stat(filepath.Join(dir, "video.webm")); err == nil {
+		v.WebM, ok = base+"video.webm", true
 	}
 	return v, ok
 }

@@ -103,6 +103,12 @@ var funcs = template.FuncMap{
 		return strings.ToUpper(string(r[0]))
 	},
 	"date":        func(t time.Time) string { return t.Local().Format("02.01.2006 15:04") },
+	"mb": func(n int64) string {
+		if n < 1<<20 {
+			return strconv.FormatInt((n+1023)>>10, 10) + " КБ"
+		}
+		return strconv.FormatFloat(float64(n)/(1<<20), 'f', 1, 64) + " МБ"
+	},
 	"day":         func(t time.Time) string { return t.Local().Format("02.01.2006") },
 	"roleLabel":   func(r string) string { return perm.Info(perm.Role(r)).Label },
 	"isStaffRole": func(r string) bool { return perm.Role(r).Staff() },
@@ -273,6 +279,8 @@ var flashText = map[string]string{
 	"lead-left":      "Вы больше не ведёте этот сеттинг.",
 	"lead-withdrawn": "Заявка на ведение отозвана.",
 	"created":        "Сеттинг создан.",
+	"upload-queued":  "Файл загружен и поставлен в очередь обработки — следите за статусом ниже.",
+	"upload-pending": "Файл загружен и ждёт проверки сотрудником.",
 	"draft":          "Черновик создан и отправлен на проверку. Пока его видите только вы и сотрудники.",
 }
 

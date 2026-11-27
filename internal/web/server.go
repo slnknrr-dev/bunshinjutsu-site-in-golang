@@ -3,6 +3,7 @@ package web
 
 import (
 	"embed"
+	"errors"
 	"io/fs"
 	"log/slog"
 	"net"
@@ -15,6 +16,7 @@ import (
 	"bunshinjutsu/internal/auth"
 	"bunshinjutsu/internal/config"
 	"bunshinjutsu/internal/mail"
+	"bunshinjutsu/internal/media"
 	"bunshinjutsu/internal/relay"
 	"bunshinjutsu/internal/store"
 )
@@ -37,7 +39,12 @@ type Server struct {
 	mailMu   sync.Mutex
 	mailLast map[string]time.Time // "uid|href" -> last episode e-mail (notify.go)
 
-	rk       refKinds              // reference edit kinds (refkinds.go)
+	rk refKinds // reference edit kinds (refkinds.go)
+
+	tc       transcoder // nil: video processing is off (video.go)
+	wake     chan struct{}
+	progMu   sync.Mutex
+	prog     map[int64]float64     // upload ID -> 0…1 while transcoding
 	refKinds map[string]refHandler // the same, by store.Ref* for moderation
 }
 
@@ -56,6 +63,17 @@ func New(cfg config.Config, st *store.Store, m mail.Mailer) (*Server, error) {
 		postLimit: auth.NewLimiter(10, time.Minute),
 	}
 	s.rk = s.newRefKinds()
+	s.wake, s.prog = make(chan struct{}, 1), map[int64]float64{}
+	tools, err := media.Detect(cfg.FFmpeg)
+	switch {
+	case err == nil:
+		if cfg.Video.WebM && (tools.WebMVideo == "" || tools.WebMAudio == "") {
+			return nil, errors.New("-webm: в сборке ffmpeg нет кодировщика VP9 / VP8 или Opus")
+		}
+		s.tc = tools
+	case cfg.FFmpeg != "":
+		return nil, err // configured but unusable
+	}
 	return s, nil
 }
 
@@ -145,6 +163,8 @@ func (s *Server) Handler() http.Handler {
 	h("POST /admin/moderation/{id}", s.adminModerate)
 	h("POST /admin/revisions/{id}", s.adminRevision)
 	h("POST /admin/leads/{id}", s.adminLead)
+	h("GET /admin/uploads", s.adminUploads)
+	h("POST /admin/uploads/{id}", s.adminUpload)
 	h("POST /admin/refrevs/{id}", s.adminRefRev)
 	h("POST /admin/reviews/{id}", s.adminReview)
 	h("POST /reviews/{id}/helpful", s.reviewHelpful)

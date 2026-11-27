@@ -11,6 +11,9 @@
 //	smtp.pass = secret            # or env BUNSHIN_SMTP_PASS
 //	smtp.from = BunshinJutsu <robot@example.org>
 //	smtp.tls  = starttls          # starttls | tls | none
+//	ffmpeg    = C:/tools/ffmpeg.exe  # video processing; ffprobe is looked up next to it
+//	video.min = 144                # -min / -max / -lazy / -j / -k / -webm (VIDEO_RND §4)
+//	upload_max_mb = 4096
 //	proxy_secret = …              # or env BUNSHIN_PROXY_SECRET: trust relays signed with it
 package config
 
@@ -35,13 +38,24 @@ type Config struct {
 	SessionDays int
 	TLSCert     string
 	TLSKey      string
-	Seed        bool // load demo titles into an empty database
+	Seed        bool   // load demo titles into an empty database
 	ProxySecret string // trust the client address signed by a relay (CLI_RND §3)
+	FFmpeg      string // path to ffmpeg; empty = look in PATH (VIDEO_RND)
+	Video       VideoConfig
+	UploadMaxMB int
 	SMTP        mail.SMTPConfig
+}
+
+// VideoConfig: the transcoder flags of ../a-lot-of.txt (VIDEO_RND §4).
+type VideoConfig struct {
+	Min, Max                int
+	Lazy, Juice, Keep, WebM bool
 }
 
 func Default() Config {
 	return Config{
+		Video:       VideoConfig{Min: 144, Max: 1080},
+		UploadMaxMB: 4096,
 		Addr:        ":8080",
 		Root:        "var",
 		BaseURL:     "http://localhost:8080",
@@ -54,6 +68,7 @@ func Default() Config {
 func (c Config) DBDir() string     { return filepath.Join(c.Root, "db") }
 func (c Config) MediaDir() string  { return filepath.Join(c.Root, "media") }
 func (c Config) OutboxDir() string { return filepath.Join(c.Root, "outbox") }
+func (c Config) UploadDir() string { return filepath.Join(c.Root, "uploads") }
 
 // Load parses args (without the sub-command name). The config file is looked up
 // with -c, else ./.kujojotaro if present.
@@ -67,6 +82,13 @@ func Load(args []string) (Config, error) {
 	cert := fs.String("tls-cert", "", "TLS certificate file")
 	key := fs.String("tls-key", "", "TLS key file")
 	noSeed := fs.Bool("no-seed", false, "do not load demo titles into an empty database")
+	ffmpeg := fs.String("ffmpeg", "", "path to ffmpeg for video uploads")
+	vmin := fs.Int("min", 0, "lowest video quality, e.g. 144")
+	vmax := fs.Int("max", 0, "highest video quality, e.g. 1080")
+	lazy := fs.Bool("lazy", false, "make qualities above -min on the first view")
+	juice := fs.Bool("j", false, "also make one file video.mp4 (a direct link)")
+	keep := fs.Bool("k", false, "with -j: keep HLS too")
+	webm := fs.Bool("webm", false, "with -j: video.webm instead of video.mp4")
 	if err := fs.Parse(args); err != nil {
 		return c, err
 	}
@@ -93,6 +115,23 @@ func Load(args []string) (Config, error) {
 	set(&c.TLSKey, *key)
 	if *noSeed {
 		c.Seed = false
+	}
+	set(&c.FFmpeg, *ffmpeg)
+	if *vmin > 0 {
+		c.Video.Min = *vmin
+	}
+	if *vmax > 0 {
+		c.Video.Max = *vmax
+	}
+	c.Video.Lazy = c.Video.Lazy || *lazy
+	c.Video.Juice = c.Video.Juice || *juice
+	c.Video.Keep = c.Video.Keep || *keep
+	c.Video.WebM = c.Video.WebM || *webm
+	if c.Video.Min > c.Video.Max {
+		return c, fmt.Errorf("config: -min %d is above -max %d", c.Video.Min, c.Video.Max)
+	}
+	if (c.Video.Keep || c.Video.WebM) && !c.Video.Juice {
+		return c, fmt.Errorf("config: -k and -webm go with -j")
 	}
 	if v := os.Getenv("BUNSHIN_PROXY_SECRET"); v != "" {
 		c.ProxySecret = v
@@ -158,6 +197,17 @@ func (c *Config) set(k, v string) error {
 		c.TLSKey = v
 	case "seed":
 		c.Seed = v == "true" || v == "1" || v == "yes"
+	case "ffmpeg":
+		c.FFmpeg = v
+	case "video.min":
+		return num(&c.Video.Min)
+	case "video.max":
+		return num(&c.Video.Max)
+	case "video.lazy", "video.j", "video.k", "video.webm":
+		b := v == "true" || v == "1" || v == "yes"
+		*map[string]*bool{"video.lazy": &c.Video.Lazy, "video.j": &c.Video.Juice, "video.k": &c.Video.Keep, "video.webm": &c.Video.WebM}[k] = b
+	case "upload_max_mb":
+		return num(&c.UploadMaxMB)
 	case "proxy_secret":
 		c.ProxySecret = v
 	case "smtp.host":

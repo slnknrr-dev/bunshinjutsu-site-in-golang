@@ -1,6 +1,7 @@
 // Command bunshinjutsu runs the film-library site.
 //
 //	bunshinjutsu serve [-c .kujojotaro] [-addr :8080] [-r ./var] [--tls-cert f --tls-key f]
+//	                   [-ffmpeg PATH] [-min 144] [-max 1080] [-lazy] [-j [-k] [-webm]]
 //	bunshinjutsu user add -login NAME -email ADDR [-role admin] [-r ./var]
 //	bunshinjutsu user role -login NAME -role ROLE [-r ./var]
 //	bunshinjutsu compact [-r ./var]
@@ -126,6 +127,11 @@ func serve(args []string) error {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	if srv.VideoOn() {
+		go srv.RunWorker(ctx)
+	} else {
+		slog.Warn("no ffmpeg: video uploads are off", "flag", "-ffmpeg PATH")
+	}
 	errc := make(chan error, 1)
 	go func() {
 		slog.Info("listening", "addr", cfg.Addr, "root", cfg.Root, "base_url", cfg.BaseURL)

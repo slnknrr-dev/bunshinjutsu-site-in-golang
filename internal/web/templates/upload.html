@@ -1,0 +1,27 @@
+{{define "content"}}{{$d := .Data}}{{$t := $d.T}}{{$v := .V}}
+<h1>Выложить видео: {{$t.Title}}</h1>
+{{with $d.Off}}<div class="note warn">{{.}}</div>{{else}}
+{{if $d.Premod}}<div class="note warn">⏳ Файл будет обработан и опубликован после проверки модератором.</div>{{end}}
+{{with $d.Error}}<div class="note warn">{{.}}</div>{{end}}
+<form method="post" action="{{titleURL $t}}upload" enctype="multipart/form-data" class="form-grid upload-form">
+  <input type="hidden" name="_csrf" value="{{$v.CSRF}}">
+  {{if $d.Seasons}}<label>Серия<select name="part" class="sel" required>
+    {{range $se := $d.Seasons}}<optgroup label="{{$se.N}} сезон">{{range $e := seq 1 $se.Episodes}}{{$id := printf "s%de%d" $se.N $e}}<option value="{{$id}}" {{if eq (index $d.Form "part") $id}}selected{{end}}>{{$se.N}} сезон {{$e}} серия{{if gt $e $se.Aired}} (не вышла){{end}}</option>{{end}}</optgroup>{{end}}
+  </select></label>
+  {{else}}<input type="hidden" name="part" value="film"><label>Что<input value="Фильм целиком" disabled></label>{{end}}
+  <label>Файл — это<select name="kind" class="sel">
+    <option value="video" {{if eq (index $d.Form "kind") "video"}}selected{{end}}>Видео (со звуком оригинала)</option>
+    <option value="dub" {{if eq (index $d.Form "kind") "dub"}}selected{{end}} {{if not $d.Dubs}}disabled{{end}}>Озвучка — звуковая дорожка</option>
+    <option value="subs" {{if eq (index $d.Form "kind") "subs"}}selected{{end}}>Субтитры (.vtt, .srt)</option>
+  </select></label>
+  <label>Озвучка<select name="dub" class="sel">{{range $d.Dubs}}<option value="{{.ID}}" {{if eq (index $d.Form "dub") (print .ID)}}selected{{end}}>{{.Label}}</option>{{else}}<option value="">у сеттинга нет озвучек</option>{{end}}</select>
+    <small class="muted">только для звуковой дорожки</small></label>
+  <label>Язык субтитров<input name="lang" value="{{or (index $d.Form "lang") "ru"}}" maxlength="16" pattern="[a-z]{2,3}(-[a-z0-9]{1,8})?"><small class="muted">ru, en, ru-forced — только для субтитров</small></label>
+  <label>Название субтитров<input name="label" value="{{index $d.Form "label"}}" maxlength="60" placeholder="Русские"></label>
+  <label class="check"><input type="checkbox" name="forced" value="1" {{if eq (index $d.Form "forced") "1"}}checked{{end}}> Только надписи (forced)</label>
+  <label class="span2 drop">⇪ Выберите файл — до {{$d.MaxMB}} МБ<input type="file" name="file" required accept="video/*,audio/*,.mkv,.vtt,.srt"></label>
+  <div class="span2"><button class="btn">Загрузить</button> <a class="btn ghost" href="{{titleURL $t}}">Отмена</a></div>
+</form>
+{{end}}
+{{with $d.Mine}}<h2>Загрузки этого сеттинга</h2>{{template "uploadrows" dict "Rows" . "Admin" false "CSRF" ""}}{{end}}
+{{end}}
