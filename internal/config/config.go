@@ -11,6 +11,7 @@
 //	smtp.pass = secret            # or env BUNSHIN_SMTP_PASS
 //	smtp.from = BunshinJutsu <robot@example.org>
 //	smtp.tls  = starttls          # starttls | tls | none
+//	proxy_secret = …              # or env BUNSHIN_PROXY_SECRET: trust relays signed with it
 package config
 
 import (
@@ -35,6 +36,7 @@ type Config struct {
 	TLSCert     string
 	TLSKey      string
 	Seed        bool // load demo titles into an empty database
+	ProxySecret string // trust the client address signed by a relay (CLI_RND §3)
 	SMTP        mail.SMTPConfig
 }
 
@@ -91,6 +93,9 @@ func Load(args []string) (Config, error) {
 	set(&c.TLSKey, *key)
 	if *noSeed {
 		c.Seed = false
+	}
+	if v := os.Getenv("BUNSHIN_PROXY_SECRET"); v != "" {
+		c.ProxySecret = v
 	}
 	if v := os.Getenv("BUNSHIN_SMTP_PASS"); v != "" {
 		c.SMTP.Password = v
@@ -153,6 +158,8 @@ func (c *Config) set(k, v string) error {
 		c.TLSKey = v
 	case "seed":
 		c.Seed = v == "true" || v == "1" || v == "yes"
+	case "proxy_secret":
+		c.ProxySecret = v
 	case "smtp.host":
 		c.SMTP.Host = v
 	case "smtp.port":

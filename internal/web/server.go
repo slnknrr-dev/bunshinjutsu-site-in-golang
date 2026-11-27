@@ -5,6 +5,7 @@ import (
 	"embed"
 	"io/fs"
 	"log/slog"
+	"net"
 	"net/http"
 	"runtime/debug"
 	"strings"
@@ -14,6 +15,7 @@ import (
 	"bunshinjutsu/internal/auth"
 	"bunshinjutsu/internal/config"
 	"bunshinjutsu/internal/mail"
+	"bunshinjutsu/internal/relay"
 	"bunshinjutsu/internal/store"
 )
 
@@ -146,7 +148,7 @@ func (s *Server) Handler() http.Handler {
 	h("POST /admin/reviews/{id}", s.adminReview)
 	h("POST /reviews/{id}/helpful", s.reviewHelpful)
 
-	return s.recover(s.logRequests(s.headers(s.withViewer(s.csrf(mux)))))
+	return s.recover(s.relayed(s.logRequests(s.headers(s.withViewer(s.csrf(mux))))))
 }
 
 func (s *Server) staticHandler() http.Handler {
@@ -171,6 +173,18 @@ func (s *Server) headers(next http.Handler) http.Handler {
 		h.Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; media-src 'self' blob:; "+
 			"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "+
 			"script-src 'self'; frame-ancestors 'self'; form-action 'self'; base-uri 'none'")
+		next.ServeHTTP(w, r)
+	})
+}
+
+// relayed takes the client address from a relay whose signature matches proxy_secret;
+// unsigned or stale relay headers are ignored (CLI_RND §3).
+func (s *Server) relayed(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ip := r.Header.Get(relay.HeaderClient)
+		if ip != "" && net.ParseIP(ip) != nil && relay.Verify(s.cfg.ProxySecret, ip, r.Header.Get(relay.HeaderTime), r.Header.Get(relay.HeaderSig), time.Now()) {
+			r.RemoteAddr = net.JoinHostPort(ip, "0")
+		}
 		next.ServeHTTP(w, r)
 	})
 }

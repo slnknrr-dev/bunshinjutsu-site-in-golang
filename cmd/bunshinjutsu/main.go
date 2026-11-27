@@ -4,9 +4,9 @@
 //	bunshinjutsu user add -login NAME -email ADDR [-role admin] [-r ./var]
 //	bunshinjutsu user role -login NAME -role ROLE [-r ./var]
 //	bunshinjutsu compact [-r ./var]
+//	bunshinjutsu proxy ORIGIN… [-addr :8081] [-s SECRET]
 //
-// The proxy / cache / merge / watch modes from the design notes are reserved
-// and not implemented yet.
+// The cache / merge / watch modes are reserved (CLI_RND).
 package main
 
 import (
@@ -39,7 +39,8 @@ const usage = `bunshinjutsu — библиотека фильмов
   user add  создать пользователя (например, первого администратора)
   user role сменить роль существующего пользователя
   compact   свернуть журнал базы в снимок
-  proxy | cache | merge | watch   зарезервировано, ещё не реализовано
+  proxy     ретранслятор одного или нескольких сайтов
+  cache | merge | watch   зарезервировано, ещё не реализовано
 
 bunshinjutsu <команда> -h — флаги команды
 `
@@ -58,7 +59,9 @@ func main() {
 		err = userCmd(args)
 	case "compact":
 		err = compact(args)
-	case "proxy", "cache", "merge", "watch":
+	case "proxy":
+		err = proxyCmd(args)
+	case "cache", "merge", "watch":
 		err = fmt.Errorf("%s: ещё не реализовано", cmd)
 	case "-h", "--help", "help":
 		fmt.Print(usage)
