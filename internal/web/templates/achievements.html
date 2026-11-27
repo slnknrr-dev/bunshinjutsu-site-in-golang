@@ -1,0 +1,9 @@
+{{define "content"}}{{$d := .Data}}
+<h1>Ачивки и уровни допуска</h1>
+<div class="levels">{{range $l, $t := list "Общий — гости и новые аккаунты" "Расширенный — подтверждённая почта" "Закрытый — доверенные участники" "Служебный — сотрудники"}}<div class="lvl {{if ge $d.Level $l}}on{{end}}"><b>{{$l}}</b><span>{{$t}}</span></div>{{end}}</div>
+<h2>Ачивки{{if $.V.User}} <span class="muted">· у вас {{$d.Got}} из {{len $d.Cards}}</span>{{end}}</h2>
+{{template "achcards" $d.Cards}}
+{{with $d.Timed}}<h2>Ачивки по таймингу</h2>
+<p class="muted">Досмотрите момент серии без перемотки — ачивка засчитается сама.</p>
+{{template "tachcards" .}}{{end}}
+{{end}}

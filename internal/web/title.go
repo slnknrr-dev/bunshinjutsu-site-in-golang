@@ -239,20 +239,23 @@ func (s *Server) episodePage(w http.ResponseWriter, r *http.Request, t *store.Ti
 // ---------- player ----------
 
 type playerData struct {
-	V      *Viewer
-	T      *store.Title
-	Label  string
-	Locked bool
-	Video  videoSrc
-	Has    bool
-	S, E   int
-	Start  int // ?t= seconds (PERSONA moments)
+	V       *Viewer
+	T       *store.Title
+	Label   string
+	Locked  bool
+	Video   videoSrc
+	Has     bool
+	S, E    int
+	Start   int // ?t= seconds (PERSONA moments), else the saved position
+	Timed   []map[string]any
+	resumed bool
 }
 
 // Config is the player's data-hp JSON (static/player.js).
 func (p *playerData) Config() string {
 	b, _ := json.Marshal(map[string]any{"hls": p.Video.HLS, "mp4": p.Video.MP4, "webm": p.Video.WebM, "start": p.Start,
-		"slug": p.T.Slug, "s": p.S, "e": p.E, "title": p.T.Title, "label": p.Label})
+		"slug": p.T.Slug, "s": p.S, "e": p.E, "title": p.T.Title, "label": p.Label,
+		"tid": p.T.ID, "timed": p.Timed, "user": p.V.User != nil, "csrf": p.V.CSRF, "resumed": p.resumed})
 	return string(b)
 }
 
@@ -260,7 +263,10 @@ func (s *Server) player(r *http.Request, v *Viewer, t *store.Title, sn, en int, 
 	p := &playerData{V: v, T: t, Label: label, Locked: !v.CanView(t), S: sn, E: en}
 	if n, err := strconv.Atoi(r.URL.Query().Get("t")); err == nil && n > 0 {
 		p.Start = n
+	} else if w, ok := s.st.WatchOf(v.ID(), t.ID, sn, en); ok && v.User != nil && w.Pos > 10 && w.Pos < 0.95*w.Dur {
+		p.Start, p.resumed = int(w.Pos), true // ACHIEVEMENTS_RND §4
 	}
+	p.Timed = s.timedFor(v, t, sn, en)
 	if !p.Locked {
 		p.Video, p.Has = s.findVideo(t.Slug, sn, en)
 		p.Video.Poster = "/poster/" + t.Slug + ".svg?wide=1"

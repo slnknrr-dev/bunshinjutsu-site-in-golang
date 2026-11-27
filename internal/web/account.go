@@ -414,6 +414,7 @@ type profileData struct {
 	Reviews  []modReview
 	Colls    []collCard
 	Follow   followInfo
+	Ach      *achData
 }
 
 type commentLink struct {
@@ -451,6 +452,7 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	d.Follow = s.follow(v, "u:"+strconv.FormatInt(u.ID, 10), "/u/"+u.Login)
+	d.Ach = s.profileAchievements(v, u)
 	s.render(w, r, 200, "profile", Page{Title: u.Login, Crumbs: []Crumb{{Label: u.Login}}, Data: d})
 }
 

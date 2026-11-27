@@ -4,6 +4,7 @@ package web
 import (
 	"embed"
 	"errors"
+	"html/template"
 	"io/fs"
 	"log/slog"
 	"net"
@@ -49,13 +50,9 @@ type Server struct {
 }
 
 func New(cfg config.Config, st *store.Store, m mail.Mailer) (*Server, error) {
-	tpl, err := loadTemplates(assets)
-	if err != nil {
-		return nil, err
-	}
 	sub, _ := fs.Sub(assets, "static")
 	s := &Server{
-		cfg: cfg, st: st, mail: m, tpl: tpl, mailLast: map[string]time.Time{},
+		cfg: cfg, st: st, mail: m, mailLast: map[string]time.Time{},
 		static:    http.StripPrefix("/static/", http.FileServerFS(sub)),
 		media:     cfg.MediaDir(),
 		secure:    cfg.TLSCert != "" || strings.HasPrefix(cfg.BaseURL, "https://"),
@@ -63,6 +60,11 @@ func New(cfg config.Config, st *store.Store, m mail.Mailer) (*Server, error) {
 		postLimit: auth.NewLimiter(10, time.Minute),
 	}
 	s.rk = s.newRefKinds()
+	tpl, err := loadTemplates(assets, template.FuncMap{"icons": s.icons})
+	if err != nil {
+		return nil, err
+	}
+	s.tpl = tpl
 	s.wake, s.prog = make(chan struct{}, 1), map[int64]float64{}
 	tools, err := media.Detect(cfg.FFmpeg)
 	switch {
@@ -116,6 +118,10 @@ func (s *Server) Handler() http.Handler {
 	h("POST /quotes", s.postQuote)
 	h("POST /admin/quotes/{id}", s.adminQuote)
 	h("GET /feed", s.feedPage)
+	h("GET /achievements", s.achievementsPage)
+	h("POST /achievements/timed/{id}", s.claimTimed)
+	h("POST /watch", s.watch)
+	h("POST /u/{login}/award", s.crown)
 	h("GET /changes.json", s.changes)
 	h("GET /notifications", s.notificationsPage)
 	h("GET /notifications/{id}", s.openNotification)
@@ -164,12 +170,15 @@ func (s *Server) Handler() http.Handler {
 	h("POST /admin/revisions/{id}", s.adminRevision)
 	h("POST /admin/leads/{id}", s.adminLead)
 	h("GET /admin/uploads", s.adminUploads)
+	h("GET /admin/timed", s.adminTimed)
+	h("POST /admin/timed", s.adminTimedSave)
+	h("POST /admin/timed/{id}", s.adminTimedSave)
 	h("POST /admin/uploads/{id}", s.adminUpload)
 	h("POST /admin/refrevs/{id}", s.adminRefRev)
 	h("POST /admin/reviews/{id}", s.adminReview)
 	h("POST /reviews/{id}/helpful", s.reviewHelpful)
 
-	return s.recover(s.relayed(s.logRequests(s.headers(s.withViewer(s.csrf(mux))))))
+	return s.recover(s.relayed(s.logRequests(s.headers(s.withViewer(s.csrf(s.awardsAfter(mux)))))))
 }
 
 func (s *Server) staticHandler() http.Handler {

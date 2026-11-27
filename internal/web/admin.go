@@ -20,6 +20,7 @@ type adminData struct {
 	PPosts   []modPagePost
 	Quotes   []modQuote
 	Uploads  []uploadRow
+	Timed    *timedAdmin
 	Active   []modLead
 	Error    string
 	Status   int // 0 = 200

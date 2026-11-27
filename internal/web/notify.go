@@ -57,7 +57,7 @@ func (s *Server) mailNotif(n store.Notification) {
 
 var notifSubject = map[string]string{
 	store.NotifReply: "Вам ответили", store.NotifModeration: "Решение модерации",
-	store.NotifFollow: "Новый подписчик", store.NotifEpisode: "Новая серия",
+	store.NotifFollow: "Новый подписчик", store.NotifEpisode: "Новая серия", store.NotifAward: "Новая ачивка",
 }
 
 // notifyPrefs handles POST /account/notify: which kinds go by e-mail.
@@ -68,7 +68,7 @@ func (s *Server) notifyPrefs(w http.ResponseWriter, r *http.Request) {
 	}
 	u := *v.User
 	u.NotifMail = map[string]bool{}
-	for _, k := range []string{store.NotifReply, store.NotifModeration, store.NotifFollow, store.NotifEpisode} {
+	for _, k := range []string{store.NotifReply, store.NotifModeration, store.NotifFollow, store.NotifEpisode, store.NotifAward} {
 		u.NotifMail[k] = r.PostFormValue("mail_"+k) == "1"
 	}
 	if err := s.st.PutUser(u); err != nil {
@@ -89,6 +89,7 @@ func notifPrefs(u *store.User) []notifPref {
 		{store.NotifEpisode, "Новые серии в отслеживаемых сеттингах", u.WantsMail(store.NotifEpisode)},
 		{store.NotifModeration, "Решения модерации", u.WantsMail(store.NotifModeration)},
 		{store.NotifFollow, "Новые подписчики", u.WantsMail(store.NotifFollow)},
+		{store.NotifAward, "Новые ачивки", u.WantsMail(store.NotifAward)},
 	}
 }
 
@@ -134,10 +135,10 @@ func (s *Server) commitEdit(t *store.Title, expect int, r store.Revision, slug s
 
 var notifTabs = []struct{ ID, Label string }{
 	{"all", "Все"}, {"unread", "Непрочитанные"}, {store.NotifReply, "Ответы"}, {store.NotifModeration, "Модерация"},
-	{store.NotifEpisode, "Серии"}, {store.NotifFollow, "Подписчики"},
+	{store.NotifEpisode, "Серии"}, {store.NotifFollow, "Подписчики"}, {store.NotifAward, "Ачивки"},
 }
 
-var notifIcon = map[string]string{store.NotifReply: "💬", store.NotifModeration: "✓", store.NotifEpisode: "▶", store.NotifFollow: "☺"}
+var notifIcon = map[string]string{store.NotifReply: "💬", store.NotifModeration: "✓", store.NotifEpisode: "▶", store.NotifFollow: "☺", store.NotifAward: "★"}
 
 type notifRow struct {
 	store.NotifView
@@ -221,6 +222,9 @@ func (s *Server) notifyDecision(by, author int64, accepted bool, what, note, hre
 		text += " — " + clip(note, 120)
 	}
 	s.notify(by, author, store.NotifModeration, text, href)
+	if accepted {
+		s.checkAwards(author) // an accepted review or edit may complete an achievement
+	}
 }
 
 // refHref is the page of a reference edit's record.

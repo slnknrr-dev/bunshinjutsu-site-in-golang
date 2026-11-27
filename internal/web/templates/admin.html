@@ -5,6 +5,7 @@
     <a href="/admin/users" class="{{if eq $d.Section "users"}}on{{end}}"><i>☺</i>Пользователи</a>
     <a href="/admin/moderation" class="{{if eq $d.Section "moderation"}}on{{end}}"><i>⏳</i>Премодерация{{with index $d.Counts "pending"}}<span class="cnt">{{.}}</span>{{end}}</a>
     <a href="/admin/uploads" class="{{if eq $d.Section "uploads"}}on{{end}}"><i>▲</i>Загрузки</a>
+    <a href="/admin/timed" class="{{if eq $d.Section "timed"}}on{{end}}"><i>★</i>Ачивки по таймингу</a>
   </nav>
   <div class="admin-main"><h1>{{.Title}}</h1>
 
@@ -131,6 +132,23 @@
     </div>
   </div>{{else}}<div class="empty"><div class="empty-ico">✓</div><p>Очередь пуста.</p></div>{{end}}</div>
 {{end}}
+{{if eq $d.Section "timed"}}{{with $d.Timed}}
+  {{with $d.Error}}<div class="note warn">{{.}}</div>{{end}}
+  <form method="post" action="/admin/timed" class="form-grid">
+    <input type="hidden" name="_csrf" value="{{$v.CSRF}}">
+    <label>Сеттинг<select name="title" class="sel" required>{{range .Titles}}<option value="{{.ID}}">{{.Title}}{{if .Seasons}} · сериал{{end}}</option>{{end}}</select></label>
+    <label>Сезон и серия<span class="row"><input name="s" type="number" min="0" value="1" aria-label="Сезон"> <input name="e" type="number" min="0" value="1" aria-label="Серия"></span><small class="muted">для фильма — 0 и 0</small></label>
+    <label>Момент<input name="at" placeholder="23:00" required pattern="[0-9]+:[0-5][0-9]"></label>
+    <label>Значок<input name="icon" maxlength="8" required placeholder="🌉"></label>
+    <label>Название<input name="name" maxlength="80" required></label>
+    <label>Описание<input name="desc" maxlength="200"></label>
+    <div class="span2"><button class="btn">＋ Добавить момент</button></div>
+  </form>
+  <div class="tbl-scroll"><table class="tbl"><tr><th></th><th>Момент</th><th>Название</th><th></th></tr>
+  {{range .List}}<tr><td>{{.Icon}}</td><td><a href="{{.Href}}">{{.Moment}}</a></td><td><b>{{.Title}}</b><br><small class="muted">{{.Desc}}</small></td>
+    <td><form method="post" action="/admin/timed/{{.ID}}" class="inline"><input type="hidden" name="_csrf" value="{{$v.CSRF}}"><button class="btn sm ghost danger">Удалить</button></form></td></tr>
+  {{else}}<tr><td colspan="4" class="muted">Моментов пока нет.</td></tr>{{end}}</table></div>
+{{end}}{{end}}
 {{if eq $d.Section "uploads"}}
   {{with $d.Error}}<div class="note warn">{{.}}</div>{{end}}
   <p class="muted">В очереди: {{index $d.Counts "queued"}} · с ошибкой: {{index $d.Counts "failed"}}. Последние 100 загрузок.</p>

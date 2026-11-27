@@ -457,6 +457,7 @@ func (s *Server) finish(u store.Upload, status, errText string, pending []int) {
 		text = what + " «" + t.Title + "», " + partLabel(u.S, u.E) + ": ошибка обработки — " + clip(errText, 120)
 	}
 	s.notify(0, u.UserID, store.NotifModeration, text, partURL(t, u.S, u.E))
+	s.checkAwards(u.UserID)
 }
 
 // lazyFill queues the deferred qualities of a part on the first view of its master playlist.

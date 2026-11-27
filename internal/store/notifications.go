@@ -19,6 +19,7 @@ const (
 	NotifModeration = "moderation"
 	NotifFollow     = "follow"
 	NotifEpisode    = "episode"
+	NotifAward      = "award" // ACHIEVEMENTS_RND §2
 )
 
 type Notification struct {

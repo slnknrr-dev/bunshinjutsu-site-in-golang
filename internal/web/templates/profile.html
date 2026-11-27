@@ -1,11 +1,15 @@
 {{define "content"}}{{$d := .Data}}{{$u := $d.U}}
 <div class="profile-head">
   {{template "ava" dict "Name" $u.Login "Size" 96}}
-  <div><h1>{{$u.Login}}{{if $u.Verified}} <i class="vmark" title="Почта подтверждена">✓</i>{{end}}</h1>
+  <div><h1>{{$u.Login}}{{if $u.Verified}} <i class="vmark" title="Почта подтверждена">✓</i>{{end}}{{range icons $u.Login}} <i class="uicon" title="{{.Title}}">{{.Glyph}}</i>{{end}}</h1>
     <p class="muted">{{roleLabel $u.Role}} · с нами с {{day $u.Created}}{{if $u.Banned}} · <span class="badge warn">заблокирован</span>{{end}}</p>
     <div class="stats"><span><b>{{index $d.Comments "published"}}</b> {{plural (index $d.Comments "published") "комментарий" "комментария" "комментариев"}}</span><span><b>{{len $d.Reviews}}</b> {{plural (len $d.Reviews) "отзыв" "отзыва" "отзывов"}}</span><span><b>{{len $d.Colls}}</b> {{plural (len $d.Colls) "подборка" "подборки" "подборок"}}</span></div>
     {{template "follow" $d.Follow}}</div>
 </div>
+{{with $d.Ach}}{{with .Timed}}<section class="block"><div class="block-h"><h2>Ачивки по таймингу</h2><span class="muted">{{len .}}</span></div>{{template "tachcards" .}}</section>{{end}}
+<section class="block" id="achs"><div class="block-h"><h2>Ачивки</h2><span class="muted">{{.Got}} из {{len .Cards}}</span>
+  {{if .CanCrown}}<form method="post" action="/u/{{.Owner}}/award" class="inline"><input type="hidden" name="_csrf" value="{{$.V.CSRF}}">{{if .Crowned}}<button class="btn ghost sm" name="action" value="revoke">Снять «Я — ценитель»</button>{{else}}<button class="btn ghost sm" name="action" value="grant">❖ Выдать «Я — ценитель»</button>{{end}}</form>{{end}}</div>
+  {{template "achcards" .Cards}}</section>{{end}}
 {{with $d.Colls}}<section class="block"><div class="block-h"><h2>Подборки</h2></div><div class="colls">{{range .}}{{template "collcard" .}}{{end}}</div></section>{{end}}
 {{with $d.Reviews}}<section class="block"><div class="block-h"><h2>Отзывы и рецензии</h2></div>{{range .}}{{template "review" dict "R" .View "V" $.V "Title" .Title "Href" .Href}}{{end}}</section>{{end}}
 <section class="block"><div class="block-h"><h2>Последние комментарии</h2></div>

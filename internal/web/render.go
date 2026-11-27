@@ -188,11 +188,12 @@ func assetVersion(fsys fs.FS) string {
 	return hex.EncodeToString(h.Sum(nil))[:10]
 }
 
-func loadTemplates(fsys fs.FS) (*templates, error) {
+// loadTemplates parses every page with the layout; extra are the server's own functions (icons).
+func loadTemplates(fsys fs.FS, extra template.FuncMap) (*templates, error) {
 	ver := assetVersion(fsys)
 	base, err := template.New("").Funcs(funcs).Funcs(template.FuncMap{
 		"asset": func(p string) string { return "/static/" + p + "?v=" + ver },
-	}).ParseFS(fsys, "templates/layout.html", "templates/partials.html")
+	}).Funcs(extra).ParseFS(fsys, "templates/layout.html", "templates/partials.html")
 	if err != nil {
 		return nil, err
 	}
