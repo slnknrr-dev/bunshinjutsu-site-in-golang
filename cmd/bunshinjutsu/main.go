@@ -2,6 +2,7 @@
 //
 //	bunshinjutsu serve [-c .kujojotaro] [-addr :8080] [-r ./var] [--tls-cert f --tls-key f]
 //	bunshinjutsu user add -login NAME -email ADDR [-role admin] [-r ./var]
+//	bunshinjutsu user role -login NAME -role ROLE [-r ./var]
 //	bunshinjutsu compact [-r ./var]
 //
 // The proxy / cache / merge / watch modes from the design notes are reserved
@@ -36,6 +37,7 @@ const usage = `bunshinjutsu — библиотека фильмов
 команды:
   serve     запустить сайт
   user add  создать пользователя (например, первого администратора)
+  user role сменить роль существующего пользователя
   compact   свернуть журнал базы в снимок
   proxy | cache | merge | watch   зарезервировано, ещё не реализовано
 
@@ -74,7 +76,7 @@ func serve(args []string) error {
 	if err != nil {
 		return err
 	}
-	st, err := store.Open(cfg.DBDir(), store.Options{})
+	st, err := openBase(cfg.Root)
 	if err != nil {
 		return err
 	}
@@ -92,6 +94,11 @@ func serve(args []string) error {
 		slog.Info("mail via SMTP", "host", cfg.SMTP.Host, "port", cfg.SMTP.Port, "tls", cfg.SMTP.TLS)
 	} else {
 		slog.Info("no smtp.host: e-mails go to the outbox", "dir", cfg.OutboxDir())
+	}
+	if st.ActiveAdmins() == 0 {
+		slog.Warn("no active administrator: the admin panel is closed until one is appointed",
+			"existing_account", "bunshinjutsu user role -r "+cfg.Root+" -login NAME -role admin",
+			"new_account", "bunshinjutsu user add -r "+cfg.Root+" -login NAME -email ADDR")
 	}
 	srv, err := web.New(cfg, st, m)
 	if err != nil {
@@ -127,23 +134,74 @@ func serve(args []string) error {
 	return hs.Shutdown(sctx)
 }
 
+const userUsage = "использование: bunshinjutsu user add -login NAME -email ADDR [-role admin]\n" +
+	"              bunshinjutsu user role -login NAME -role ROLE"
+
 func userCmd(args []string) error {
-	if len(args) == 0 || args[0] != "add" {
-		return fmt.Errorf("использование: bunshinjutsu user add -login NAME -email ADDR [-role admin]")
+	if len(args) == 0 {
+		return errors.New(userUsage)
 	}
+	switch args[0] {
+	case "add":
+		return userAdd(args[1:])
+	case "role":
+		return userRole(args[1:])
+	}
+	return errors.New(userUsage)
+}
+
+// userRole changes the role of an existing account, e.g. the owner who
+// registered on the site first. A downgrade ends the account's sessions.
+func userRole(args []string) error {
+	fs := flag.NewFlagSet("user role", flag.ContinueOnError)
+	root := fs.String("r", config.Default().Root, "data root directory")
+	login := fs.String("login", "", "login")
+	role := fs.String("role", "", "role: user | verified | trusted | moderator | admin")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if *login == "" || !perm.Role(*role).Valid() || *role == string(perm.Guest) {
+		fs.Usage()
+		return fmt.Errorf("нужны -login и корректная -role")
+	}
+	st, err := openBase(*root)
+	if err != nil {
+		return err
+	}
+	defer st.Close()
+	u, ok := st.UserByLogin(*login)
+	if !ok {
+		return fmt.Errorf("пользователь %q не найден", *login)
+	}
+	was := u.Role
+	u.Role = *role
+	if err := st.PutUser(u); err != nil {
+		return err
+	}
+	if perm.Rank(perm.Role(*role)) < perm.Rank(perm.Role(was)) {
+		st.DeleteSessionsOf(u.ID, "")
+	}
+	fmt.Printf("пользователь #%d %s: %s → %s\n", u.ID, u.Login, was, u.Role)
+	if st.ActiveAdmins() == 0 {
+		fmt.Println("внимание: активных администраторов не осталось")
+	}
+	return nil
+}
+
+func userAdd(args []string) error {
 	fs := flag.NewFlagSet("user add", flag.ContinueOnError)
 	root := fs.String("r", config.Default().Root, "data root directory")
 	login := fs.String("login", "", "login")
 	email := fs.String("email", "", "e-mail")
 	role := fs.String("role", string(perm.Admin), "role: user | verified | trusted | moderator | admin")
-	if err := fs.Parse(args[1:]); err != nil {
+	if err := fs.Parse(args); err != nil {
 		return err
 	}
 	if *login == "" || *email == "" || !perm.Role(*role).Valid() || *role == string(perm.Guest) {
 		fs.Usage()
 		return fmt.Errorf("нужны -login, -email и корректная -role")
 	}
-	st, err := store.Open(config.Config{Root: *root}.DBDir(), store.Options{})
+	st, err := openBase(*root)
 	if err != nil {
 		return err
 	}
@@ -163,13 +221,23 @@ func userCmd(args []string) error {
 	return nil
 }
 
+// openBase opens the store under root; only one process may hold it (AUTH_RND §2).
+func openBase(root string) (*store.Store, error) {
+	dir := config.Config{Root: root}.DBDir()
+	st, err := store.Open(dir, store.Options{})
+	if errors.Is(err, store.ErrLocked) {
+		return nil, fmt.Errorf("база %s занята другим процессом (запущен serve?): остановите его и повторите", dir)
+	}
+	return st, err
+}
+
 func compact(args []string) error {
 	fs := flag.NewFlagSet("compact", flag.ContinueOnError)
 	root := fs.String("r", config.Default().Root, "data root directory")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	st, err := store.Open(config.Config{Root: *root}.DBDir(), store.Options{})
+	st, err := openBase(*root)
 	if err != nil {
 		return err
 	}
