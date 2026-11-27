@@ -171,6 +171,37 @@ func TestQuotesFlow(t *testing.T) {
 	}
 }
 
+// TestQuoteHiddenTitle: a quote goes away with its title when the title turns into a draft (PERSONA_RND §4).
+func TestQuoteHiddenTitle(t *testing.T) {
+	e := newEnv(t)
+	boss := e.admin("boss")
+	p := e.st.People()[0]
+	page := "/p/" + p.Slug
+	var ti store.Title
+	for _, x := range e.st.Titles() {
+		if !x.Draft && x.Access == 0 {
+			ti = x
+			break
+		}
+	}
+	if code, _ := boss.post("/quotes", url.Values{"person": {p.Slug}, "text": {"Тишина тоже реплика"}, "q_title": {itoa(ti.ID)}}); code != 200 {
+		t.Fatalf("quote: %d", code)
+	}
+	if _, body := e.client().get(page); !strings.Contains(body, "Тишина тоже реплика") {
+		t.Fatal("a staff quote is not public")
+	}
+	ti.Draft = true
+	if _, err := e.st.PutTitle(ti); err != nil {
+		t.Fatal(err)
+	}
+	if _, body := e.client().get(page); strings.Contains(body, "Тишина тоже реплика") {
+		t.Fatal("a quote from a draft title is public")
+	}
+	if _, body := boss.get(page); !strings.Contains(body, "Тишина тоже реплика") {
+		t.Fatal("staff lost a quote from a draft title")
+	}
+}
+
 // TestStudioLanding: eras by year and the best-rated works, screens with frames,
 // a version switch, an unknown version falls back, an empty studio has the intro only (PERSONA_RND §5).
 func TestStudioLanding(t *testing.T) {
