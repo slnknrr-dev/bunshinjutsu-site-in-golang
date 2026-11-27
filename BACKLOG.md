@@ -6,8 +6,8 @@ Research and design live in `*_RND.md`. Overview and how to run: [README.md](REA
 
 Русская версия: [BACKLOG_RU.md](BACKLOG_RU.md).
 
-State as of 27 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9), editing reference data (§13);
-`go test ./...` — 33 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
+State as of 27 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9), editing reference data (§13), the administrator only from the command line (§3);
+`go test ./...` — 38 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
 
 ---
 
@@ -34,7 +34,7 @@ flowchart LR
 | 4 | P2 | VIDEO | upload (`upload` right, premoderation) → ffmpeg → HLS fMP4 with a quality ladder (`-min/-max/-lazy`), separate `.m4a` for dubs, WebVTT; MSE player with dub, subtitle and quality menus, as in `mockup/public/player.js`. **Not started**: ffmpeg is not installed on the machine | — |
 | 5 | P3 | COMMUNITY | site voting and rating, reviews, collections, forum, achievements; posts and quotes on people pages; studio landing by eras (all present in the mockup) | — |
 | 6 | P3 | CLI | modes `proxy / cache / merge / watch`, `-webm`, `-j -k`, `-min/-max/-lazy` from `../a-lot-of.txt`; they currently answer "not implemented" | — |
-| 7 | P1 | AUTH | before a public launch: the first registered account becomes admin — create the admin with `user add` and remove this rule | — |
+| 7 | P1 | AUTH | the first administrator without "whoever registers first": `user add` / `user role` commands, last-admin protection, one process per base. **Done** (§3, §1, AUTH_RND) | [AUTH_RND.md](AUTH_RND.md) |
 
 ## Not verified
 
@@ -53,7 +53,7 @@ One process, one data folder. Templates and static files are embedded in the bin
 
 ```mermaid
 flowchart TB
-    CLI["cmd/bunshinjutsu<br/>serve · user add"] --> CFG["config<br/>flags + .kujojotaro"]
+    CLI["cmd/bunshinjutsu<br/>serve · user add · user role"] --> CFG["config<br/>flags + .kujojotaro"]
     CLI --> WEB["web<br/>routes, templates, CSRF"]
     WEB --> PERM["perm<br/>roles × rights, presets"]
     WEB --> AUTH["auth<br/>PBKDF2, tokens, limiter"]
@@ -67,6 +67,7 @@ flowchart TB
 `internal/store`. All state lives in memory; every change is a JSON line in `var/db/journal.log` with fsync; every 5000 events — a snapshot
 `snapshot.json` and a truncated journal. On start: the snapshot, then the journal tail; a torn last line is dropped, a torn line elsewhere is an error.
 Event `x` writes a whole entity, `x-` deletes by key. A setting edit and its revision are one `edit` event.
+One process holds the base folder: an OS lock on `var/db/lock` (`flock` / `LockFileEx`), a second `Open` gets `ErrLocked`; commands refuse while `serve` runs.
 Entities: User, Title, Season, Session, Token, Comment, Revision, Lead (§7), Person, Studio, Character, Dub, Credits (§8), RefRev (§13).
 
 ## §2. Roles and rights
@@ -81,7 +82,10 @@ closes only the video: the setting is visible in the catalogue with a lock. Edit
 - A session is a random token in an `HttpOnly; SameSite=Lax` cookie (`Secure` behind HTTPS), only its SHA-256 is stored. E-mail tokens are one-time, also hashed.
 - CSRF: double submit on every POST form. CSP without inline scripts, `nosniff`, `X-Frame-Options`, `Referrer-Policy`.
 - Limits: sign-in, registration, reset — per IP; comments — per user. Safe `back` redirect.
-- Blocking, reset and password change end the sessions. The first registered account is admin (epic 7).
+- Blocking, a role downgrade, reset and password change end the sessions.
+- Registration always gives `user`. The administrator is appointed from the command line: `user add` (a new account) or `user role` (an existing one).
+  Without an active admin the site works, the admin panel is closed, `serve` warns on start. The admin panel does not demote or ban
+  the last active admin — the check and the write share one lock (AUTH_RND).
 
 ## §4. Catalogue and setting
 
