@@ -24,6 +24,7 @@ type Moment struct {
 	S       int   `json:"s,omitempty"`
 	E       int   `json:"e,omitempty"`
 	T       int   `json:"t,omitempty"`
+	Frame   int64 `json:"frame,omitempty"` // a captured picture (PERSONA_RND §9)
 }
 
 type PagePost struct {

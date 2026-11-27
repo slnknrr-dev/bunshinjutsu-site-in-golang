@@ -121,6 +121,8 @@ func (s *Server) Handler() http.Handler {
 	h("GET /achievements", s.achievementsPage)
 	h("POST /achievements/timed/{id}", s.claimTimed)
 	h("POST /watch", s.watch)
+	h("POST /frames", s.captureFrame)
+	h("GET /frames/{file}", s.serveFrame)
 	h("POST /u/{login}/award", s.crown)
 	h("GET /changes.json", s.changes)
 	h("GET /notifications", s.notificationsPage)

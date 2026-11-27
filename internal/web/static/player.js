@@ -123,6 +123,33 @@
     video.addEventListener("ended", sendWatch);
     video.addEventListener("durationchange", drawMarks);
 
+    // 📸 the current frame drawn by the browser and sent as JPEG: no ffmpeg (PERSONA_RND §9)
+    const cap = $("[data-hp-capture]");
+    if (cap && cfg.capture) {
+      cap.hidden = false;
+      cap.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!video.videoWidth) { toast("Кадр ещё не загружен"); return; }
+        const k = Math.min(1, 1280 / video.videoWidth), c = document.createElement("canvas");
+        c.width = Math.round(video.videoWidth * k); c.height = Math.round(video.videoHeight * k);
+        c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
+        const t = Math.floor(video.currentTime);
+        c.toBlob((blob) => {
+          if (!blob) { toast("⚠ Кадр не снялся"); return; }
+          const fd = new FormData();
+          fd.append("_csrf", cfg.csrf); fd.append("title", cfg.tid); fd.append("s", cfg.s || 0); fd.append("e", cfg.e || 0); fd.append("t", t);
+          fd.append("file", blob, "frame.jpg");
+          fetch("/frames", { method: "POST", credentials: "same-origin", body: fd })
+            .then((r) => (r.ok ? r.json() : r.text().then((x) => Promise.reject(new Error(x)))))
+            .then((f) => {
+              toast(`<img src="${esc(f.src)}" alt="" style="width:96px;border-radius:3px"><span><b>📸 Момент захвачен: ${fmt(t)}</b><br><small>Выберите его в форме поста или цитаты на странице личности или студии</small></span>`, 6000);
+              fire("hp:capture", { ...f, t });
+            })
+            .catch((err) => toast("⚠ " + esc(String(err.message || err).slice(0, 120)), 5000));
+        }, "image/jpeg", 0.85);
+      });
+    }
+
     // ---------- controls ----------
     const render = () => {
       const d = video.duration || 0, t = video.currentTime || 0;

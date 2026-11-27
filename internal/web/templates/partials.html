@@ -43,6 +43,7 @@
       <button data-hp-skip="-10">↺10</button><button data-hp-skip="10">10↻</button>
       <span class="hp-time"><b data-hp-cur>0:00</b> / <span data-hp-dur>0:00</span></span>
       <span class="hp-sp"></span>
+      <button class="hp-capture" data-hp-capture hidden>📸 Захватить момент</button>
       <div class="hp-menu" data-hp-m="audio" hidden><button data-hp-open="audio">🔊 <span data-hp-audio-label>Оригинал</span></button>
         <div class="hp-pop" data-hp-pop="audio"><div class="hp-pop-h">Озвучка</div><div data-hp-list="audio"></div></div></div>
       <div class="hp-menu" data-hp-m="subs" hidden><button data-hp-open="subs">CC <span data-hp-subs-label>выкл</span></button>
@@ -112,6 +113,7 @@
       <div class="composer-ref"><select name="reftype" class="sel" aria-label="Вид отсылки"><option value="title">Произведение</option><option value="person"{{if eq (index $b.Draft "reftype") "person"}} selected{{end}}>Личность</option><option value="studio"{{if eq (index $b.Draft "reftype") "studio"}} selected{{end}}>Студия</option><option value="character"{{if eq (index $b.Draft "reftype") "character"}} selected{{end}}>Персонаж</option></select>
         <input name="ref" value="{{index $b.Draft "ref"}}" placeholder="Для «Отсылки»: имя или название" aria-label="Отсылка"></div>
       <div class="composer-q"><input name="query" value="{{index $b.Draft "query"}}" maxlength="200" placeholder='Для «Поискового запроса»: жанр:драма год:2019' aria-label="Поисковый запрос"></div>
+{{with $b.Frames}}<fieldset class="frames-pick"><legend class="small">📸 Захваченные моменты</legend><label><input type="radio" name="il_frame" value="" checked> нет</label>{{range .}}<label title="{{.Label}}"><input type="radio" name="il_frame" value="{{.ID}}"{{if eq (index $b.Draft "il_frame") (printf "%d" .ID)}} checked{{end}}><img src="{{.Src}}" alt="" loading="lazy"><small>{{.Label}}</small></label>{{end}}</fieldset>{{end}}
       <div class="composer-ref"><select name="il_title" class="sel" aria-label="Иллюстрация: сеттинг"><option value="">Без иллюстрации</option>{{range $b.Titles}}<option value="{{.ID}}"{{if eq (index $b.Draft "il_title") (printf "%d" .ID)}} selected{{end}}>{{.Title}}</option>{{end}}</select>
         <input name="il_s" value="{{index $b.Draft "il_s"}}" inputmode="numeric" placeholder="сезон" aria-label="Сезон" size="5"><input name="il_e" value="{{index $b.Draft "il_e"}}" inputmode="numeric" placeholder="серия" aria-label="Серия" size="5"><input name="il_t" value="{{index $b.Draft "il_t"}}" placeholder="мм:сс" aria-label="Время" size="6"></div>
     </details>
@@ -135,7 +137,8 @@
     <h3 class="span2">Новая цитата</h3>
     {{with $b.Error}}<div class="span2 note warn">{{.}}</div>{{end}}
     <label class="span2">Текст<textarea name="text" rows="2" maxlength="500" required>{{index $b.Draft "text"}}</textarea></label>
-    <label>Сеттинг<select class="sel" name="q_title" required><option value="">—</option>{{range $b.Titles}}<option value="{{.ID}}"{{if eq (index $b.Draft "q_title") (printf "%d" .ID)}} selected{{end}}>{{.Title}}</option>{{end}}</select></label>
+    {{with $b.Frames}}<fieldset class="frames-pick"><legend class="small">📸 Захваченные моменты</legend><label><input type="radio" name="q_frame" value="" checked> нет</label>{{range .}}<label title="{{.Label}}"><input type="radio" name="q_frame" value="{{.ID}}"{{if eq (index $b.Draft "q_frame") (printf "%d" .ID)}} checked{{end}}><img src="{{.Src}}" alt="" loading="lazy"><small>{{.Label}}</small></label>{{end}}</fieldset>{{end}}
+    <label>Сеттинг<select class="sel" name="q_title"{{if not $b.Frames}} required{{end}}><option value="">—</option>{{range $b.Titles}}<option value="{{.ID}}"{{if eq (index $b.Draft "q_title") (printf "%d" .ID)}} selected{{end}}>{{.Title}}</option>{{end}}</select></label>
     <div class="row-gap"><label>Сезон<input name="q_s" value="{{index $b.Draft "q_s"}}" inputmode="numeric" size="4"></label><label>Серия<input name="q_e" value="{{index $b.Draft "q_e"}}" inputmode="numeric" size="4"></label><label>Время<input name="q_t" value="{{index $b.Draft "q_t"}}" placeholder="мм:сс" size="6"></label></div>
     <div class="span2"><button class="btn">Добавить</button>{{if $b.Premod}} <span class="muted small">Цитата появится после проверки. Момент из плеера можно будет захватить, когда появится видео.</span>{{end}}</div>
   </form>{{end}}

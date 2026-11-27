@@ -255,7 +255,8 @@ type playerData struct {
 func (p *playerData) Config() string {
 	b, _ := json.Marshal(map[string]any{"hls": p.Video.HLS, "mp4": p.Video.MP4, "webm": p.Video.WebM, "start": p.Start,
 		"slug": p.T.Slug, "s": p.S, "e": p.E, "title": p.T.Title, "label": p.Label,
-		"tid": p.T.ID, "timed": p.Timed, "user": p.V.User != nil, "csrf": p.V.CSRF, "resumed": p.resumed})
+		"tid": p.T.ID, "timed": p.Timed, "user": p.V.User != nil, "csrf": p.V.CSRF, "resumed": p.resumed,
+		"capture": p.V.User != nil && p.V.Perm(perm.Contribute) >= 1})
 	return string(b)
 }
 

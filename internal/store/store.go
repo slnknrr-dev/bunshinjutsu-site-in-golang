@@ -69,6 +69,7 @@ type state struct {
 	Awards      map[string]*Award       `json:"awards"`
 	Timed       map[int64]*TimedAch     `json:"timed"`
 	Watches     map[string]*Watch       `json:"watches"`
+	Frames      map[int64]*Frame        `json:"frames"`
 }
 
 func newState() *state {
@@ -101,6 +102,7 @@ func newState() *state {
 		Awards:      map[string]*Award{},
 		Timed:       map[int64]*TimedAch{},
 		Watches:     map[string]*Watch{},
+		Frames:      map[int64]*Frame{},
 	}
 }
 
@@ -317,6 +319,9 @@ func (s *Store) loadSnapshot() error {
 	for _, x := range st.Watches {
 		s.applyPut(opWatch, x)
 	}
+	for _, x := range sortedFrames(st.Frames) {
+		s.applyPut(opFrame, x)
+	}
 	for _, l := range st.Leads {
 		s.applyPut(opLead, l)
 	}
@@ -480,6 +485,8 @@ func (s *Store) apply(ev event) error {
 		return s.applyTimedDel(ev.Data)
 	case opWatch:
 		return decodePut[Watch](s, ev)
+	case opFrame:
+		return decodePut[Frame](s, ev)
 	case opEdit:
 		var v editEvent
 		if err := json.Unmarshal(ev.Data, &v); err != nil {
@@ -591,6 +598,8 @@ func (s *Store) applyPut(op string, v any) {
 		s.applyTimed(x)
 	case *Watch:
 		s.applyWatch(x)
+	case *Frame:
+		s.applyFrame(x)
 	case *RefRev:
 		s.st.RefRevs[x.ID] = x
 		s.bump(opRefRev, x.ID)

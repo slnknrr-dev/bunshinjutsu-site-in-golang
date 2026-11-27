@@ -118,3 +118,11 @@
 .hp-sub b, .hp-sub i, .hp-sub u { font: inherit; }
 .hp-sub i { font-style: italic; } .hp-sub b { font-weight: 700; }
 .upload-form .check { flex-direction: row; align-items: center; gap: 8px; }
+
+/* captured frames in the post and quote forms (PERSONA_RND §9) */
+.frames-pick { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0 0 8px; }
+.frames-pick legend { width: 100%; margin-bottom: 4px; }
+.frames-pick label { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 120px; cursor: pointer; font-size: 12px; }
+.frames-pick img { width: 120px; aspect-ratio: 16/9; object-fit: cover; border-radius: 4px; outline: 2px solid transparent; }
+.frames-pick input:checked + img { outline-color: var(--accent); }
+.frames-pick small { text-align: center; line-height: 1.2; }

@@ -58,6 +58,9 @@ func (s *Server) momentView(v *Viewer, m *store.Moment) *momentView {
 		return nil
 	}
 	mv := &momentView{Src: frameURL(t, m.T), Label: t.Title, Href: titleURL(t)}
+	if m.Frame != 0 {
+		mv.Src = frameSrc(m.Frame) // a captured frame (PERSONA_RND §9)
+	}
 	if m.S > 0 {
 		mv.Label += ", " + strconv.Itoa(m.S) + " сезон " + strconv.Itoa(m.E) + " серия"
 		mv.Href += "season-" + strconv.Itoa(m.S) + "/episode-" + strconv.Itoa(m.E)
@@ -71,6 +74,14 @@ func (s *Server) momentView(v *Viewer, m *store.Moment) *momentView {
 
 // readMoment parses the moment fields of a form (title, s, e, mm:ss); an empty title means no moment.
 func (s *Server) readMoment(r *http.Request, v *Viewer, prefix string) (*store.Moment, string) {
+	if fid, _ := strconv.ParseInt(r.PostFormValue(prefix+"frame"), 10, 64); fid != 0 {
+		f, ok := s.st.FrameByID(fid)
+		t, tok := s.st.TitleByID(f.TitleID)
+		if !ok || f.UserID != v.ID() || !tok || !v.Sees(&t) {
+			return nil, "Такого захваченного момента нет."
+		}
+		return &store.Moment{TitleID: f.TitleID, S: f.S, E: f.E, T: f.T, Frame: f.ID}, ""
+	}
 	tid, err := strconv.ParseInt(r.PostFormValue(prefix+"title"), 10, 64)
 	if err != nil || tid == 0 {
 		return nil, ""
@@ -196,6 +207,7 @@ type postsBox struct {
 	Signed bool
 	Kinds  []struct{ ID, Label string }
 	Titles []store.Title // for the illustration and the quote moment
+	Frames []frameOpt    // the member's captured frames (PERSONA_RND §9)
 	Error  string
 	Draft  map[string]string
 }
@@ -217,6 +229,7 @@ func (s *Server) postsBox(v *Viewer, owner, back string) *postsBox {
 		b.Items = append(b.Items, s.pagePostView(v, p))
 	}
 	if b.Can {
+		b.Frames = s.frameOpts(v)
 		for _, t := range s.publicTitles() {
 			if v.CanView(&t) {
 				b.Titles = append(b.Titles, t)
@@ -443,6 +456,7 @@ type quotesBox struct {
 	Signed bool
 	CSRF   string
 	Titles []store.Title
+	Frames []frameOpt
 	Error  string
 	Draft  map[string]string
 }
@@ -459,6 +473,9 @@ func (s *Server) quoteView(v *Viewer, q store.Quote) (quoteView, bool) {
 func (s *Server) quotesBox(r *http.Request, v *Viewer, person string, titles []store.Title) *quotesBox {
 	c := v.Perm(perm.Contribute)
 	b := &quotesBox{Person: person, Can: v.User != nil && c >= 1, Premod: c < 2 && !v.Staff(), Staff: v.Staff(), Signed: v.User != nil, CSRF: v.CSRF, Titles: titles, Draft: map[string]string{}}
+	if b.Can {
+		b.Frames = s.frameOpts(v)
+	}
 	for _, q := range s.st.Quotes(person, v.ID(), v.Staff()) {
 		if qv, ok := s.quoteView(v, q); ok {
 			b.Items = append(b.Items, qv)
