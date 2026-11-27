@@ -10,11 +10,14 @@ go run ./cmd/bunshinjutsu serve            # http://localhost:8080, data in ./va
 go test ./...
 ```
 
-The first registered account becomes the administrator. Or:
+Registration on the site hands out no roles. The administrator is appointed from the command line (with `serve` stopped: the base is busy while it runs):
 
 ```bash
-go run ./cmd/bunshinjutsu user add -login admin -email admin@example.org -role admin
+go run ./cmd/bunshinjutsu user add -login admin -email admin@example.org       # a new account, prints a temporary password
+go run ./cmd/bunshinjutsu user role -login owner -role admin                   # one already registered on the site
 ```
+
+While there is no active administrator, `serve` logs a warning with these commands on start.
 
 While `smtp.host` is not set, e-mails (confirmation, password reset) are saved to `var/outbox/*.eml`; take the link from there.
 
