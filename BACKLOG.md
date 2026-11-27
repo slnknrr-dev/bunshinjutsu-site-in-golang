@@ -43,7 +43,7 @@ flowchart LR
 
 | # | what | why it matters |
 |---|---|---|
-| 1 | Leads (§7) in a browser | verified only by the end-to-end test `web/leads_test.go` |
+| 1 | ~~Leads (§7) in a browser~~ **Checked** 27.11.2026 on a live server | a trusted member applied → staff appointed them in "Premoderation" → the setting's "Leads" block lists the member, who has "Stop leading" → stepped down, "Become a lead" again. Undoing edits by a lead — only by the test |
 | 2 | ~~Header at ~1000 px width sticks out~~ **Fixed** (`e90b3b3`): the mockup was the same — its header needs ~1120 px (strict) and ~1290 px (retro). Up to 1320 px the logo text hides, up to 1100 px the menu goes under the burger (`static/site.css`) | verified: 360–1440 px in steps of 40 in both styles, a long login, 5 pages — no horizontal scroll |
 | 3 | HLS in desktop Chrome and Firefox | without an MSE player only `video.mp4` plays there |
 | 4 | Search and people pages on large data | reference data is assembled per request (§8); ~4.5 ms on 48 titles, not measured on thousands |
