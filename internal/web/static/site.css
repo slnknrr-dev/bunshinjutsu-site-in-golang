@@ -126,3 +126,12 @@
 .frames-pick img { width: 120px; aspect-ratio: 16/9; object-fit: cover; border-radius: 4px; outline: 2px solid transparent; }
 .frames-pick input:checked + img { outline-color: var(--accent); }
 .frames-pick small { text-align: center; line-height: 1.2; }
+
+/* ---------- site settings (SITE_RND) ---------- */
+.logo-img { height: 30px; width: auto; max-width: 180px; object-fit: contain; display: block; }
+.site-file { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.site-prev { max-height: 48px; max-width: 220px; background: var(--panel-2); border: 1px solid var(--line); padding: 4px; }
+.site-prev.sq { width: 48px; height: 48px; object-fit: contain; }
+.site-prev.og { max-height: 120px; max-width: 100%; }
+.site-colors { display: flex; flex-direction: column; gap: 8px; }
+.site-colors input[type=color] { width: 44px; height: 28px; padding: 0; border: 1px solid var(--line); vertical-align: middle; margin-left: 6px; }

@@ -97,7 +97,7 @@ func (s *Server) withViewer(next http.Handler) http.Handler {
 var uploadPath = regexp.MustCompile(`^/[a-z-]+/[^/]+/upload$`)
 
 func isFile(p string) bool {
-	return strings.HasPrefix(p, "/static/") || strings.HasPrefix(p, "/poster/") || strings.HasPrefix(p, "/media/")
+	return strings.HasPrefix(p, "/static/") || strings.HasPrefix(p, "/poster/") || strings.HasPrefix(p, "/media/") || strings.HasPrefix(p, "/site/")
 }
 
 // csrf rejects state-changing requests whose form token does not match the cookie.

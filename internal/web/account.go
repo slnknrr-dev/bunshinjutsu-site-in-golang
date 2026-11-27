@@ -113,7 +113,7 @@ func (s *Server) sendConfirm(u store.User) {
 	}
 	s.sendMail(mail.Message{
 		To:      u.Email,
-		Subject: "Подтвердите почту — BunshinJutsu",
+		Subject: "Подтвердите почту — " + s.siteName(),
 		Text: "Здравствуйте, " + u.Login + "!\n\nЧтобы подтвердить адрес, откройте ссылку:\n" +
 			s.cfg.BaseURL + "/confirm?token=" + tok + "\n\nСсылка действует 24 часа. Если вы не регистрировались, просто удалите письмо.\n",
 	})
@@ -245,7 +245,7 @@ func (s *Server) forgot(w http.ResponseWriter, r *http.Request) {
 		if err := s.st.PutToken(store.Token{Hash: hash, Kind: tokReset, UserID: u.ID, Expires: s.st.Now().Add(resetTTL).UTC()}); err == nil {
 			s.sendMail(mail.Message{
 				To:      u.Email,
-				Subject: "Сброс пароля — BunshinJutsu",
+				Subject: "Сброс пароля — " + s.siteName(),
 				Text: "Здравствуйте, " + u.Login + "!\n\nКто-то (надеемся, вы) запросил сброс пароля. Новый пароль можно задать по ссылке:\n" +
 					s.cfg.BaseURL + "/reset?token=" + tok + "\n\nСсылка действует 2 часа. Если это были не вы — ничего не делайте, пароль останется прежним.\n",
 			})

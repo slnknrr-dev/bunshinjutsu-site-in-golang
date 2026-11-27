@@ -1,10 +1,20 @@
 {{define "layout"}}<!doctype html>
-<html lang="ru" data-skin="strict" data-theme="dark">
+<html lang="ru" data-skin="{{.S.Skin}}" data-theme="{{if eq .S.Theme "light"}}light{{else}}dark{{end}}" data-site-theme="{{.S.Theme}}"{{if .S.Lock}} data-lock{{end}}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{.Title}} — BunshinJutsu</title>
-<script src="{{asset "boot.js"}}"></script>
+<title>{{.Title}} — {{.S.Name}}</title>
+<meta name="description" content="{{.Desc}}">
+<meta property="og:site_name" content="{{.S.Name}}">
+<meta property="og:title" content="{{.Title}}">
+<meta property="og:description" content="{{.Desc}}">
+<meta property="og:type" content="{{.OGType}}">
+<meta property="og:url" content="{{.URL}}">
+{{with .S.OGImage}}<meta property="og:image" content="{{.}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{.}}">
+{{else}}<meta name="twitter:card" content="summary">
+{{end}}<script src="{{asset "boot.js"}}"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&family=PT+Serif:wght@400;700&family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="{{asset "style.css"}}">
@@ -12,14 +22,15 @@
 <link rel="stylesheet" href="{{asset "mobile.css"}}">
 <link rel="stylesheet" href="{{asset "v3.css"}}">
 <link rel="stylesheet" href="{{asset "site.css"}}">
-<meta name="theme-color" content="#16181d">
-<link rel="icon" href="{{asset "icon.svg"}}" type="image/svg+xml">
+{{with .S.CSS}}<style>{{.}}</style>
+{{end}}<meta name="theme-color" content="#16181d">
+<link rel="icon" href="{{.S.Favicon}}">
 </head>
 <body>
 {{$v := .V}}
 <header class="hdr">
   <div class="wrap hdr-top">
-    <a class="logo" href="/"><span class="logo-mark">▶</span><span class="logo-text">Bunshin<b>Jutsu</b></span></a>
+    {{template "logo" .S}}
     <nav class="mainnav">
       <a href="/" class="{{if eq .Active "home"}}on{{end}}">Главная</a>
       <a href="/movie/" class="{{if eq .Active "movie"}}on{{end}}">Фильмы</a>
@@ -31,10 +42,10 @@
       <a href="/forum/" class="{{if eq .Active "forum"}}on{{end}}">Форум</a>
     </nav>
     <form class="search" action="/search" method="get" data-suggest><input name="q" autocomplete="off" placeholder="Поиск: название, личность, студия" value="{{qget .Q "q"}}"><div class="sugg" hidden></div><button aria-label="Искать">⌕</button></form>
-    <div class="theme-ctl">
+    {{if not .S.Lock}}<div class="theme-ctl">
       <button class="tbtn" data-set-skin title="Стиль: строгий / ретро"><span class="sk-strict">Строгий</span><span class="sk-retro">Ретро</span></button>
       <button class="tbtn" data-set-theme title="Светлая / тёмная тема"><span class="th-dark">☾</span><span class="th-light">☀</span></button>
-    </div>
+    </div>{{end}}
     {{if $v.User}}
     <div class="umenu"><a class="bell" href="/notifications" title="Уведомления" aria-label="Уведомления{{if $v.Unread}}: {{$v.Unread}} новых{{end}}">🔔{{if $v.Unread}}<b>{{$v.Unread}}</b>{{end}}</a><details class="dd right">
       <summary>{{template "ava" dict "Name" $v.Name "Size" 28}}<span class="hide-sm">{{$v.Name}}</span></summary>
@@ -74,7 +85,7 @@
 </main>
 <footer class="ftr"><div class="wrap">
   <div class="ftr-cols">
-    <div><a class="logo" href="/"><span class="logo-mark">▶</span><span class="logo-text">Bunshin<b>Jutsu</b></span></a><p class="muted">Библиотека фильмов, сериалов и дорам.</p></div>
+    <div>{{template "logo" .S}}<p class="muted">{{.S.Tagline}}</p></div>
     <div><b>Каталог</b><a href="/movie/">Фильмы</a><a href="/serial/">Сериалы</a><a href="/dorama/">Дорамы</a><a href="/anime/">Аниме</a></div>
     <div><b>Подборки</b><a href="/catalog/?status=ongoing">Онгоинги</a><a href="/catalog/?sort=rating">Топ</a><a href="/adapted-from-manga/">Экранизации манги</a><a href="/catalog/?view=compact">Компактный каталог</a></div>
     <div><b>Сообщество</b><a href="/forum/">Форум</a><a href="/collections/">Подборки</a><a href="/search">Поиск</a></div>
@@ -116,10 +127,10 @@
   {{else}}
   <div class="sheet-auth"><a class="btn block" href="/login">Войти</a><a class="btn ghost block" href="/register">Регистрация</a></div>
   {{end}}
-  <div class="sheet-sec"><b>Оформление</b>
+  {{if not .S.Lock}}<div class="sheet-sec"><b>Оформление</b>
     <div class="seg2" data-seg="skin"><button data-v="strict">Строгий</button><button data-v="retro">Ретро</button></div>
     <div class="seg2" data-seg="theme"><button data-v="dark">☾ Тёмная</button><button data-v="light">☀ Светлая</button></div>
-  </div>
+  </div>{{end}}
 </section>
 <section class="sheet" id="sh-preview" data-sheet hidden aria-label="Превью"><div class="sheet-handle"></div><div data-mpv></div></section>
 <div id="pv" class="pv" hidden></div>

@@ -39,9 +39,9 @@
   <div><button class="btn sm">Сохранить</button></div>
 </form>
 
-<h2>Оформление</h2>
+{{if not .S.Lock}}<h2>Оформление</h2>
 <div class="form-grid">
   <label>Стиль<select data-pref-skin><option value="strict">Строгий</option><option value="retro">Ретро</option></select></label>
   <label>Тема<select data-pref-theme><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
-</div>
+</div>{{end}}
 {{end}}

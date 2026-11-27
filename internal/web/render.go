@@ -30,6 +30,12 @@ type Page struct {
 	Flash  string
 	Error  string
 	Data   any
+
+	// link preview (SITE_RND §6); render fills S, URL and the defaults
+	Desc   string
+	OGType string
+	URL    string
+	S      siteView
 }
 
 type Crumb struct{ Label, Href string }
@@ -233,6 +239,9 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, code int, name s
 	if p.Flash == "" {
 		p.Flash = flashText[r.URL.Query().Get("m")]
 	}
+	p.S, p.URL = s.siteView(), s.cfg.BaseURL+r.URL.Path
+	p.Desc = pageDesc(cmpOr(p.Desc, p.S.Desc))
+	p.OGType = cmpOr(p.OGType, "website")
 	var buf bytes.Buffer
 	if err := t.ExecuteTemplate(&buf, "layout", p); err != nil {
 		slog.Error("template", "name", name, "err", err)

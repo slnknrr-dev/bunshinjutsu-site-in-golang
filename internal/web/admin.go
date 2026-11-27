@@ -21,6 +21,8 @@ type adminData struct {
 	Quotes   []modQuote
 	Uploads  []uploadRow
 	Timed    *timedAdmin
+	Site     *siteForm
+	CanSite  bool
 	Active   []modLead
 	Error    string
 	Status   int // 0 = 200
@@ -52,7 +54,7 @@ func (s *Server) requireStaff(w http.ResponseWriter, r *http.Request) *Viewer {
 }
 
 func (s *Server) adminPage(w http.ResponseWriter, r *http.Request, v *Viewer, section, title string, d *adminData) {
-	d.Section, d.CanRoles, d.SelfID = section, v.Can(perm.ManageRoles), v.ID()
+	d.Section, d.CanRoles, d.SelfID, d.CanSite = section, v.Can(perm.ManageRoles), v.ID(), v.Can(perm.SiteSettings)
 	d.Roles, d.Perms, d.Matrix, d.Presets = perm.Roles, perm.Perms, perm.Matrix, perm.Presets
 	if d.Counts == nil {
 		d.Counts = map[string]int{}

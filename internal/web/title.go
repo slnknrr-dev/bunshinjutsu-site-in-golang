@@ -151,7 +151,7 @@ func (s *Server) settingPageWith(w http.ResponseWriter, r *http.Request, t *stor
 		d.Video = s.player(r, v, t, 0, 0, t.Title)
 	}
 	d.Comments = s.comments(r, store.ThreadKey(t.ID, 0, 0))
-	p := Page{Title: t.Title + " (" + strconv.Itoa(t.Year) + ")", Active: string(t.Kind), Crumbs: titleCrumbs(t)[:1], Data: d}
+	p := Page{Title: t.Title + " (" + strconv.Itoa(t.Year) + ")", Active: string(t.Kind), Crumbs: titleCrumbs(t)[:1], Data: d, Desc: t.Description, OGType: ogKind(t)}
 	p.Crumbs = append(p.Crumbs, Crumb{Label: t.Title})
 	if mod != nil {
 		mod(d)
@@ -184,7 +184,7 @@ func (s *Server) seasonPage(w http.ResponseWriter, r *http.Request, t *store.Tit
 	for e := 1; e <= se.Episodes; e++ {
 		d.Eps = append(d.Eps, epLink{e, epTitle(t, sn, e), e <= se.Aired})
 	}
-	p := Page{Title: t.Title + " — " + strconv.Itoa(sn) + " сезон", Active: string(t.Kind), Crumbs: append(titleCrumbs(t), Crumb{Label: strconv.Itoa(sn) + " сезон"}), Data: d}
+	p := Page{Title: t.Title + " — " + strconv.Itoa(sn) + " сезон", Active: string(t.Kind), Crumbs: append(titleCrumbs(t), Crumb{Label: strconv.Itoa(sn) + " сезон"}), Data: d, Desc: t.Description, OGType: "video.tv_show"}
 	s.render(w, r, http.StatusOK, "season", p)
 }
 
@@ -232,6 +232,8 @@ func (s *Server) episodePage(w http.ResponseWriter, r *http.Request, t *store.Ti
 		Active: string(t.Kind),
 		Crumbs: append(titleCrumbs(t), Crumb{strconv.Itoa(sn) + " сезон", base}, Crumb{Label: strconv.Itoa(en) + " серия"}),
 		Data:   d,
+		Desc:   t.Description,
+		OGType: "video.episode",
 	}
 	s.render(w, r, http.StatusOK, "episode", p)
 }

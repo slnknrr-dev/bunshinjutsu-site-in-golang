@@ -49,7 +49,7 @@ func (s *Server) mailNotif(n store.Notification) {
 	}
 	s.sendMail(mail.Message{
 		To:      u.Email,
-		Subject: notifSubject[n.Kind] + " — BunshinJutsu",
+		Subject: notifSubject[n.Kind] + " — " + s.siteName(),
 		Text: "Здравствуйте, " + u.Login + "!\n\n" + n.Text + "\n" + s.cfg.BaseURL + n.Href +
 			"\n\nКакие уведомления приходят на почту, можно выбрать в настройках: " + s.cfg.BaseURL + "/account#notify\n",
 	})

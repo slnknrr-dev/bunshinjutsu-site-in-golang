@@ -6,6 +6,7 @@
     <a href="/admin/moderation" class="{{if eq $d.Section "moderation"}}on{{end}}"><i>⏳</i>Премодерация{{with index $d.Counts "pending"}}<span class="cnt">{{.}}</span>{{end}}</a>
     <a href="/admin/uploads" class="{{if eq $d.Section "uploads"}}on{{end}}"><i>▲</i>Загрузки</a>
     <a href="/admin/timed" class="{{if eq $d.Section "timed"}}on{{end}}"><i>★</i>Ачивки по таймингу</a>
+    {{if $d.CanSite}}<a href="/admin/site" class="{{if eq $d.Section "site"}}on{{end}}"><i>◐</i>Сайт</a>{{end}}
   </nav>
   <div class="admin-main"><h1>{{.Title}}</h1>
 
@@ -132,6 +133,44 @@
     </div>
   </div>{{else}}<div class="empty"><div class="empty-ico">✓</div><p>Очередь пуста.</p></div>{{end}}</div>
 {{end}}
+{{if eq $d.Section "site"}}{{with $d.Site}}{{$x := .S}}
+  {{with $d.Error}}<div class="note warn">{{.}}</div>{{end}}
+  <form method="post" action="/admin/site" enctype="multipart/form-data" class="form-grid site-form">
+    <input type="hidden" name="_csrf" value="{{$v.CSRF}}">
+    <h2 class="span2">Название</h2>
+    <label>Название сайта<input name="name" maxlength="60" value="{{$x.Name}}" placeholder="BunshinJutsu"><small class="muted">заголовок вкладки, логотип, темы писем, ссылки в мессенджерах</small></label>
+    <label>Выделить в логотипе<input name="highlight" maxlength="30" value="{{$x.Highlight}}" placeholder="Jutsu"><small class="muted">конец названия — на плашке акцента; не совпадает с концом — без выделения</small></label>
+    <label class="span2">Подпись в подвале<input name="tagline" maxlength="200" value="{{$x.Tagline}}" placeholder="Библиотека фильмов, сериалов и дорам."></label>
+
+    <h2 class="span2">Логотип и значок вкладки</h2>
+    <div class="site-file">{{with .Logo}}<img src="{{.}}" alt="" class="site-prev">{{else}}<span class="logo-mark">▶</span> <span class="muted">знак макета</span>{{end}}
+      <label class="drop">⇪ Логотип — PNG, JPEG, GIF или SVG до 512 КБ, до 1024 px<input type="file" name="logo" accept="image/png,image/jpeg,image/gif,image/svg+xml"></label>
+      {{if .Logo}}<label class="check"><input type="checkbox" name="logo_del" value="1"> убрать — вернуть знак ▶</label>{{end}}
+      <label class="check"><input type="checkbox" name="logo_only" value="1"{{if $x.LogoOnly}} checked{{end}}> только картинка, без текста названия</label></div>
+    <div class="site-file">{{with .Favicon}}<img src="{{.}}" alt="" class="site-prev sq">{{else}}<img src="/site/icon.svg?v={{slice $d.Site.Strict 1}}" alt="" class="site-prev sq"> <span class="muted">знак ▶ в цвете акцента</span>{{end}}
+      <label class="drop">⇪ Значок вкладки — PNG или SVG до 256 КБ, лучше квадрат<input type="file" name="favicon" accept="image/png,image/svg+xml"></label>
+      {{if .Favicon}}<label class="check"><input type="checkbox" name="favicon_del" value="1"> убрать — вернуть знак ▶</label>{{end}}</div>
+
+    <h2 class="span2">Ссылки в мессенджерах и поисковиках</h2>
+    <label class="span2">Описание сайта<textarea name="description" maxlength="300" rows="2" placeholder="как подпись в подвале">{{$x.Description}}</textarea><small class="muted">у сеттингов — их собственное описание</small></label>
+    <div class="site-file span2">{{with .OG}}<img src="{{.}}" alt="" class="site-prev og">{{else}}<span class="muted">картинки нет — ссылка покажется без неё</span>{{end}}
+      <label class="drop">⇪ Картинка для ссылок — PNG или JPEG до 4 МБ, от 200 × 200 px, лучше 1200 × 630<input type="file" name="og_image" accept="image/png,image/jpeg"></label>
+      {{if .OG}}<label class="check"><input type="checkbox" name="og_image_del" value="1"> убрать</label>{{end}}</div>
+
+    <h2 class="span2">Цвета и оформление</h2>
+    <div class="span2 site-colors">
+      <label class="check"><input type="checkbox" name="accent_strict_on" value="1"{{if $x.AccentStrict}} checked{{end}}> свой акцент строгого стиля <input type="color" name="accent_strict" value="{{.Strict}}"></label>
+      <label class="check"><input type="checkbox" name="accent_retro_light_on" value="1"{{if $x.AccentRetroLight}} checked{{end}}> ретро, светлая тема <input type="color" name="accent_retro_light" value="{{.RetroL}}"></label>
+      <label class="check"><input type="checkbox" name="accent_retro_dark_on" value="1"{{if $x.AccentRetroDark}} checked{{end}}> ретро, тёмная тема <input type="color" name="accent_retro_dark" value="{{.RetroD}}"></label>
+      <small class="muted">без галочки — цвет макета; оттенок для нажатия и цвет текста на акценте подбираются сами</small>
+    </div>
+    <label>Стиль по умолчанию<select name="skin" class="sel"><option value="strict">Строгий</option><option value="retro"{{if eq $x.Skin "retro"}} selected{{end}}>Ретро</option></select></label>
+    <label>Тема по умолчанию<select name="theme" class="sel"><option value="auto">Как в системе посетителя</option><option value="dark"{{if eq $x.Theme "dark"}} selected{{end}}>Тёмная</option><option value="light"{{if eq $x.Theme "light"}} selected{{end}}>Светлая</option></select></label>
+    <label class="check span2"><input type="checkbox" name="lock" value="1"{{if $x.Lock}} checked{{end}}> закрепить: посетители не переключают стиль и тему</label>
+    <div class="span2"><button class="btn">Сохранить</button>{{with $x.By}} <span class="muted small">изменено {{day $x.Updated}}</span>{{end}}</div>
+  </form>
+{{end}}{{end}}
+
 {{if eq $d.Section "timed"}}{{with $d.Timed}}
   {{with $d.Error}}<div class="note warn">{{.}}</div>{{end}}
   <form method="post" action="/admin/timed" class="form-grid">

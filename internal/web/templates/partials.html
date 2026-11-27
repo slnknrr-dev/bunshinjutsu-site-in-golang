@@ -214,3 +214,5 @@
       {{else if eq .Status "failed"}}<form method="post" action="/admin/uploads/{{.ID}}" class="inline"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><button class="btn sm ghost" name="action" value="retry">↻ Повторить</button></form>{{end}}</td>{{end}}
   </tr>{{end}}
 </table></div>{{end}}
+
+{{define "logo"}}<a class="logo" href="/">{{if .Logo}}<img class="logo-img" src="{{.Logo}}" alt="{{if .LogoOnly}}{{.Name}}{{end}}">{{else}}<span class="logo-mark">▶</span>{{end}}{{if not .LogoOnly}}<span class="logo-text">{{.Lead}}{{with .Bold}}<b>{{.}}</b>{{end}}</span>{{end}}</a>{{end}}

@@ -141,7 +141,7 @@ func (s *Server) Handler() http.Handler {
 	h("GET /api/suggest", s.apiSuggest)
 	mux.Handle("GET /static/", s.staticHandler())
 	h("GET /favicon.ico", func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, "/static/icon.svg", http.StatusMovedPermanently)
+		http.Redirect(w, r, s.siteView().Favicon, http.StatusFound) // it changes with the settings
 	})
 	h("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok\n")) })
 
@@ -174,6 +174,9 @@ func (s *Server) Handler() http.Handler {
 	h("POST /admin/leads/{id}", s.adminLead)
 	h("GET /admin/uploads", s.adminUploads)
 	h("GET /admin/timed", s.adminTimed)
+	h("GET /admin/site", s.adminSite)
+	h("POST /admin/site", s.adminSiteSave)
+	h("GET /site/{file}", s.serveSite)
 	h("POST /admin/timed", s.adminTimedSave)
 	h("POST /admin/timed/{id}", s.adminTimedSave)
 	h("POST /admin/uploads/{id}", s.adminUpload)

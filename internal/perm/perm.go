@@ -65,6 +65,7 @@ const (
 	EditAll       = "edit_all"
 	AdminPanel    = "admin_panel"
 	ManageRoles   = "manage_roles"
+	SiteSettings  = "site_settings" // SITE_RND §7
 )
 
 type PermInfo struct {
@@ -87,6 +88,7 @@ var Perms = []PermInfo{
 	{EditAll, "Редактировать всё", "Администрирование", nil},
 	{AdminPanel, "Админ-панель", "Администрирование", nil},
 	{ManageRoles, "Назначать роли", "Администрирование", nil},
+	{SiteSettings, "Облик сайта", "Администрирование", nil},
 }
 
 // Matrix: role -> perm -> value.
@@ -96,7 +98,7 @@ var Matrix = map[Role]map[string]int{
 	Verified:  {View: 1, Comment: 2, Review: 2, Forum: 3, Collections: 2, Contribute: 1, Upload: 1},
 	Trusted:   {View: 2, Comment: 2, Review: 2, Forum: 3, Collections: 2, Contribute: 1, Maintain: 1, CreateSetting: 1, Upload: 1},
 	Moderator: {View: 3, Comment: 2, Review: 2, Forum: 3, Collections: 2, Contribute: 2, Maintain: 1, CreateSetting: 1, Upload: 2, EditAll: 1, AdminPanel: 1},
-	Admin:     {View: 3, Comment: 2, Review: 2, Forum: 3, Collections: 2, Contribute: 2, Maintain: 1, CreateSetting: 1, Upload: 2, EditAll: 1, AdminPanel: 1, ManageRoles: 1},
+	Admin:     {View: 3, Comment: 2, Review: 2, Forum: 3, Collections: 2, Contribute: 2, Maintain: 1, CreateSetting: 1, Upload: 2, EditAll: 1, AdminPanel: 1, ManageRoles: 1, SiteSettings: 1},
 }
 
 // Value returns the permission level of a role (0 for unknown).
