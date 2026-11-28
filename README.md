@@ -1,5 +1,7 @@
 # BunshinJutsu
 
+[![test](https://github.com/slnknrr-dev/bunshinjutsu-site-in-golang/actions/workflows/test.yml/badge.svg)](https://github.com/slnknrr-dev/bunshinjutsu-site-in-golang/actions/workflows/test.yml)
+[![release](https://github.com/slnknrr-dev/bunshinjutsu-site-in-golang/actions/workflows/release.yml/badge.svg)](https://github.com/slnknrr-dev/bunshinjutsu-site-in-golang/releases)
 [![code: AGPL-3.0](https://img.shields.io/badge/code-AGPL--3.0-blue.svg)](LICENSE)
 [![Go 1.27](https://img.shields.io/badge/Go-1.27-00add8.svg)](https://go.dev/dl/)
 [![standard library only](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](go.mod)
@@ -76,6 +78,28 @@ flowchart LR
 ```
 
 ## Quick start
+
+### A ready-made build
+
+Download the archive for your system from the [Releases](https://github.com/slnknrr-dev/bunshinjutsu-site-in-golang/releases) page, unpack it and run:
+
+| archive | system |
+|---|---|
+| `bunshinjutsu-<version>-linux-amd64.tar.gz` | Linux x86_64, any distribution (a static file) |
+| `bunshinjutsu-<version>-linux-arm64.tar.gz` | Linux ARM64: Raspberry Pi 4/5, ARM servers |
+| `bunshinjutsu-<version>-windows-amd64.zip` | Windows 10+ x86_64 |
+| `bunshinjutsu-<version>-windows-arm64.zip` | Windows 11 ARM64 |
+
+```bash
+./bunshinjutsu user add -login admin -email admin@example.org   # the first administrator, prints a temporary password
+./bunshinjutsu serve                                             # http://localhost:8080, data in ./var
+./bunshinjutsu version
+```
+
+ffmpeg is not in the archive: `serve` finds an installed one or suggests the install command; `-ffmpeg bypass` — no video.
+Checksums are in `SHA256SUMS.txt` next to the archives. How releases are made — [DEVOPS_RND.md](DEVOPS_RND.md).
+
+### From source
 
 You need [Go 1.27](https://go.dev/dl/) and an ffmpeg with H.264 and AAC (`-ffmpeg bypass` — a site without video uploads).
 
@@ -229,6 +253,7 @@ Every epic is first described (the design and diagrams), then built, then checke
 | [CLI_RND.md](CLI_RND.md) | `proxy`, `cache`, `merge`, `watch` |
 | [SITE_RND.md](SITE_RND.md) | the site's look from the admin |
 | [PICTURES_RND.md](PICTURES_RND.md) | posters, stills, photos; a public domain demo |
+| [DEVOPS_RND.md](DEVOPS_RND.md) | building, CI in GitHub Actions, releases for Linux and Windows |
 | [BACKLOG.md](BACKLOG.md) | backlog and engineering log: what is not done or verified, the reference by section |
 
 ## Support the project
