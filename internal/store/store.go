@@ -71,6 +71,7 @@ type state struct {
 	Watches     map[string]*Watch       `json:"watches"`
 	Frames      map[int64]*Frame        `json:"frames"`
 	Site        *Site                   `json:"site,omitempty"`
+	Pictures    map[string]*Picture     `json:"pictures,omitempty"`
 }
 
 func newState() *state {
@@ -328,6 +329,9 @@ func (s *Store) loadSnapshot() error {
 	if st.Site != nil {
 		s.applyPut(opSite, st.Site)
 	}
+	for _, x := range st.Pictures {
+		s.applyPut(opPicture, x)
+	}
 	for _, l := range st.Leads {
 		s.applyPut(opLead, l)
 	}
@@ -495,6 +499,8 @@ func (s *Store) apply(ev event) error {
 		return decodePut[Frame](s, ev)
 	case opSite:
 		return decodePut[Site](s, ev)
+	case opPicture:
+		return decodePut[Picture](s, ev)
 	case opEdit:
 		var v editEvent
 		if err := json.Unmarshal(ev.Data, &v); err != nil {
@@ -616,6 +622,8 @@ func (s *Store) applyPut(op string, v any) {
 		s.applyFrame(x)
 	case *Site:
 		s.applySite(x)
+	case *Picture:
+		s.applyPicture(x)
 	case *RefRev:
 		s.st.RefRevs[x.ID] = x
 		s.bump(opRefRev, x.ID)
