@@ -1,5 +1,7 @@
 # BunshinJutsu
 
+[![test](https://github.com/slnknrr-dev/bunshinjutsu-site-in-golang/actions/workflows/test.yml/badge.svg)](https://github.com/slnknrr-dev/bunshinjutsu-site-in-golang/actions/workflows/test.yml)
+[![release](https://github.com/slnknrr-dev/bunshinjutsu-site-in-golang/actions/workflows/release.yml/badge.svg)](https://github.com/slnknrr-dev/bunshinjutsu-site-in-golang/releases)
 [![код: AGPL-3.0](https://img.shields.io/badge/код-AGPL--3.0-blue.svg)](LICENSE)
 [![Go 1.27](https://img.shields.io/badge/Go-1.27-00add8.svg)](https://go.dev/dl/)
 [![только стандартная библиотека](https://img.shields.io/badge/зависимости-0-brightgreen.svg)](go.mod)
@@ -76,6 +78,28 @@ flowchart LR
 ```
 
 ## Быстрый старт
+
+### Готовая сборка
+
+Скачайте архив для своей системы со страницы [Releases](https://github.com/slnknrr-dev/bunshinjutsu-site-in-golang/releases), распакуйте и запустите:
+
+| архив | система |
+|---|---|
+| `bunshinjutsu-<версия>-linux-amd64.tar.gz` | Linux x86_64, любой дистрибутив (статический файл) |
+| `bunshinjutsu-<версия>-linux-arm64.tar.gz` | Linux ARM64: Raspberry Pi 4/5, серверы ARM |
+| `bunshinjutsu-<версия>-windows-amd64.zip` | Windows 10+ x86_64 |
+| `bunshinjutsu-<версия>-windows-arm64.zip` | Windows 11 ARM64 |
+
+```bash
+./bunshinjutsu user add -login admin -email admin@example.org   # первый администратор, печатает временный пароль
+./bunshinjutsu serve                                             # http://localhost:8080, данные в ./var
+./bunshinjutsu version
+```
+
+ffmpeg в архив не входит: `serve` найдёт установленный или подскажет команду установки; `-ffmpeg bypass` — без видео.
+Контрольные суммы — `SHA256SUMS.txt` рядом с архивами. Как делаются релизы — [DEVOPS_RU_RND.md](DEVOPS_RU_RND.md).
+
+### Из исходников
 
 Нужен [Go 1.27](https://go.dev/dl/) и ffmpeg с H.264 и AAC (`-ffmpeg bypass` — сайт без загрузки видео).
 
@@ -229,6 +253,7 @@ flowchart LR
 | [CLI_RU_RND.md](CLI_RU_RND.md) | `proxy`, `cache`, `merge`, `watch` |
 | [SITE_RU_RND.md](SITE_RU_RND.md) | облик сайта из админки |
 | [PICTURES_RU_RND.md](PICTURES_RU_RND.md) | постеры, кадры, фото; демо из общественного достояния |
+| [DEVOPS_RU_RND.md](DEVOPS_RU_RND.md) | сборка, CI в GitHub Actions, релизы под Linux и Windows |
 | [BACKLOG_RU.md](BACKLOG_RU.md) | бэклог и инженерный журнал: что не сделано и не проверено, справочник по разделам |
 
 ## Поддержать проект
