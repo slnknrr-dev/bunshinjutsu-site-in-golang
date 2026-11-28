@@ -303,11 +303,13 @@
         auto = !!it.auto;
         $("[data-hp-q-label]").textContent = auto ? "Авто · " + m.variants[vi].h + "p" : it.label;
         if (!auto) {
-          // a manual choice shows from the next segment: what is buffered beyond it is dropped
+          // a manual choice shows from the next segment: what is buffered beyond it is dropped,
+          // and so is what is behind it, or seeking back would show the old quality
           setVariant(it.i).then(async () => {
             while (vt.busy) await new Promise((r) => setTimeout(r, 50));
             const now = video.currentTime, seg = vt.pl.segs.find((x) => x.start + x.dur > now);
             if (seg && vt.sb.buffered.length) await vt.wait(() => vt.sb.remove(seg.start + seg.dur, Infinity));
+            if (seg && seg.start > 0 && vt.sb.buffered.length) await vt.wait(() => vt.sb.remove(0, seg.start));
             pumpAll();
           });
         }
