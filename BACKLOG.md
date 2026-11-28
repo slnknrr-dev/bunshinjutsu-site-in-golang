@@ -6,8 +6,8 @@ Research and design live in `*_RND.md`. Overview and how to run: [README.md](REA
 
 Русская версия: [BACKLOG_RU.md](BACKLOG_RU.md).
 
-State as of 28 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9), editing reference data (§13), the administrator only from the command line (§3), scores, reviews, collections and the forum (§14), follows, the feed and notifications (§15), posts, quotes and the studio landing (§16), the command-line modes proxy / cache / merge / watch (§17), video uploads, the transcoder and the player (§18), achievements, name icons and timed achievements (§19), the site's look (§20), posters, stills and photos, a public domain demo (§21);
-`go test ./...` — 94 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
+State as of 28 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9), editing reference data (§13), the administrator only from the command line (§3), scores, reviews, collections and the forum (§14), follows, the feed and notifications (§15), posts, quotes and the studio landing (§16), the command-line modes proxy / cache / merge / watch (§17), video uploads, the transcoder and the player (§18), achievements, name icons and timed achievements (§19), the site's look (§20), posters, stills and photos, a public domain demo (§21), builds and releases in GitHub Actions (§22);
+`go test ./...` — 95 tests on Windows and Linux, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
 
 ---
 
@@ -40,6 +40,7 @@ flowchart LR
 | 10 | P3 | PERSONA | posts and quotes on people and studio pages, the studio landing by eras. **Done** (§16, PERSONA_RND). "📸 Capture the moment" and real frames — after VIDEO, the browser takes the frame (PERSONA_RND §9); outside the epic — members' own pages and widgets | [PERSONA_RND.md](PERSONA_RND.md) |
 | 11 | P2 | SITE | the "Site" admin section: name, logo, favicon, OpenGraph, accent colors, the default appearance. **Done** (§20, SITE_RND) | [SITE_RND.md](SITE_RND.md) |
 | 12 | P2 | PICTURES | a setting's poster and stills, a person's and a character's photo, a studio logo — uploaded by staff; `tools/demo` — a public domain demo base with Wikimedia Commons pictures, the README screenshots. **Done** (§21, PICTURES_RND) | [PICTURES_RND.md](PICTURES_RND.md) |
+| 13 | P2 | DEVOPS | GitHub Actions: tests on Ubuntu and Windows on every push; on a `v*` tag — archives for Linux and Windows (amd64, arm64), `SHA256SUMS.txt`, a GitHub Release; the `version` command. **Done** (§22, DEVOPS_RND); CI is checked after the push | [DEVOPS_RND.md](DEVOPS_RND.md) |
 
 ## Not verified
 
@@ -234,4 +235,11 @@ Range is supported, escaping the root (including via `\`) is refused. Without fi
 - `/poster/{slug}.svg` and `/img/{kind}/{slug}.svg` are still the entry point: with a picture — a 302 to the file (still `f` cycling; without a poster — the first still), without — SVG. The poster is the setting's `og:image`.
 - `/admin/pictures/{kind}/{slug}` — the `pictures` permission (moderator, administrator); the source line and the "🖼" link — on the setting, person, character and studio pages. Old files are removed unless another record refers to them.
 - `go run ./tools/demo -r DIR` — an empty base from `tools/demo/demo.json`: studios, people, titles, makers, characters, Commons pictures (the API, a scaled copy, the `-cache`), members with scores. The video is uploaded with the usual form.
+
+## §22. Builds and releases
+
+`.github/workflows/`, `tools/dist.sh`, `cmd/bunshinjutsu/version.go`. In detail — DEVOPS_RND.
+- `test.yml`: push to `main`, pull request, by hand — `go vet` and `go test` on `ubuntu-latest` (with ffmpeg from apt: the transcoder test runs too) and `windows-latest`. The Go version comes from `go.mod`.
+- `release.yml`: a `v*` tag — tests, then `tools/dist.sh`: `CGO_ENABLED=0 -trimpath -ldflags "-s -w -X main.version=<tag>"` for linux/amd64, linux/arm64, windows/amd64, windows/arm64; a folder with the file, `LICENSE`, the READMEs → `tar.gz` (Linux) or `zip` (Windows), `SHA256SUMS.txt`; a GitHub Release with notes from the commits. By hand — archives as run artifacts, no release.
+- `bunshinjutsu version`: the tag (or `dev`), the revision from the Go build info, the Go version, the target; `serve` puts the version into its `listening` line.
 
