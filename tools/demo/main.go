@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"math"
 	"net/http"
 	"net/url"
 	"os"
@@ -147,7 +148,9 @@ func main() {
 			if (i+j)%3 == 2 {
 				continue // not everyone has seen everything
 			}
-			score := 6 + (i*7+j*5)%5 // 6…10
+			// each title has its own level (6.5…9.2), members scatter around it
+			base := 6.5 + float64((j*37)%28)/10
+			score := min(10, max(1, int(math.Round(base+float64((i*3+j*2)%5-2)*0.7))))
 			like := 1
 			if score < 7 {
 				like = 0
