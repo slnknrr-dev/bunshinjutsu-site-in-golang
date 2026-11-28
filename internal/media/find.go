@@ -43,6 +43,18 @@ func (s sys) join(parts ...string) string {
 	return strings.Join(parts, "/")
 }
 
+// dir is the folder of a path with the separator of the searched system, not of the host.
+func (s sys) dir(p string) string {
+	sep := "/"
+	if s.goos == "windows" {
+		sep = `\`
+	}
+	if i := strings.LastIndex(p, sep); i > 0 {
+		return p[:i]
+	}
+	return "."
+}
+
 // places are the known directories of package managers, in order.
 func (s sys) places() []string {
 	var dirs []string
@@ -52,7 +64,7 @@ func (s sys) places() []string {
 		if local != "" {
 			add(s.join(local, "Microsoft", "WinGet", "Links"))
 			for _, m := range s.glob(s.join(local, "Microsoft", "WinGet", "Packages", "*FFmpeg*", "*", "bin", "ffmpeg.exe")) {
-				add(filepath.Dir(m))
+				add(s.dir(m))
 			}
 		}
 		choco := s.getenv("ChocolateyInstall")
