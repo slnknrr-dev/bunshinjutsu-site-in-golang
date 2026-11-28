@@ -3,6 +3,8 @@
 [![code: AGPL-3.0](https://img.shields.io/badge/code-AGPL--3.0-blue.svg)](LICENSE)
 [![Go 1.27](https://img.shields.io/badge/Go-1.27-00add8.svg)](https://go.dev/dl/)
 [![standard library only](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](go.mod)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-slnknrr-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/slnknrr)
+[![PayPal](https://img.shields.io/badge/PayPal-slnknrrdev-00457C?logo=paypal&logoColor=white)](https://paypal.me/slnknrrdev)
 
 **An online library of films, series, anime and doramas with a community — in a single Go executable.**
 A catalogue and a player, people and studios, edits with premoderation, reviews, collections, a forum, a feed and achievements.
@@ -228,6 +230,21 @@ Every epic is first described (the design and diagrams), then built, then checke
 | [SITE_RND.md](SITE_RND.md) | the site's look from the admin |
 | [PICTURES_RND.md](PICTURES_RND.md) | posters, stills, photos; a public domain demo |
 | [BACKLOG.md](BACKLOG.md) | backlog and engineering log: what is not done or verified, the reference by section |
+
+## Support the project
+
+BunshinJutsu is a one-author project. The site already works as a whole: the catalogue, the player, edits, the community. But it has
+a "not done and not verified" list: Safari and the iPhone, "Watching / Planned / Dropped" lists, an episode calendar, watching
+together, signing in through outside services.
+
+If the idea resonates — your own cinema and club without someone else's platform, a catalogue kept by its community — help it grow:
+
+- ⭐ star the repository — that is how the people who need it will find it;
+- 🧭 tell how you use it: an issue with your case is worth more than any plan;
+- 🛠 pick an item from "Not checked" in [BACKLOG.md](BACKLOG.md) or from what stayed only in the mockup ([MOCKUP_RND.md](MOCKUP_RND.md) §4) — and do it;
+- ☕ support it with a donation — every donation turns into hours of work on this list.
+
+**[☕ Ko-fi](https://ko-fi.com/slnknrr) · [PayPal](https://paypal.me/slnknrrdev)**
 
 ## License
 
