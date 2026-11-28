@@ -46,7 +46,7 @@ type Config struct {
 	SMTP        mail.SMTPConfig
 }
 
-// VideoConfig: the transcoder flags of ../a-lot-of.txt (VIDEO_RND §4).
+// VideoConfig: the transcoder flags (VIDEO_RND §4).
 type VideoConfig struct {
 	Min, Max                int
 	Lazy, Juice, Keep, WebM bool

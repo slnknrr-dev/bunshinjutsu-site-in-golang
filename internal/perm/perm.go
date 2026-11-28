@@ -1,5 +1,5 @@
 // Package perm holds roles, permissions with sub-levels and edit presets.
-// The matrix mirrors the mockup (mockup/src/data.ts) and is enforced server-side.
+// The matrix mirrors the mockup (MOCKUP_RND §3) and is enforced server-side.
 package perm
 
 type Role string
