@@ -1,8 +1,8 @@
 # Achievements, name icons, timed achievements
 
 How a member gets achievements for what they already do on the site, how these turn into icons next to the name,
-and how the player grants an achievement for a moment watched without seeking. Design comes from the mockup (`../mockup/src/pages/community.ts`: `achievementsPage`, `profilePage`;
-`data.ts`: `ACHIEVEMENTS`; `data2.ts`: `ICONS`, `TIMED`; `public/player.js`: `checkTimed`).
+and how the player grants an achievement for a moment watched without seeking. Design comes from the mockup ([MOCKUP_RND.md](MOCKUP_RND.md): the achievements and profile pages,
+the list of achievements, name icons, timed achievements and their check in the player).
 
 Русская версия: [ACHIEVEMENTS_RU_RND.md](ACHIEVEMENTS_RU_RND.md). Backlog: [BACKLOG.md](BACKLOG.md), epic 8, §7, §14, §15, §18.
 

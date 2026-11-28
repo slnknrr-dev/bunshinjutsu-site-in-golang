@@ -1,7 +1,7 @@
 # Video: uploads, the transcoder, the player
 
 How a file uploaded by a member becomes HLS with a quality ladder, separate dub tracks and WebVTT subtitles,
-and how the player plays it on `<video>` with Media Source Extensions — with the same menus as in the mockup (`../mockup/src/player.ts`, `public/player.js`).
+and how the player plays it on `<video>` with Media Source Extensions — with the same menus as in the mockup ([MOCKUP_RND.md](MOCKUP_RND.md)).
 
 Русская версия: [VIDEO_RU_RND.md](VIDEO_RU_RND.md). Backlog: [BACKLOG.md](BACKLOG.md), epic 4, §2, §10, §15, §17.
 
@@ -11,7 +11,7 @@ and how the player plays it on `<video>` with Media Source Extensions — with t
 |---|---|---|
 | uploading video, dub tracks and subtitles for a film or an episode; the `upload` right (1 — premoderation, 2 — at once) | uploading pictures (posters, photos of people) | different processing; frames for posts (PERSONA) are placeholders for now |
 | a job queue and a transcoder on ffmpeg: H.264 + AAC, HLS fMP4, a ladder 144…1080 within `-min/-max`, not above the source | encoding of our own without ffmpeg | "hand-written" is about the Go code; codecs are an external program whose path is configured |
-| `-lazy`, `-j`, `-k`, `-webm` from `../a-lot-of.txt` | DRM, watermarks | not asked for |
+| `-lazy`, `-j`, `-k`, `-webm` from the author's notes | DRM, watermarks | not asked for |
 | the player: MSE for HLS where there is no native HLS; dub, subtitle, quality (auto and manual) and speed menus; `?t=` | timed achievements, timecoded comments | epic ACHIEVEMENTS; the player only sends `hp:time` events |
 | an "Uploads" page in the admin panel, retrying a failed job, a notification to the author | distributed workers | one process per database (§1) |
 

@@ -1,7 +1,7 @@
 # Community: scores, reviews, collections, forum
 
 How members score settings, write reviews and critiques, build collections and talk on the forum. The rights for all of this are already in the matrix (§2):
-`review`, `collections`, `forum`. Design and addresses come from the mockup (`../mockup/src/pages/community.ts`, `title.ts`).
+`review`, `collections`, `forum`. Design and addresses come from the mockup ([MOCKUP_RND.md](MOCKUP_RND.md)).
 
 Русская версия: [COMMUNITY_RU_RND.md](COMMUNITY_RU_RND.md). Backlog: [BACKLOG.md](BACKLOG.md), epic 5, §2, §6.
 

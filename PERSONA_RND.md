@@ -1,7 +1,7 @@
 # Posts, quotes and the studio landing
 
 How people and studio pages get posts (thoughts, techniques, references), people get quotes with a moment from a film,
-and a studio gets a landing that scrolls through its eras and key works. Design comes from the mockup (`../mockup/src/pages/persona.ts`, `studio.ts`).
+and a studio gets a landing that scrolls through its eras and key works. Design comes from the mockup ([MOCKUP_RND.md](MOCKUP_RND.md)).
 
 Русская версия: [PERSONA_RU_RND.md](PERSONA_RU_RND.md). Backlog: [BACKLOG.md](BACKLOG.md), epic 10, §8, §13, §15.
 

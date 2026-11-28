@@ -1,7 +1,7 @@
 # Follows, the feed and notifications
 
 How a member follows members, people, studios, collections and settings, sees what is new from them in the feed and gets notifications
-on the site and by e-mail. Design and addresses come from the mockup (`../mockup/src/pages/extra.ts`: `/feed`, `/notifications`; 🔔 in the header).
+on the site and by e-mail. Design and addresses come from the mockup ([MOCKUP_RND.md](MOCKUP_RND.md): `/feed`, `/notifications`; 🔔 in the header).
 
 Русская версия: [FEED_RU_RND.md](FEED_RU_RND.md). Backlog: [BACKLOG.md](BACKLOG.md), epic 9, §6, §14.
 

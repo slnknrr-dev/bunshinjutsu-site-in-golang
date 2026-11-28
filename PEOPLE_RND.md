@@ -8,7 +8,7 @@ How the site knows who directed, played and dubbed a setting, shows it on separa
 
 ```mermaid
 flowchart LR
-    SEED["seed/people.json<br/>(from mockup/src/data2.ts)"] --> ST
+    SEED["seed/people.json<br/>(from the mockup's data)"] --> ST
     subgraph ST["store"]
       P["Person"]
       S["Studio"]

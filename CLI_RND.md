@@ -1,7 +1,7 @@
 # Command-line modes: proxy, cache, merge, watch
 
 How the single `bunshinjutsu` binary, besides `serve`, becomes a relay for the site, a lazy mirror of its files,
-a mover of what was accumulated between mirrors and sites, and a watcher of what is new on the site. Source notes — `../a-lot-of.txt`.
+a mover of what was accumulated between mirrors and sites, and a watcher of what is new on the site. The author's source notes are not published ([MOCKUP_RND.md](MOCKUP_RND.md) §5).
 
 Русская версия: [CLI_RU_RND.md](CLI_RU_RND.md). Backlog: [BACKLOG.md](BACKLOG.md), epic 6, §3, §10, §11.
 

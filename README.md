@@ -1,6 +1,6 @@
 # BunshinJutsu — the Go site
 
-A library of films, series and doramas. The design and addresses follow the mockup (`../mockup`, Bun).
+A library of films, series and doramas. The design and addresses follow the mockup — a prototype for checking UX/UI ([MOCKUP_RND.md](MOCKUP_RND.md)).
 Go standard library only: no frameworks, no ORM, no external modules.
 
 Русская версия: [README_RU.md](README_RU.md). Backlog and internals: [BACKLOG.md](BACKLOG.md).
