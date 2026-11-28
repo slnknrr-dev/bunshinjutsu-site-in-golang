@@ -8,7 +8,7 @@ English version: [PEOPLE_RND.md](PEOPLE_RND.md). Бэклог: [BACKLOG_RU.md](B
 
 ```mermaid
 flowchart LR
-    SEED["seed/people.json<br/>(из mockup/src/data2.ts)"] --> ST
+    SEED["seed/people.json<br/>(из данных мокапа)"] --> ST
     subgraph ST["store"]
       P["Person"]
       S["Studio"]

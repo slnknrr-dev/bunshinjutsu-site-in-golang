@@ -1,8 +1,8 @@
 # Ачивки, значки у имени, ачивки по таймингу
 
 Как участник получает ачивки за то, что уже делает на сайте, как они превращаются в значки рядом с именем,
-и как плеер выдаёт ачивку за момент, досмотренный без перемотки. Дизайн — из мокапа (`../mockup/src/pages/community.ts`: `achievementsPage`, `profilePage`;
-`data.ts`: `ACHIEVEMENTS`; `data2.ts`: `ICONS`, `TIMED`; `public/player.js`: `checkTimed`).
+и как плеер выдаёт ачивку за момент, досмотренный без перемотки. Дизайн — из мокапа ([MOCKUP_RU_RND.md](MOCKUP_RU_RND.md): страницы ачивок и профиля,
+список ачивок, значки у имени, ачивки по таймингу и их проверка в плеере).
 
 English version: [ACHIEVEMENTS_RND.md](ACHIEVEMENTS_RND.md). Бэклог: [BACKLOG_RU.md](BACKLOG_RU.md), эпик 8, §7, §14, §15, §18.
 

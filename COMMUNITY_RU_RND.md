@@ -1,7 +1,7 @@
 # Сообщество: оценки, отзывы, подборки, форум
 
 Как участники оценивают сеттинги, пишут отзывы и рецензии, собирают подборки и общаются на форуме. Права на всё это уже есть в матрице (§2):
-`review`, `collections`, `forum`. Дизайн и адреса — из мокапа (`../mockup/src/pages/community.ts`, `title.ts`).
+`review`, `collections`, `forum`. Дизайн и адреса — из мокапа ([MOCKUP_RU_RND.md](MOCKUP_RU_RND.md)).
 
 English version: [COMMUNITY_RND.md](COMMUNITY_RND.md). Бэклог: [BACKLOG_RU.md](BACKLOG_RU.md), эпик 5, §2, §6.
 
