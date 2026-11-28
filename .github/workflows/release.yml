@@ -1,0 +1,46 @@
+# Release archives for Linux and Windows (amd64, arm64). See DEVOPS_RND §3–§5.
+#
+#   tag v*        → tests → tools/dist.sh → GitHub Release with notes from the commits
+#   run by hand   → the same archives as run artifacts, no release
+
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: test
+        run: go vet ./... && go test ./...
+
+      - name: archives
+        run: |
+          ver="${GITHUB_REF_NAME}"
+          [ "${GITHUB_REF_TYPE}" = "tag" ] || ver="$(git rev-parse --short HEAD)"
+          sh tools/dist.sh "$ver" dist
+
+      - name: run artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bunshinjutsu-dist
+          path: dist/*
+
+      - name: release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
