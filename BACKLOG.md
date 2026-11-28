@@ -46,7 +46,7 @@ flowchart LR
 |---|---|---|
 | 1 | ~~Leads (§7) in a browser~~ **Checked** 27.11.2026 on a live server | a trusted member applied → staff appointed them in "Premoderation" → the setting's "Leads" block lists the member, who has "Stop leading" → stepped down, "Become a lead" again. Undoing edits by a lead — only by the test |
 | 2 | ~~Header at ~1000 px width sticks out~~ **Fixed** (`e90b3b3`): the mockup was the same — its header needs ~1120 px (strict) and ~1290 px (retro). Up to 1320 px the logo text hides, up to 1100 px the menu goes under the burger (`static/site.css`) | verified: 360–1440 px in steps of 40 in both styles, a long login, 5 pages — no horizontal scroll |
-| 3 | ~~HLS in desktop Chrome and Firefox~~ **Checked**: Chrome 27.11.2026, Firefox (LibreWolf 150) 28.11.2026 — the MSE player (§18), VIDEO_RND §8 | Safari (native HLS) — not checked: needs a Mac or an iPhone. Found: a manual quality does not replace what is already buffered behind |
+| 3 | ~~HLS in desktop Chrome and Firefox~~ **Checked**: Chrome 27.11.2026, Firefox (LibreWolf 150) 28.11.2026 — the MSE player (§18), VIDEO_RND §8 | Safari (native HLS) — not checked: needs a Mac or an iPhone. Found and fixed (`be782b7`): a manual quality did not replace what was already buffered behind |
 | 4 | ~~Search and people pages on large data~~ **Measured and sped up** 27.11.2026 (PEOPLE_RND §5): the reference set is cached (§8) | on 5000 settings: suggestions 189 → 17 ms, search 87 → 7, person 59 → 7, home 49 → 16. Linear: on 20 000 suggestions ~100 ms. The achievement check after a POST — ~30 ms on 200 000 watches |
 
 ---

@@ -128,7 +128,7 @@ Found and fixed: on Windows ffmpeg did not put `init.mp4` next to the playlist w
 
 Accepted limitations: one worker per process; a job cut off by a restart starts over; a dub goes only onto finished video; `-webm` is unavailable with this ffmpeg.
 
-Found 28.11.2026, the same in Firefox and Chromium: after a manual quality choice what is already buffered behind stays in the old quality — seeking to 0 after 240p shows the first segment's 144p. On 27.11 it was not visible: the episode was opened with `?t=7`, and the start was loaded anew.
+Found 28.11.2026, the same in Firefox and Chromium: after a manual quality choice what is already buffered behind stays in the old quality — seeking to 0 after 240p showed the first segment's 144p. On 27.11 it was not visible: the episode was opened with `?t=7`, and the start was loaded anew. **Fixed** (`be782b7`): a manual choice also drops what is buffered behind the current segment; after the fix seeking to 0 gives 240p in LibreWolf and Chromium.
 
 Not checked: Safari (native HLS — a code branch without a check); with screenshots (the application pane is hidden); video longer than 30 s and with a real scene; timed achievements — epic 8.
 
