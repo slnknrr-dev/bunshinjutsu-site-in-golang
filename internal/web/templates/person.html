@@ -7,6 +7,8 @@
     <div class="ps-tagline">{{$p.Orig}}{{with $p.Country}} · {{.}}{{end}}{{if $p.Born}} · {{$p.Born}}{{end}}</div>
     <div class="ps-stats">{{$d.Works}} {{plural $d.Works "работа" "работы" "работ"}} · {{len $d.Roles}} {{plural (len $d.Roles) "роль" "роли" "ролей"}}</div>
     {{template "follow" $d.Follow}}
+    {{with picCredit "person" $p.Slug}}<div class="ps-credit">Фото: {{.}}</div>{{end}}
+    {{if $v.Can "pictures"}}<a class="ps-credit" href="/admin/pictures/person/{{$p.Slug}}">🖼 Фото</a>{{end}}
   </div>
 </div>
 <div class="ps-bar"><nav class="ps-roles" style="--rh:{{$p.Hue}}">{{range $d.Roles}}<a href="?role={{.ID}}" class="{{if .On}}on{{end}}">{{.Label}}{{if .N}} <small>{{.N}}</small>{{end}}</a>{{end}}</nav></div>

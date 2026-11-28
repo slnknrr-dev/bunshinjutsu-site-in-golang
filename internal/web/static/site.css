@@ -138,3 +138,13 @@
 .site-form > * { min-width: 0; }
 .site-file .drop { align-self: stretch; }
 .site-file input[type=file] { max-width: 100%; }
+
+/* pictures (PICTURES_RND §3, §4) */
+.ps-credit { font-size: 12px; opacity: .75; margin-top: 8px; }
+a.ps-credit { color: inherit; }
+.pic-credit { margin-top: 8px; }
+.pic-prev { max-width: 320px; max-height: 240px; border: 1px solid var(--line); }
+.pic-prev.poster { max-height: 300px; }
+.pic-stills { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.pic-stills figure { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.pic-stills img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--line); }

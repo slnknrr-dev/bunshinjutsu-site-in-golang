@@ -115,6 +115,8 @@
     {{else if $v.User}}<p class="small muted">У вас нет прав на правку этого сеттинга.</p>
     {{else}}<p class="small muted"><a href="/login">Войдите</a>, чтобы предлагать правки.</p>{{end}}
     <a class="btn ghost block" href="{{titleURL $t}}history">⟲ История правок</a>
+    {{if $v.Can "pictures"}}<a class="btn ghost block" href="/admin/pictures/title/{{$t.Slug}}">🖼 Картинки</a>{{end}}
+    {{with picCredit "title" $t.Slug}}<p class="small muted pic-credit">Картинки: {{.}}</p>{{end}}
     {{if and (ge ($v.Perm "upload") 1) ($v.CanView $t)}}<a class="btn ghost block" href="{{titleURL $t}}upload">▲ Выложить видео</a>{{end}}
   </section>
   <section class="box" id="leads"><h3>Ведущие</h3>

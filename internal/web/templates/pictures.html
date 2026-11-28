@@ -1,0 +1,19 @@
+{{define "content"}}{{$d := .Data}}{{$x := $d.X}}{{$v := .V}}
+<h1>Картинки: {{$x.Name}}</h1>
+<p class="muted">{{$x.Label}} · <a href="{{$x.Href}}">открыть страницу</a>. PNG, JPEG или GIF до 8 МБ, от 100 px по меньшей стороне; сервер уменьшит и сохранит в JPEG.</p>
+{{with $d.Error}}<div class="note warn">{{.}}</div>{{end}}
+<form method="post" action="/admin/pictures/{{$x.Kind}}/{{$x.Slug}}" enctype="multipart/form-data" class="form-grid site-form">
+  <input type="hidden" name="_csrf" value="{{$v.CSRF}}">
+  <h2 class="span2">{{$x.MainLabel}}</h2>
+  <div class="site-file span2">{{with $d.P.Main}}<img src="/pics/{{.}}" alt="" class="pic-prev{{if eq $x.Kind "title"}} poster{{end}}">{{else}}<span class="muted">не загружен{{if eq $x.Kind "title"}}{{if $d.P.Stills}} — вместо него первый кадр{{else}} — рисунок с названием{{end}}{{else}} — рисунок с инициалами{{end}}</span>{{end}}
+    <label class="drop">⇪ {{$x.MainLabel}}{{if eq $x.Kind "title"}} — вертикальный, уменьшается до 600 × 900{{else}} — уменьшается до 600 × 600{{end}}<input type="file" name="main" accept="image/png,image/jpeg,image/gif"></label>
+    {{if $d.P.Main}}<label class="check"><input type="checkbox" name="main_del" value="1"> убрать</label>{{end}}</div>
+  {{if $x.Stills}}
+  <h2 class="span2">Кадры <small class="muted">{{len $d.P.Stills}} из {{$d.Max}}</small></h2>
+  {{with $d.P.Stills}}<div class="pic-stills span2">{{range $i, $f := .}}<figure><img src="/pics/{{$f}}" alt="Кадр {{add $i 1}}"><label class="check"><input type="checkbox" name="still_del_{{$i}}" value="1"> убрать</label></figure>{{end}}</div>{{end}}
+  <label class="drop span2">⇪ Добавить кадры — можно несколько файлов, уменьшаются до 1280 × 720<input type="file" name="stills" multiple accept="image/png,image/jpeg,image/gif"></label>
+  {{end}}
+  <label class="span2">Источник<input name="credit" maxlength="200" value="{{$d.Credit}}" placeholder="Wikimedia Commons, общественное достояние"><small class="muted">подпись под картинками на странице</small></label>
+  <div class="span2"><button class="btn">Сохранить</button> <a class="btn ghost" href="{{$x.Href}}">Отмена</a></div>
+</form>
+{{end}}

@@ -1,4 +1,4 @@
-{{define "content"}}{{$d := .Data}}{{$c := $d.C}}{{$t := $d.T}}
+{{define "content"}}{{$d := .Data}}{{$c := $d.C}}{{$t := $d.T}}{{$v := .V}}
 <div class="ps-hero" style="background-image:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.8)),url('/poster/{{$t.Slug}}.svg?wide&amp;f=3')">
   <img class="ps-photo" src="/img/char/{{$c.Slug}}.svg" alt="">
   <div class="ps-head">
@@ -6,6 +6,8 @@
     <h1>{{$c.Name}}</h1>
     <div class="ps-tagline">{{$c.Desc}}</div>
     <div class="ps-stats"><a href="{{titleURL $t}}">{{$t.Title}}</a> ({{$t.Year}}) · {{add (len $d.Voices) 1}} {{plural (add (len $d.Voices) 1) "голос" "голоса" "голосов"}}</div>
+    {{with picCredit "char" $c.Slug}}<div class="ps-credit">Фото: {{.}}</div>{{end}}
+    {{if $v.Can "pictures"}}<a class="ps-credit" href="/admin/pictures/char/{{$c.Slug}}">🖼 Фото</a>{{end}}
   </div>
 </div>
 

@@ -151,7 +151,7 @@ func (s *Server) settingPageWith(w http.ResponseWriter, r *http.Request, t *stor
 		d.Video = s.player(r, v, t, 0, 0, t.Title)
 	}
 	d.Comments = s.comments(r, store.ThreadKey(t.ID, 0, 0))
-	p := Page{Title: t.Title + " (" + strconv.Itoa(t.Year) + ")", Active: string(t.Kind), Crumbs: titleCrumbs(t)[:1], Data: d, Desc: t.Description, OGType: ogKind(t)}
+	p := Page{Title: t.Title + " (" + strconv.Itoa(t.Year) + ")", Active: string(t.Kind), Crumbs: titleCrumbs(t)[:1], Data: d, Desc: t.Description, OGType: ogKind(t), Image: s.picMain(store.PicTitle, t.Slug)}
 	p.Crumbs = append(p.Crumbs, Crumb{Label: t.Title})
 	if mod != nil {
 		mod(d)

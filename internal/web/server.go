@@ -61,7 +61,7 @@ func New(cfg config.Config, st *store.Store, m mail.Mailer) (*Server, error) {
 		postLimit: auth.NewLimiter(10, time.Minute),
 	}
 	s.rk = s.newRefKinds()
-	tpl, err := loadTemplates(assets, template.FuncMap{"icons": s.icons})
+	tpl, err := loadTemplates(assets, template.FuncMap{"icons": s.icons, "picCredit": s.picCredit})
 	if err != nil {
 		return nil, err
 	}
@@ -178,6 +178,9 @@ func (s *Server) Handler() http.Handler {
 	h("GET /admin/site", s.adminSite)
 	h("POST /admin/site", s.adminSiteSave)
 	h("GET /site/{file}", s.serveSite)
+	h("GET /admin/pictures/{kind}/{slug}", s.pictures)
+	h("POST /admin/pictures/{kind}/{slug}", s.picturesSave)
+	h("GET /pics/{file}", s.servePics)
 	h("POST /admin/timed", s.adminTimedSave)
 	h("POST /admin/timed/{id}", s.adminTimedSave)
 	h("POST /admin/uploads/{id}", s.adminUpload)

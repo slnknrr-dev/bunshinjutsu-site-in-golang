@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+
+	"bunshinjutsu/internal/store"
 )
 
 // ---------- generated posters (placeholder art until real images are uploaded) ----------
@@ -21,6 +23,9 @@ func (s *Server) poster(w http.ResponseWriter, r *http.Request) {
 	}
 	q := r.URL.Query()
 	frame, _ := strconv.Atoi(q.Get("f"))
+	if s.picRedirect(w, r, store.PicTitle, slug, q.Has("wide"), frame) {
+		return
+	}
 	title, orig, year, hue := slug, "", 0, 200
 	if t, ok := s.st.TitleBySlug(slug); ok {
 		title, orig, year, hue = t.Title, t.Orig, t.Year, t.Hue

@@ -34,6 +34,7 @@ type Page struct {
 	// link preview (SITE_RND §6); render fills S, URL and the defaults
 	Desc   string
 	OGType string
+	Image  string // a page picture for og:image, else the site one
 	URL    string
 	S      siteView
 }
@@ -242,6 +243,9 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, code int, name s
 	p.S, p.URL = s.siteView(), s.cfg.BaseURL+r.URL.Path
 	p.Desc = pageDesc(cmpOr(p.Desc, p.S.Desc))
 	p.OGType = cmpOr(p.OGType, "website")
+	if p.Image != "" {
+		p.S.OGImage = s.cfg.BaseURL + p.Image
+	}
 	var buf bytes.Buffer
 	if err := t.ExecuteTemplate(&buf, "layout", p); err != nil {
 		slog.Error("template", "name", name, "err", err)

@@ -592,8 +592,12 @@ func (s *Server) image(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
+	kind := r.PathValue("kind")
+	if _, ok := picKinds[kind]; ok && kind != store.PicTitle && s.picRedirect(w, r, kind, slug, false, 0) {
+		return
+	}
 	var body string
-	switch r.PathValue("kind") {
+	switch kind {
 	case "person":
 		p, ok := s.st.Person(slug)
 		if !ok {

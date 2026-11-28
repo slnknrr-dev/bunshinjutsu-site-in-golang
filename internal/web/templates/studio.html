@@ -10,6 +10,8 @@
       {{with $s.Desc}}<p class="ld-lead">{{.}}</p>{{end}}
       <p class="muted">{{len $d.Works}} {{plural (len $d.Works) "работа" "работы" "работ"}}{{with $d.Members}} · {{len .}} {{plural (len .) "голос" "голоса" "голосов"}}{{end}}{{with $d.Land.Active}} · {{if eq .Icon "⌛"}}эпоха{{else}}версия по работе{{end}}: <b>{{.Label}}</b>, {{.Years}}{{end}}</p>
       {{template "follow" $d.Follow}}
+      {{with picCredit "studio" $s.Slug}}<p class="ps-credit">Логотип: {{.}}</p>{{end}}
+      {{if $v.Can "pictures"}}<p><a class="ps-credit" href="/admin/pictures/studio/{{$s.Slug}}">🖼 Логотип</a></p>{{end}}
       {{if $d.Land.Screens}}<div class="ld-hint">Листайте ↓ эволюцию студии</div>{{end}}
     </div>
   </section>
