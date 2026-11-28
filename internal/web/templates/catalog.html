@@ -36,7 +36,7 @@
         <div class="card-orig">{{$t.Orig}}</div>
         <p class="card-desc">{{$t.Description}}</p>
         <div class="card-meta"><span><b>Тип:</b> {{kindLabel $t.Kind}}</span><span><b>Страна:</b> {{join $t.Countries ", "}}</span><span><b>Жанр:</b> {{join $t.Genres ", "}}</span><span><b>Качество:</b> {{$t.Quality}}</span></div>
-        <div class="card-foot"><span class="rbox kp">КП {{rate $t.Ratings.KP}}</span><span class="rbox imdb">IMDb {{rate $t.Ratings.IMDB}}</span>
+        <div class="card-foot">{{if $t.Ratings.KP}}<span class="rbox kp">КП {{rate $t.Ratings.KP}}</span>{{end}}{{if $t.Ratings.IMDB}}<span class="rbox imdb">IMDb {{rate $t.Ratings.IMDB}}</span>{{end}}
           <span class="likes"><i class="up">👍 {{$t.Votes.Up}}</i><i class="down">👎 {{$t.Votes.Down}}</i></span><a class="btn sm" href="{{titleURL $t}}">Смотреть</a></div>
       </div></article>{{end}}</div>
   {{else if eq $d.View "compact"}}<div class="alpha">

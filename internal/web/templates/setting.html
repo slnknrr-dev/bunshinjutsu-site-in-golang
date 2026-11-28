@@ -23,7 +23,7 @@
     <div class="clamp" data-clamp><p>{{$t.Description}}</p></div><button class="btn ghost block sm" data-unclamp>Развернуть описание</button>
     <div class="lf-grid">
       <div><b>Название:</b> {{$t.Title}}</div><div><b>Качество:</b> {{$t.Quality}}</div>
-      <div><b>Год выхода:</b> {{$t.Year}}</div><div class="lf-r"><span class="rbox kp">КП {{rate $t.Ratings.KP}}</span><span class="rbox imdb">IMDb {{rate $t.Ratings.IMDB}}</span></div>
+      <div><b>Год выхода:</b> {{$t.Year}}</div><div class="lf-r">{{if $t.Ratings.KP}}<span class="rbox kp">КП {{rate $t.Ratings.KP}}</span>{{end}}{{if $t.Ratings.IMDB}}<span class="rbox imdb">IMDb {{rate $t.Ratings.IMDB}}</span>{{end}}</div>
       <div><b>Страна:</b> {{join $t.Countries ", "}}</div><div><b>Оригинальное название:</b> {{$t.Orig}}</div>
     </div>
     <p><b>Категории:</b> {{kindLabel $t.Kind}} / {{join $t.Genres " / "}} / {{$t.Source}}</p>
@@ -45,7 +45,7 @@
         <p><b>Год выпуска:</b> <a href="/catalog/?ymin={{$t.Year}}&amp;ymax={{$t.Year}}">{{$t.Year}}</a>{{if $t.YearEnd}} — {{$t.YearEnd}}{{end}}</p>
         <p><b>Страна:</b> {{range $i, $c := $t.Countries}}{{if $i}}, {{end}}<a href="/catalog/?country={{$c}}">{{$c}}</a>{{end}}</p>
         <p><b>Режиссёр:</b> <a href="/catalog/?q={{$t.Director}}">{{$t.Director}}</a></p>
-        <p><b>Рейтинг:</b> <span class="rate-g">★ {{rate $t.Ratings.Site}} /10 ({{add $t.Votes.Up $t.Votes.Down}} голосов)</span> <span class="rbox kp">КП {{rate $t.Ratings.KP}}</span> <span class="rbox imdb">IMDb {{rate $t.Ratings.IMDB}}</span></p>
+        <p><b>Рейтинг:</b> <span class="rate-g">★ {{rate $t.Ratings.Site}} /10 ({{add $t.Votes.Up $t.Votes.Down}} голосов)</span> {{if $t.Ratings.KP}}<span class="rbox kp">КП {{rate $t.Ratings.KP}}</span>{{end}} {{if $t.Ratings.IMDB}}<span class="rbox imdb">IMDb {{rate $t.Ratings.IMDB}}</span>{{end}}</p>
         {{if $d.Total}}<p><b>Серий выпущено:</b> <span class="progress"><i style="width:{{pct $d.Aired $d.Total}}%"></i><span>{{$d.Aired}} из {{$d.Total}}</span></span></p>{{end}}
       </div>
       <div>

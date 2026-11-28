@@ -11,7 +11,7 @@
 <section class="block ep-info">
   {{template "poster" dict "T" $t "Class" "ep-info-img"}}
   <div><h2><a href="{{titleURL $t}}">{{$t.Title}}</a></h2>
-    <div class="ratings"><span class="rbox site">★ {{rate $t.Ratings.Site}}<small>сайт</small></span><span class="rbox kp">{{rate $t.Ratings.KP}}<small>КиноПоиск</small></span><span class="rbox imdb">{{rate $t.Ratings.IMDB}}<small>IMDb</small></span></div>
+    <div class="ratings"><span class="rbox site">★ {{rate $t.Ratings.Site}}<small>сайт</small></span>{{if $t.Ratings.KP}}<span class="rbox kp">{{rate $t.Ratings.KP}}<small>КиноПоиск</small></span>{{end}}{{if $t.Ratings.IMDB}}<span class="rbox imdb">{{rate $t.Ratings.IMDB}}<small>IMDb</small></span>{{end}}</div>
     <p>{{$t.Description}}</p>
     <p class="muted">Жанр: {{join $t.Genres ", "}} · Режиссёр: {{$t.Director}}</p></div>
 </section>
