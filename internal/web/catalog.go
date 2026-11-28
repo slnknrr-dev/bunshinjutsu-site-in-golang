@@ -118,7 +118,8 @@ func (f Filter) Match(t *store.Title) bool {
 		return false
 	}
 	r := rating(t, f.RSrc)
-	if r < f.RMin || r > f.RMax || t.Year < f.YMin || t.Year > f.YMax {
+	// the slider's ends read "earlier" and "later": there they set no bound
+	if r < f.RMin || r > f.RMax || (f.YMin > yearMin && t.Year < f.YMin) || (f.YMax < yearMax && t.Year > f.YMax) {
 		return false
 	}
 	if f.Status != "" && t.Status != f.Status {

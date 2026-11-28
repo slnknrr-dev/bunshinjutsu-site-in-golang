@@ -194,6 +194,15 @@ func TestFilter(t *testing.T) {
 			t.Fatal("scope kind must win over query")
 		}
 	}
+
+	// the ends of the year slider are open: "earlier" and "later" keep old and future titles
+	old := []store.Title{{Slug: "silent", Year: 1922}, {Slug: "future", Year: yearMax + 1}}
+	for q, want := range map[string]int{"": 2, "ymin=1980&ymax=2026": 2, "ymin=1981": 1, "ymax=2025": 1, "ymin=1990&ymax=2000": 0} {
+		v, _ := url.ParseQuery(q)
+		if got := len(parseFilter(v, scope{}).Apply(old)); got != want {
+			t.Fatalf("%q: %d titles, want %d", q, got, want)
+		}
+	}
 }
 
 func TestAccountFlowAndModeration(t *testing.T) {
