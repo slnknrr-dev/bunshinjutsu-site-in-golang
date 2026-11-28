@@ -9,6 +9,7 @@
 //	bunshinjutsu cache ORIGIN… -w DIR [-addr :8081] [-s SECRET]
 //	bunshinjutsu merge FROM TO [-n] [-force]
 //	bunshinjutsu watch ORIGIN [-every 60s] [-once]
+//	bunshinjutsu version
 //
 // The modes besides serve are described in CLI_RND.
 package main
@@ -48,6 +49,7 @@ const usage = `bunshinjutsu — библиотека фильмов
   cache     proxy, который лениво сохраняет общедоступные файлы в папку -w
   merge     перенести файлы media/ между зеркалом и сайтом (FROM → TO)
   watch     следить за новым на сайте и печатать его строками
+  version   версия, ревизия и система сборки
 
 bunshinjutsu <команда> -h — флаги команды
 `
@@ -74,6 +76,8 @@ func main() {
 		err = mergeCmd(args)
 	case "watch":
 		err = watchCmd(args)
+	case "version", "-v", "--version":
+		fmt.Println(versionLine())
 	case "-h", "--help", "help":
 		fmt.Print(usage)
 	default:
@@ -141,7 +145,7 @@ func serve(args []string) error {
 	}
 	errc := make(chan error, 1)
 	go func() {
-		slog.Info("listening", "addr", cfg.Addr, "root", cfg.Root, "base_url", cfg.BaseURL)
+		slog.Info("listening", "version", version, "addr", cfg.Addr, "root", cfg.Root, "base_url", cfg.BaseURL)
 		if cfg.TLSCert != "" {
 			errc <- hs.ListenAndServeTLS(cfg.TLSCert, cfg.TLSKey)
 		} else {
