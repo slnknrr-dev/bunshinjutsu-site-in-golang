@@ -6,8 +6,8 @@ Research and design live in `*_RND.md`. Overview and how to run: [README.md](REA
 
 Русская версия: [BACKLOG_RU.md](BACKLOG_RU.md).
 
-State as of 27 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9), editing reference data (§13), the administrator only from the command line (§3), scores, reviews, collections and the forum (§14), follows, the feed and notifications (§15), posts, quotes and the studio landing (§16), the command-line modes proxy / cache / merge / watch (§17), video uploads, the transcoder and the player (§18), achievements, name icons and timed achievements (§19);
-`go test ./...` — 90 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
+State as of 28 November 2026: catalogue, accounts, setting edits, leads (§7), people, characters and studios (§8), `key:"value"` search (§9), editing reference data (§13), the administrator only from the command line (§3), scores, reviews, collections and the forum (§14), follows, the feed and notifications (§15), posts, quotes and the studio landing (§16), the command-line modes proxy / cache / merge / watch (§17), video uploads, the transcoder and the player (§18), achievements, name icons and timed achievements (§19), the site's look (§20), posters, stills and photos, a public domain demo (§21);
+`go test ./...` — 94 tests, all pass; `go vet ./...` — no findings. Go 1.27, standard library only.
 
 ---
 
@@ -39,6 +39,7 @@ flowchart LR
 | 9 | P3 | FEED | following members, people, studios, collections and settings; the feed; notifications on the site and by e-mail. **Done** (§15, FEED_RND) | [FEED_RND.md](FEED_RND.md) |
 | 10 | P3 | PERSONA | posts and quotes on people and studio pages, the studio landing by eras. **Done** (§16, PERSONA_RND). "📸 Capture the moment" and real frames — after VIDEO, the browser takes the frame (PERSONA_RND §9); outside the epic — members' own pages and widgets | [PERSONA_RND.md](PERSONA_RND.md) |
 | 11 | P2 | SITE | the "Site" admin section: name, logo, favicon, OpenGraph, accent colors, the default appearance. **Done** (§20, SITE_RND) | [SITE_RND.md](SITE_RND.md) |
+| 12 | P2 | PICTURES | a setting's poster and stills, a person's and a character's photo, a studio logo — uploaded by staff; `tools/demo` — a public domain demo base with Wikimedia Commons pictures, the README screenshots. **Done** (§21, PICTURES_RND) | [PICTURES_RND.md](PICTURES_RND.md) |
 
 ## Not verified
 
@@ -48,6 +49,7 @@ flowchart LR
 | 2 | ~~Header at ~1000 px width sticks out~~ **Fixed** (`e90b3b3`): the mockup was the same — its header needs ~1120 px (strict) and ~1290 px (retro). Up to 1320 px the logo text hides, up to 1100 px the menu goes under the burger (`static/site.css`) | verified: 360–1440 px in steps of 40 in both styles, a long login, 5 pages — no horizontal scroll |
 | 3 | ~~HLS in desktop Chrome and Firefox~~ **Checked**: Chrome 27.11.2026, Firefox (LibreWolf 150) 28.11.2026 — the MSE player (§18), VIDEO_RND §8 | Safari (native HLS) — not checked: needs a Mac or an iPhone. Found and fixed (`be782b7`): a manual quality did not replace what was already buffered behind |
 | 4 | ~~Search and people pages on large data~~ **Measured and sped up** 27.11.2026 (PEOPLE_RND §5): the reference set is cached (§8) | on 5000 settings: suggestions 189 → 17 ms, search 87 → 7, person 59 → 7, home 49 → 16. Linear: on 20 000 suggestions ~100 ms. The achievement check after a POST — ~30 ms on 200 000 watches |
+| 5 | "📸" in browsers with anti-fingerprinting | LibreWolf and Tor Browser spoof the canvas pixels: the player now does not send such a frame and explains why (PICTURES_RND §7). Not checked how a regular Firefox behaves with `privacy.resistFingerprinting` and its prompt to allow canvas extraction |
 
 ---
 
@@ -96,6 +98,7 @@ closes only the video: the setting is visible in the catalogue with a lock. Edit
 
 `web/catalog.go`, `web/title.go`. Three catalogue views, filters, sorting, hover preview. Setting → season → episode,
 navigation across a season boundary. Drafts are visible only to their author and to staff.
+The ends of the year slider ("earlier", "later") set no bound — silent films get into the catalogue too. Unset KinoPoisk and IMDb ratings are not shown.
 
 ## §5. Setting edits
 
@@ -183,7 +186,7 @@ Range is supported, escaping the root (including via `\`) is refused. Without fi
 - Written by members with `contribute` ≥ 1; with `contribute` < 2 and not staff — premoderation ("Premoderation": "Posts", "Quotes"), the decision is a notification to the author (§15). Staff hide. "♥" is a set of members, one's own cannot be marked.
 - Posts and quotes go to the feed of the person's or studio's followers (§15).
 - The studio landing is built on request: works by year are split into eras of ⌈n/3⌉ ("Early years / Coming of age / Maturity"), plus the two works with the best site rating (§14) — three screens each: the work, "How it was made" (the makers), "What it left" (reviews). The version is `?v=`, an unknown one falls back to the first era. Scrolling is CSS `scroll-snap`, no scripts.
-- Frames: the player's "📸 Capture the moment" draws the `<video>` frame on a canvas and sends a JPEG to `POST /frames` (the `contribute` right, access to the video); the site decodes it with the standard library, re-encodes it and keeps a `Frame` + `var/frames/<id>.jpg`. Post and quote forms offer the member's last 6 frames; `Moment.Frame` gives the moment and the picture. `/frames/<id>.jpg` — for the author and staff, for others once the frame is in a published post or quote.
+- Frames: the player's "📸 Capture the moment" draws the `<video>` frame on a canvas and sends a JPEG to `POST /frames` (the `contribute` right, access to the video); the site decodes it with the standard library, re-encodes it and keeps a `Frame` + `var/frames/<id>.jpg`. Before sending, the player draws a red square and reads it back: a mismatch means the browser spoofs the pixels (anti-fingerprinting), and no frame is sent (PICTURES_RND §7). Post and quote forms offer the member's last 6 frames; `Moment.Frame` gives the moment and the picture. `/frames/<id>.jpg` — for the author and staff, for others once the frame is in a published post or quote.
 
 ## §17. Command-line modes
 
@@ -222,3 +225,13 @@ Range is supported, escaping the root (including via `\`) is refused. Without fi
 - "Admin → Site" (`/admin/site`) — the `site_settings` permission, the administrator only. Raster is decoded and re-encoded (the logo and the icon — PNG, the link picture — JPEG); SVG — if the root is `svg`, served with CSP `sandbox`. Files — `var/site/<kind>-<sha256:12>.<ext>`, `GET /site/{file}` cached forever, old ones removed; without an own icon — `/site/icon.svg`, the ▶ sign in the accent color.
 - `render` puts `S` (`siteView`), the address and the description into every page: `<title>`, the logo, the footer, `description`, `og:*`, `twitter:card`; a setting, a season and an episode — their own description and `og:type` `video.*`. E-mail subjects carry the site name.
 - Accents — a `<style>` after the style files: `:root[data-skin][data-theme]` selectors as strong as the mockup's; `--accent-2` is 15 % darker, `--accent-ink` — by lightness. `boot.js`: the visitor's choice, else `data-skin` / `data-site-theme` (`auto` — the system theme); `data-lock` — only the site's values, the switches are not rendered.
+
+## §21. Pictures and the demo
+
+`store/pictures.go`, `pics/`, `web/pictures.go`, `tools/demo/`. In detail — PICTURES_RND.
+- A `Picture` record per "kind × slug" pair (the `picture` event): `main` — a poster, a photo or a logo, `stills` — up to 6 stills of a setting, `credit` — the source line. Apart from the setting: edits and undoing the text do not touch it. A record without files is removed.
+- `pics.Process`: PNG, JPEG, GIF up to 8 MB, the shorter side from 100 px, at most 50 Mpx; shrinking by area into a frame (a poster 600 × 900, a photo 600 × 600, a still 1280 × 720), transparent — on white, JPEG 85 without metadata. The name is 12 characters of sha256, `var/pics`, `GET /pics/{file}` cached forever.
+- `/poster/{slug}.svg` and `/img/{kind}/{slug}.svg` are still the entry point: with a picture — a 302 to the file (still `f` cycling; without a poster — the first still), without — SVG. The poster is the setting's `og:image`.
+- `/admin/pictures/{kind}/{slug}` — the `pictures` permission (moderator, administrator); the source line and the "🖼" link — on the setting, person, character and studio pages. Old files are removed unless another record refers to them.
+- `go run ./tools/demo -r DIR` — an empty base from `tools/demo/demo.json`: studios, people, titles, makers, characters, Commons pictures (the API, a scaled copy, the `-cache`), members with scores. The video is uploaded with the usual form.
+
