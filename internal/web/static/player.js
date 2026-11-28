@@ -124,12 +124,23 @@
     video.addEventListener("durationchange", drawMarks);
 
     // 📸 the current frame drawn by the browser and sent as JPEG: no ffmpeg (PERSONA_RND §9)
+    // Anti-fingerprinting (LibreWolf, Tor Browser) returns made-up pixels: a known square read back tells.
+    const canvasReadable = () => {
+      try {
+        const c = document.createElement("canvas"), g = c.getContext("2d");
+        c.width = c.height = 4;
+        g.fillStyle = "#ff0000"; g.fillRect(0, 0, 4, 4);
+        const d = g.getImageData(1, 1, 1, 1).data;
+        return d[0] === 255 && d[1] === 0 && d[2] === 0;
+      } catch (e) { return false; }
+    };
     const cap = $("[data-hp-capture]");
     if (cap && cfg.capture) {
       cap.hidden = false;
       cap.addEventListener("click", (e) => {
         e.stopPropagation();
         if (!video.videoWidth) { toast("Кадр ещё не загружен"); return; }
+        if (!canvasReadable()) { toast("⚠ Браузер не отдаёт пиксели кадра (защита от отпечатков). Разрешите сайту извлекать данные canvas или снимите кадр в другом браузере.", 7000); return; }
         const k = Math.min(1, 1280 / video.videoWidth), c = document.createElement("canvas");
         c.width = Math.round(video.videoWidth * k); c.height = Math.round(video.videoHeight * k);
         c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
